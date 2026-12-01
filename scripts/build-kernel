@@ -1,0 +1,16 @@
+#!/bin/bash
+set -euo pipefail
+
+root=$(cd "$(dirname "$0")/.." && pwd)
+src=$root/work/chromiumos/src/third_party/kernel/v6.12
+out=$root/work/build/kernel
+mkdir -p "$out" "$root/work/tmp"
+export TMPDIR=$root/work/tmp
+export ARCH=riscv CROSS_COMPILE=${CROSS_COMPILE:-riscv64-linux-gnu-}
+
+# Use the same split config order as chromeos/scripts/prepareconfig.
+cat "$src/chromeos/config/chromeos/base.config" \
+    "$root/kernel/riscv/common.config" \
+    "$root/kernel/riscv/chromiumos-riscv64-qemu.flavour.config" > "$out/.config"
+make -C "$src" O="$out" olddefconfig
+make -C "$src" O="$out" -j"${JOBS:-$(nproc)}" Image
