@@ -1,0 +1,48 @@
+From c0b8168ef92a0280c2c2b2a2e8c2487dcd944012 Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Tue, 1 Dec 2026 21:49:39 +0800
+Subject: [PATCH] perfetto: select the RV64 GN CPU from CHOST
+
+Change-Id: I830963cb1bd6d827f6b34e63ca20edd4b64cd99c
+---
+ chromeos-base/perfetto/perfetto-57.0-r2.ebuild | 4 +++-
+ chromeos-base/perfetto/perfetto-9999.ebuild    | 4 +++-
+ 2 files changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/chromeos-base/perfetto/perfetto-57.0-r2.ebuild b/chromeos-base/perfetto/perfetto-57.0-r2.ebuild
+index 85f69d14b872..570d518c81b8 100644
+--- a/chromeos-base/perfetto/perfetto-57.0-r2.ebuild
++++ b/chromeos-base/perfetto/perfetto-57.0-r2.ebuild
+@@ -45,9 +45,11 @@ BUILD_OUTPUT="${WORKDIR}/out_cros/"
+ src_configure() {
+ 	tc-export CC CXX AR STRIP BUILD_CC BUILD_CXX BUILD_AR BUILD_STRIP PKG_CONFIG BUILD_PKG_CONFIG
+ 	local target_cpu="${ARCH}"
+-	# Make the "amd64" -> "x64" conversion for the GN arg |target_cpu|.
++	# Map the Portage architecture to the GN CPU name.
+ 	if [[ "${target_cpu}" == "amd64" ]]; then
+ 		target_cpu="x64"
++	elif [[ ${target_cpu} == riscv ]]; then
++		target_cpu="${CHOST%%-*}"
+ 	fi
+ 
+ 	# Don't turn on is_debug in building the system tracing service daemon.
+diff --git a/chromeos-base/perfetto/perfetto-9999.ebuild b/chromeos-base/perfetto/perfetto-9999.ebuild
+index 329f06d97e94..822a341f9812 100644
+--- a/chromeos-base/perfetto/perfetto-9999.ebuild
++++ b/chromeos-base/perfetto/perfetto-9999.ebuild
+@@ -47,9 +47,11 @@ PATCHES=(
+ src_configure() {
+ 	tc-export CC CXX AR STRIP BUILD_CC BUILD_CXX BUILD_AR BUILD_STRIP PKG_CONFIG BUILD_PKG_CONFIG
+ 	local target_cpu="${ARCH}"
+-	# Make the "amd64" -> "x64" conversion for the GN arg |target_cpu|.
++	# Map the Portage architecture to the GN CPU name.
+ 	if [[ "${target_cpu}" == "amd64" ]]; then
+ 		target_cpu="x64"
++	elif [[ ${target_cpu} == riscv ]]; then
++		target_cpu="${CHOST%%-*}"
+ 	fi
+ 
+ 	# Don't turn on is_debug in building the system tracing service daemon.
+-- 
+2.47.3
+

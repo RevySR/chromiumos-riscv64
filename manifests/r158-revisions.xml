@@ -1,0 +1,282 @@
+<?xml version='1.0' encoding='utf-8'?>
+<manifest>
+  <extend-project name="aosp/platform/external/libutf" path="src/aosp/external/libutf" revision="50cac887595f73af7112b019284de792926a0e7c" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="aosp/platform/external/modp_b64" path="src/third_party/modp_b64" revision="68a503fff7af8fbf6f78cd496830813d41150817" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="aosp/platform/external/uwb" path="src/aosp/external/uwb/local" revision="bd1726205e818ebd52e0cf6ca273e0608cdc998d" upstream="refs/heads/release-R158-16868.B-bd1726205e818ebd52e0cf6ca273e0608cdc998d" />
+  <extend-project name="aosp/platform/external/uwb" path="src/aosp/external/uwb/upstream" revision="ac502199f0ae0960baed4e43363bdfcee7e49c9b" upstream="refs/heads/release-R158-16868.B-upstream-master" />
+  <extend-project name="aosp/platform/frameworks/ml" path="src/aosp/frameworks/ml" revision="80fa8244419a4e847dc58afbb8208e0dbbb70180" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="aosp/platform/frameworks/native" path="src/aosp/frameworks/native" revision="5e9a89d06c41edf5cf43da8acf5f26ed104887e6" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="aosp/platform/hardware/interfaces/neuralnetworks" path="src/aosp/hardware/interfaces/neuralnetworks" revision="84c38b6e3978ab7391ab1a2a696bfd4627401097" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="aosp/platform/hardware/nxp/uwb" path="src/aosp/hardware/nxp/uwb" revision="f8d6678bc1261194d25829450c4ccc623e4d820d" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="aosp/platform/system/core/base" path="src/aosp/system/core/base" revision="8cf6479cfd925657da51da04902a68dfe7e84632" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="aosp/platform/system/core/libbacktrace" path="src/aosp/system/core/libbacktrace" revision="d67ee5af5ee2790631aa4f7ca125d12c09840436" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="aosp/platform/system/core/libcutils" path="src/aosp/system/core/libcutils" revision="7cd39fbb81b085d31550b1cefbcf2e20c34095b5" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="aosp/platform/system/core/liblog" path="src/aosp/system/core/liblog" revision="9cca7081cb7d158034bffec841f227af52cca401" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="aosp/platform/system/core/libsync" path="src/aosp/system/libsync" revision="074e053f159602aa7558cfb2ae2f3c67878d90e0" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="aosp/platform/system/core/libutils" path="src/aosp/system/core/libutils" revision="6518555263253e9fdf7e37d26866cbe75bc11e97" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="aosp/platform/system/keymaster" path="src/aosp/system/keymint-local" revision="96ba0e1d853cabb549b7b90e30db04da9d01b3ad" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="aosp/platform/system/libbase" path="src/aosp/system/libbase" revision="9537e373c71c26c5495be60d267dff5eb88b180f" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="aosp/platform/system/libfmq" path="src/aosp/system/libfmq" revision="1d72513a44e4cb856c1cc70f95f9b1e88b1b4a78" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="aosp/platform/system/libhidl" path="src/aosp/system/libhidl" revision="49005468bfa1d0c3ed69d8a61b8d0fbaafd1e836" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="aosp/platform/system/logging" path="src/aosp/system/logging" revision="2e909ccdf779939e5caa5ab52851f38f22037ae9" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="apps/libapps" path="src/third_party/libapps" revision="c2bb0aa3f71ab26e0939b0441468c47678a240a7" />
+  <extend-project name="breakpad/breakpad" path="src/third_party/breakpad" revision="94c818ea27482d8a8d32b0c8de50cbca0270db9a" />
+  <extend-project name="chromium/src/components/policy" path="src/chromium/src/components/policy" revision="c3f82547acdd70fb347a7bb1410355deededd008" />
+  <extend-project name="chromium/src/media/midi" path="src/chromium/src/media/midi" revision="994a857415f55e5c280e4f54645ba6d794c400f9" />
+  <extend-project name="chromium/src/net/tools/testserver" path="src/chromium/src/net/tools/testserver" revision="4afe27fee76ed8451293415e43e9df404bc8da52" />
+  <extend-project name="chromium/src/third_party/Python-Markdown" path="src/chromium/src/third_party/Python-Markdown" revision="0f4473546172a64636f5d841410c564c0edad625" />
+  <extend-project name="chromium/src/third_party/private_membership" path="src/chromium/src/third_party/private_membership" revision="0a111ddc4908d59b55892c53290ebb96b2561d88" />
+  <extend-project name="chromium/src/third_party/shell-encryption" path="src/chromium/src/third_party/shell-encryption" revision="0fac8a073afdecfabe6d6178fe9c7a98374e681c" />
+  <extend-project name="chromium/src/third_party/tlslite" path="src/chromium/src/third_party/tlslite" revision="05d9f22315757117685ad2f5265148f900f18034" />
+  <extend-project name="chromium/src/tools/md_browser" path="src/chromium/src/tools/md_browser" revision="442bd85bb625debbd8d7ae5568eb03613bd0f275" />
+  <extend-project name="chromium/tools/depot_tools" path="src/chromium/depot_tools" revision="08328c3e239aa5e869da9ac98de765c6541395bf" />
+  <extend-project name="chromiumos/bazel" path="src/bazel" revision="f486c00eb4752f654ea980b75588046817ca58d7" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/chromite" path="chromite" revision="3b95e709b83996844116c6a59dcf2d8524914a9e" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/chromite" path="infra/chromite-HEAD" revision="b1b8e1687d2f91e8be6bcdb352d26eb4f168eb13" upstream="refs/heads/main" />
+  <extend-project name="chromiumos/config" path="src/config" revision="e7be5ea8c42de953244ace46eeb031541886e135" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/containers/cros-container-guest-tools" path="src/platform/container-guest-tools" revision="d7f7c040a49db7140545aaadda4622f63ca8e704" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/graphyte" path="src/platform/graphyte" revision="f661990d0379f1030bdaa93c573ef4a50e9c6e66" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/infra/build/empty-project" path="src/platform/empty-project" revision="d2d95e8af89939f893b1443135497c1f5572aebc" />
+  <extend-project name="chromiumos/infra/go" path="infra/go" revision="bcbaac4d4b62898d23195a11060b0894c830664a" upstream="refs/heads/main" />
+  <extend-project name="chromiumos/infra/proto" path="infra/proto" revision="8a995fe0845a099b0c12d4953fbe809350081286" upstream="refs/heads/main" />
+  <extend-project name="chromiumos/infra/proto" path="infra/proto_branched" revision="faefb7f843d435358bf5019035a55a1e96308a37" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/manifest" path="manifest" revision="63df4ce0129681da6309d40838ec1c543530c340" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/overlays/board-overlays" path="src/overlays" revision="4c43f92aa3ca83b9f1736be86f64cc5d8d2fce15" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/overlays/chromiumos-overlay" path="src/third_party/chromiumos-overlay" revision="add230308cd2ae571880e442e5489bd331ffa157" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/overlays/eclass-overlay" path="src/third_party/eclass-overlay" revision="45bec309fad5b6d7d9e7433fa66e7a9fb25893bb" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/overlays/portage-stable" path="src/third_party/portage-stable" revision="4a15683696344bda659bc4d842cb7c817b8ebadf" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/overlays/toolchains" path="src/third_party/toolchains-overlay" revision="42399bd928e79469b262429d89aafd0162cef4b7" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/assets" path="src/platform/assets" revision="a3a0fb75a8cd4178a2917574ef6371b427f9818a" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/audiotest" path="src/platform/audiotest" revision="2a2cdabe414920dba2a5550dd390d05d3b727f93" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/bisect-kit" path="src/platform/bisect-kit" revision="50c51cece1e7b7d32a94697964dab0dc42139210" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/bluetooth" path="src/platform/bluetooth" revision="40e6722998ecc10e57b5c88edf500968951c9898" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/bmpblk" path="src/platform/bmpblk" revision="a162b857df91c5fc445ef68d060eaf44e0771af9" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/borealis" path="src/platform/borealis-vm" revision="ece59936e8b9e5bcbdc1de971eaf440745882783" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/btpeerd" path="src/platform/btpeerd" revision="42fd3d40a3b1446c5c4fb99fbe7511357266fa98" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/btsocket" path="src/platform/btsocket" revision="d52a38ffface8988da342133161c8a6b462437a0" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/camera" path="src/platform/camera" revision="ea8ae4872be0828bf52fff261da5a4710c6f6f46" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/cbor" path="src/platform/cbor" revision="79d6e8082dcba1fce04cf563e598679fb42d8020" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/cfm-device-monitor" path="src/platform/cfm-device-monitor" revision="3f42096fc8a1398ecb68703111709fcb0326c944" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/chameleon" path="src/platform/chameleon" revision="fd874aa9b84bbe2a7e7f726a44eb30a0f802cf06" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/chromiumos-assets" path="src/platform/chromiumos-assets" revision="de6c118f21ef7130feb30d4b7f703cfe2ba2748f" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/common_bazel" path="src/platform/common_bazel" revision="6a0e4412bbe4c5f15d0c9258e23ead627575b9c7" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/crdyboot" path="src/platform/crdyboot" revision="a4bcdeb1bca3f930b95c24a5928f8a03b9e8185a" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/crospts" path="src/platform/crospts" revision="8d7cb91799179fd85712dfaf7b977327bfc05543" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/crostestutils" path="src/platform/crostestutils" revision="b0af2792647bbe4e3445ca4b80011a2531399f50" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/crosutils" path="src/scripts" revision="f38ba5c192e01bb066b560dcdf13ea5e67e35fc8" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/crosvm" path="src/platform/crosvm" revision="b9fd41b554b0adf3d4cd30a0aa773b765e0fe1fb" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/dagwood" path="src/platform/dagwood" revision="19834b876f2b37c182c898cb081a4e0753fb47a4" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/depthcharge" path="src/platform/depthcharge" revision="da704d71f10a705b1b28b6e569ad3277e4352985" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/dev-util" path="src/platform/dev" revision="0bcff1817ac639cff6b8ed8202aa21fa9ff0df21" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/dolos" path="src/platform/dolos" revision="8f6be8105c29a92b09a2032d4556dcfd23d0e0a9" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/drm-tests" path="src/platform/drm-tests" revision="6a72340c80ae550b726fc939cb6efbc7a7976eef" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/ec" path="src/platform/cr50" revision="ffacd3c99e6a9090a61439d58d46099f0b5ed09e" upstream="refs/heads/release-R158-16868.B-cr50_stab" />
+  <extend-project name="chromiumos/platform/ec" path="src/platform/ec" revision="c580f73514d47bdd5b0d42052ffb5b07285dd309" upstream="refs/heads/release-R158-16868.B-main" />
+  <extend-project name="chromiumos/platform/ec" path="src/platform/ec-legacy" revision="e5bc9b864245c3330c78ee3f78292068c89710c4" upstream="refs/heads/release-R158-16868.B-ec-legacy" />
+  <extend-project name="chromiumos/platform/ec" path="src/platform/gsc-utils" revision="5932984dc8e43590cefd0f6c5634261e797e5a13" upstream="refs/heads/release-R158-16868.B-gsc_utils" />
+  <extend-project name="chromiumos/platform/ec" path="src/platform/ish" revision="0349b538289a073973b9c06b1ebb06d8099cb572" upstream="refs/heads/release-R158-16868.B-ish" />
+  <extend-project name="chromiumos/platform/ec" path="src/platform/release-firmware/fpmcu-bloonchipper/ec" revision="7b36ed028c14eb2b75878485d9ccb3d28cc18ec5" />
+  <extend-project name="chromiumos/platform/ec" path="src/platform/release-firmware/fpmcu-chobienia/ec" revision="de4b2b5eb56201e11988fb5ae488f14fd1d066eb" />
+  <extend-project name="chromiumos/platform/ec" path="src/platform/release-firmware/fpmcu-chudow/ec" revision="e388cd3a8293c4ef59a3bd3be478832047db4ab7" />
+  <extend-project name="chromiumos/platform/ec" path="src/platform/release-firmware/fpmcu-dartmonkey/ec" revision="2d642b18e7c0eb0390e496d8b3e7f0edfd90c47f" />
+  <extend-project name="chromiumos/platform/ec" path="src/platform/release-firmware/fpmcu-helipilot/ec" revision="47ab61906f469a29b214384121498753b8d2a7cc" />
+  <extend-project name="chromiumos/platform/ec" path="src/platform/release-firmware/fpmcu-niedzica/ec" revision="a8b06db677c0c9d29b3f1e56fa708042fd1b94e0" />
+  <extend-project name="chromiumos/platform/ec" path="src/platform/release-firmware/fpmcu-nysa/ec" revision="a1a6beb2625ac62de9026e9ad0e57e6500b30bbe" />
+  <extend-project name="chromiumos/platform/ec" path="src/platform/release-firmware/fpmcu-sanok/ec" revision="07d09a361216c7b71277a6c24a15f41f11240f55" />
+  <extend-project name="chromiumos/platform/ec" path="src/platform/release-firmware/fpmcu-srebrna/ec" revision="77155cc56f5f23ae80a6aa983b3230317d184d1d" />
+  <extend-project name="chromiumos/platform/ec" path="src/platform/release-firmware/fpmcu-stobnica/ec" revision="f9e8d7867636c45febca4cacdfc09d78a7ee90db" />
+  <extend-project name="chromiumos/platform/ec-aic-tester" path="src/platform/ec-aic-tester" revision="524d0781584dfbd979468cc65ecf1a8dc6287da4" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/factory" path="src/platform/factory" revision="da592348a908cc3955fa899c1d1d3aacac0f5fb9" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/factory_installer" path="src/platform/factory_installer" revision="589921af252f5e9234d68744e22d5cd0d63ab687" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/feature-management" path="src/platform/feature-management" revision="6e24e8bb32aa3eca824177776f6cb47ba033c040" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/firmware" path="src/platform/firmware" revision="0c08b5c6a44f45dd1ce4f1a98804a9cfa830c370" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/firmweaver" path="src/platform/firmweaver" revision="a094f3cfb2e059f870bcc41714a669a1af3c4048" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/frecon" path="src/platform/frecon" revision="62b9fe45c49d46666f53afd5e00b7514dc110c83" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/fw-testing-configs" path="src/platform/fw-testing-configs" revision="5687b12f1e1346f99857b527e4407fefcae1e4f3" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/gestures" path="src/platform/gestures" revision="46c147a4a5ea87bd267c4c67e2982bdf4fb8f7a6" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/glbench" path="src/platform/glbench" revision="e99bc684272bffd68b06c998e272531c9c84330f" upstream="refs/heads/release-R158-16868.B-main" />
+  <extend-project name="chromiumos/platform/graphics" path="src/platform/graphics" revision="1f5a0b7341f3dba1aa659f7de1115f7c6f8f2120" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/hdctools_firmware" path="src/platform/hdctools_firmware" revision="82c8bd456c2fb3235c8d618c229661cdee946ebb" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/hps-firmware" path="src/platform/hps-firmware2" revision="24ba57a774a22bc8ec1fd2e265e4e3c36c89905b" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/hps-firmware-images" path="src/platform/hps-firmware-images" revision="7da2ddb1a418232fa0711ed09725ffb1bf56953c" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/human_motion_robot" path="src/platform/human_motion_robot" revision="76e27e9cbd70888fdb048474f0eb3033f6716ab2" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/hwtools/diagnoseme" path="src/platform/hwtools/diagnoseme" revision="71d11dde6ee60478e1fcf569678265c44ab47671" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/hwtools/maui" path="src/platform/hwtools/maui" revision="86c6fbb8f91c1029405bf945ec172cc72a77eb59" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/initramfs" path="src/platform/initramfs" revision="066de08f2a862ac0bbb03384e1c2b9c9f37c23eb" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/inputcontrol" path="src/platform/inputcontrol" revision="ded182ed0453784f9c1b20cdc58a68506d458684" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/jabra_vold" path="src/platform/jabra_vold" revision="4d7165970c1dd5422399e3a9fb115d301191f4e2" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/labstation" path="src/platform/labstation" revision="01ec39793673204ed57942e83282437a39a7f547" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/libchrome" path="src/platform/libchrome" revision="d64569d4b010ac603cc456e667054a5621c947fc" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/libevdev" path="src/platform/libevdev" revision="c37553067958b690ccd23ca9c8945ae097300a51" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/libva-fake-driver" path="src/platform/libva-fake-driver" revision="04f902b9ba9f8083b19d22e7b55591bbcaae31c0" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/microbenchmarks" path="src/platform/microbenchmarks" revision="217fc2ff67fd8ac85722fdd13c2a4f5420b20805" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/minigbm" path="src/platform/minigbm" revision="a2d42f09d696b04e6ded5ad38596d8554ffd8988" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/minijail" path="src/platform/minijail" revision="8787d1a4fdd7c64791607a1122d2408b3b35ade4" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/mosys" path="src/platform/mosys" revision="1b96006e0b49c21198f45316bd8da5e3027c60f1" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/mttools" path="src/platform/mttools" revision="adf1dbefdb537f53ce02a213f6b3feeee8f7942a" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/passport" path="src/platform/passport" revision="13065a2a5d0c0930b1c0b171b76a1029ff6baa1d" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/pdc" path="src/platform/pdc" revision="1a33a4126e88c589d3bce03446491f65c49816df" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/pinweaver" path="src/platform/pinweaver" revision="c77497fedf74823a17d19caf8a0b886c26cc253c" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/redaction_tool" path="src/platform/redaction_tool" revision="f6c1f87e652902ddc2bad86ac7379f731c9f0fc8" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/rules_cros" path="src/platform/rules_cros" revision="e7b8e288b01a667dba87d7d2c584b950adb6200c" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/rules_cros_firmware" path="src/platform/rules_cros_firmware" revision="b11bf96f10a0100a71658b176f0ee635123500c7" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/spdm" path="src/platform/spdm" revision="801e6cb26d7a455a20efbbef698da5e4a5e310ab" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/tast" path="src/platform/tast" revision="9accf35fc7d43b59fd1553cabb1357a19f697bcf" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/tast-tests" path="src/platform/tast-tests" revision="03e474290afacc06c6d880910bbf3070e44e5d57" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/tauto" path="src/platform/tauto" revision="76e63bd377b8b6ac067bf10040e65a0f21d3db3c" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/tflite" path="src/platform/tflite" revision="0028843b76cdaad6b7058f9f87a6bad0a74ba181" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/touch_firmware_test" path="src/platform/touch_firmware_test" revision="82215f40ffd2f04f7566e2b5bef3871cbd25cd04" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/touch_updater" path="src/platform/touch_updater" revision="4c52d04414965c670017d1423e0730c568595da3" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/touchpad-tests" path="src/platform/touchpad-tests" revision="2aeb9c0ad1a325a1665c12964f623571d74daa00" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/tpm" path="src/third_party/tpm" revision="fae9e2a318055d767c98fb66973ecb912334ecc5" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/tpm_lite" path="src/platform/tpm_lite" revision="ff8b993e0a65a72c0e3c7b51c02d1048816012a6" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/tremplin" path="src/platform/tremplin" revision="744f7e4a0f415b26f7352629c057c3e5b0fa149f" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/usi-test" path="src/platform/usi-test" revision="36e36575ca053ff30cdd29ee9bce01def40b7c5e" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/vboot_reference" path="src/platform/vboot_reference" revision="72043688a9842a31a92e4829fe71ee94c4939fc8" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/vkbench" path="src/platform/vkbench" revision="8673541bd5c1cd6d1002878bb53d366a9c835ac6" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/vpd" path="src/platform/vpd" revision="46ceb5b0e8c73750717ca2f338fae733274c8fe8" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform/xorg-conf" path="src/platform/xorg-conf" revision="25e707c747eb0df75f57d173d3c24f587edae3fa" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/platform2" path="src/platform2" revision="da3d968f0d98043110f6a2200807987d1e80e389" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/project" path="src/project_public" revision="8cd108b5ad4427994e5fe5757f676e8d5212614d" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/repohooks" path="src/repohooks" revision="9150ef40398471e6caacc11665a63736100006e9" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/OP-TEE/optee_os" path="src/third_party/optee_os" revision="7b8cf30b4e5a725567d7c0bab9b1d6ba5727a10b" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/adhd" path="src/third_party/adhd" revision="a476ea5daae0907d4ddea55603bbf4e6a47b76ad" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/ap_wpsr" path="src/third_party/ap_wpsr" revision="4a3a4005613c898f05b1200407f63d7faca7d830" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/apitrace" path="src/third_party/apitrace" revision="979c1589dc7a3c7dde71c43c89072ddee69766d7" upstream="refs/heads/release-R158-16868.B-master" />
+  <extend-project name="chromiumos/third_party/arm-trusted-firmware" path="src/third_party/arm-trusted-firmware" revision="1518c534d994bbe85dd5d32f38d4ff71e5149d9f" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/atrusctl" path="src/third_party/atrusctl" revision="218e56e138d3178127c10d8644bc5f3193850f2f" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/autotest" path="src/third_party/autotest/files" revision="8a0f2ce1988a9c8f1578d6158b473db24344164f" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/aver-updater" path="src/third_party/aver-updater" revision="635a04c602f82ad747bdc2219a914eb6e4b83d1c" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/bluez" path="src/third_party/bluez/current" revision="fcb3966e49652525434bd832f5a3fc13f49071f9" upstream="refs/heads/release-R158-16868.B-chromeos-5.54" />
+  <extend-project name="chromiumos/third_party/bluez" path="src/third_party/bluez/next" revision="fcb3966e49652525434bd832f5a3fc13f49071f9" upstream="refs/heads/release-R158-16868.B-chromeos-5.54" />
+  <extend-project name="chromiumos/third_party/canon-sane-backend" path="src/third_party/canon-sane-backend" revision="e237effda468a7d1db556b6e4657eaf9979997cb" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/cbootimage" path="src/third_party/cbootimage" revision="b7d5b2d6a6dd05874d86ee900ff441d261f9034c" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/clspv" path="src/third_party/clspv" revision="f42eb04e45a12f0fa3cea5e0a3fb93c960e5e1f2" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/clvk" path="src/third_party/clvk" revision="3bc4cb2f93db5c09f80863491e83c1c913134e3f" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/coreboot" path="src/third_party/coreboot" revision="57a441def7687ac9ab608e5e1d7cda7e8a400a93" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/cros-adapta" path="src/third_party/cros-adapta" revision="fe8ed49919cd9f6ce0efe86813a388d90e7314b6" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/cryptoc" path="src/third_party/cryptoc" revision="0dd679081b9c8bfa2583d74e3a17a413709ea362" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/cups" path="src/third_party/cups" revision="cb721f0ffe5d14e87a368b2e2c08b57ff098abcb" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/daisydog" path="src/third_party/daisydog" revision="5d769583a9b831a72817a74438addcc352144d26" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/dbus" path="src/third_party/dbus" revision="c2d42b711c8d7a618c5c4125acd9f9d3d3c080cc" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/dhcpcd" path="src/third_party/dhcpcd" revision="63ab18546b70d7711b2a0e729b9df114a19f83d2" upstream="refs/heads/release-R158-16868.B-chromeos" />
+  <extend-project name="chromiumos/third_party/dhcpcd" path="src/third_party/dhcpcd-legacy" revision="2694ea1dc30009a46a7ceb31e7c55be461edbbac" upstream="refs/heads/release-R158-16868.B-chromeos-7" />
+  <extend-project name="chromiumos/third_party/edk2" path="src/third_party/amd-fsp/cezanne-edk2" revision="71a390aeb21c9eebf64f49640a23e2c54738e448" upstream="refs/heads/release-R158-16868.B-chromeos-czn" />
+  <extend-project name="chromiumos/third_party/edk2" path="src/third_party/amd-fsp/mendocino-edk2" revision="6ae0c22b1752ace8dc1f20d1c2652844be29b369" upstream="refs/heads/release-R158-16868.B-chromeos-mdn" />
+  <extend-project name="chromiumos/third_party/edk2" path="src/third_party/amd-fsp/phoenix-edk2" revision="bd02232e63865b816f62f5f5ba5c4834799d092c" upstream="refs/heads/release-R158-16868.B-chromeos-phx" />
+  <extend-project name="chromiumos/third_party/edk2" path="src/third_party/edk2" revision="73c74576c0c07bb1fe2dd78605ce8d53b1e82ccb" upstream="refs/heads/release-R158-16868.B-chromeos-v202308" />
+  <extend-project name="chromiumos/third_party/edk2" path="src/third_party/fsp/cnl/edk2" revision="995dede2362e4947c91f631069444552a1d2eeff" upstream="refs/heads/release-R158-16868.B-chromeos-cnl" />
+  <extend-project name="chromiumos/third_party/edk2" path="src/third_party/fsp/glk/edk2" revision="f84e90881271300af73761bbd6a6fa8b8f82c266" upstream="refs/heads/release-R158-16868.B-chromeos-glk" />
+  <extend-project name="chromiumos/third_party/fastrpc" path="src/third_party/fastrpc" revision="c2d1cdc0fb781ee673077c5d4b243eb239c73bb5" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/flashmap" path="src/third_party/flashmap" revision="d56ae073fa2ffe2ae367903fec92a0e795592f1d" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/flashrom" path="src/third_party/flashrom" revision="7a8c52c4b39a075365f89c1db0768bbcb8cb4216" upstream="refs/heads/release-R158-16868.B-master" />
+  <extend-project name="chromiumos/third_party/flashrom" path="src/third_party/flashrom-legacy" revision="e1bf80f4c06f7830b236daaf4602227dccce90c2" upstream="refs/heads/release-R158-16868.B-crosec-legacy-drv" />
+  <extend-project name="chromiumos/third_party/fwupd" path="src/third_party/fwupd" revision="b233b3348486402f143733a82e009f0668fe1f6e" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/gmmlib" path="src/third_party/gmmlib" revision="86040c51b1452e0686650cf8019536deabccbfa3" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/hdctools" path="src/third_party/hdctools" revision="9c661841235fa135e15ceada9b0cb21d0d743338" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/hostap" path="src/third_party/wpa_supplicant" revision="62b08ec8772dabc6c80300e733866b54f0493f96" upstream="refs/heads/release-R158-16868.B-master" />
+  <extend-project name="chromiumos/third_party/hostap" path="src/third_party/wpa_supplicant-cros/current" revision="b072bff87347dd34a05f371d66048c7ab79757af" upstream="refs/heads/release-R158-16868.B-wpa_supplicant-2.10.0" />
+  <extend-project name="chromiumos/third_party/hostap" path="src/third_party/wpa_supplicant-cros/next" revision="b072bff87347dd34a05f371d66048c7ab79757af" upstream="refs/heads/release-R158-16868.B-wpa_supplicant-2.10.0" />
+  <extend-project name="chromiumos/third_party/huddly-updater" path="src/third_party/huddly-updater" revision="6ef3c43e4e2a856549a67c2f593f3a9158f419b6" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/igt-gpu-tools" path="src/third_party/igt-gpu-tools" revision="bb76404eac7032ba85c53eac15b76e4fadaff0de" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/intel-wifi-fw-dump" path="src/third_party/intel-wifi-fw-dump" revision="55982efb2a8fe4e1c11f21e9f7f99a945c9dd617" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/kernel" path="src/third_party/kernel/upstream" revision="131eb077c6773c206f2e33856ba704ecba15f8ac" />
+  <extend-project name="chromiumos/third_party/kernel" path="src/third_party/kernel/v5.10" revision="c8b1fad5cb58f74d72a8010611936485ad33ff30" upstream="refs/heads/release-R158-16868.B-chromeos-5.10" />
+  <extend-project name="chromiumos/third_party/kernel" path="src/third_party/kernel/v5.10-arcvm" revision="9c45a0712457414cadaece1353a62db6e0dc8abb" upstream="refs/heads/release-R158-16868.B-chromeos-5.10-arcvm" />
+  <extend-project name="chromiumos/third_party/kernel" path="src/third_party/kernel/v5.15" revision="130a31b8cb07f74cf3d982d90739eff5040fdedb" upstream="refs/heads/release-R158-16868.B-chromeos-5.15" />
+  <extend-project name="chromiumos/third_party/kernel" path="src/third_party/kernel/v5.4" revision="89d46f221a3f9d0954ff1d598d428929e0df87a6" upstream="refs/heads/release-R158-16868.B-chromeos-5.4" />
+  <extend-project name="chromiumos/third_party/kernel" path="src/third_party/kernel/v6.1" revision="0ebc159dc428f9f127cc10054ba493845237f4b1" upstream="refs/heads/release-R158-16868.B-chromeos-6.1" />
+  <extend-project name="chromiumos/third_party/kernel" path="src/third_party/kernel/v6.12" revision="c4171a445c06fe4798b6a0e93742f91cd4681b7b" upstream="refs/heads/release-R158-16868.B-chromeos-6.12" />
+  <extend-project name="chromiumos/third_party/kernel" path="src/third_party/kernel/v6.6" revision="a904fa39a73f853deb7c54b78f3806daa589cf9c" upstream="refs/heads/release-R158-16868.B-chromeos-6.6" />
+  <extend-project name="chromiumos/third_party/khronos" path="src/third_party/khronos" revision="87b865f44d94d1ee2d29a68eb26139d304708354" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/labpack" path="src/third_party/labpack/files" revision="0a614f09f19a1a4f3e432df93d0373516cd5914a" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/lexmark-fax-pnh" path="src/third_party/lexmark-fax-pnh" revision="d80cce020cf6bd6c29c4008beeffd9635a82173d" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/libcamera" path="src/third_party/libcamera/intelipu7" revision="d57042c71e3e6246b7b5a818dc30d1931332b65d" upstream="refs/heads/release-R158-16868.B-intelipu7" />
+  <extend-project name="chromiumos/third_party/libcamera" path="src/third_party/libcamera/mtkisp7" revision="a5a75eeabdce349d8f794caacb3177c0e71287d5" upstream="refs/heads/release-R158-16868.B-mtkisp7" />
+  <extend-project name="chromiumos/third_party/libcamera" path="src/third_party/libcamera/reven" revision="ed50aa7d738a228b5dc7864c49630cfe3198b41c" upstream="refs/heads/release-R158-16868.B-reven" />
+  <extend-project name="chromiumos/third_party/libcamera" path="src/third_party/libcamera/upstream" revision="fc268340790c34e9a36bf0bce73a4f895325256f" upstream="refs/heads/release-R158-16868.B-master" />
+  <extend-project name="chromiumos/third_party/libdrm" path="src/third_party/libdrm" revision="b97cbde15c5c3abfe44d78e8f57139e50f612fec" upstream="refs/heads/release-R158-16868.B-upstream-main" />
+  <extend-project name="chromiumos/third_party/libiio" path="src/third_party/libiio" revision="213eca340c157b96232242da15539e12efb2d5c9" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/libmbim" path="src/third_party/libmbim" revision="8bc77f21723c8825489f1e34557a6fa1f97454bc" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/libnih" path="src/third_party/libnih" revision="c91dcdd8690b95cd2704967746a8cc775f1fae22" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/libqmi" path="src/third_party/libqmi" revision="628f6aa4d06a5e406d7fe75aa2c2c9f405fc312a" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/libqrtr" path="src/third_party/libqrtr" revision="ba87335b33afcc0c1e0860ed41d0a98abc804184" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/libqrtr-glib" path="src/third_party/libqrtr-glib" revision="16fbd02a76564277ce23b0b6e97a630dc6b33966" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/libtextclassifier" path="src/third_party/libtextclassifier" revision="08dd7ee916e9e11f46b93bf22f2ea5af14418fcd" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/libv4lplugins" path="src/third_party/libv4lplugins" revision="fdd67284783b29a08d6e7284d0ac1e8ccf152d20" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/libva" path="src/third_party/libva" revision="96485a90b4f95a5f80f16627c6f831a7239bfaf0" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/libva-intel-driver" path="src/third_party/libva-intel-driver" revision="c678c9def05c34dc6e8ff54daf87358c32e9121e" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/libva-intel-media-driver" path="src/third_party/libva-intel-media-driver" revision="7127f0232326c8368a26c5fab20e494afbe7acc0" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/libva-utils" path="src/third_party/libva-utils" revision="5633fdce01f2ab91eadd734cc61c7d477edb80c9" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/linux-firmware" path="src/third_party/linux-firmware" revision="81c4e7e93c8c201afab762da1f3466bf7d7f786d" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/logitech-updater" path="src/third_party/logitech-updater" revision="e5e66e52ecf595cc1305f036fff5119889819203" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/marvell" path="src/third_party/marvell" revision="a1da785c038730d7d900415945688f6fb76175f4" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/mesa" path="src/third_party/mesa" revision="ab1502fd1606633e910212da185e92fa6bd4cde1" upstream="refs/heads/release-R158-16868.B-upstream-main" />
+  <extend-project name="chromiumos/third_party/mesa" path="src/third_party/mesa-amd" revision="63fa20b2a6342496308d2d9bc76ac48c7b82959b" upstream="refs/heads/release-R158-16868.B-chromeos-amd" />
+  <extend-project name="chromiumos/third_party/mesa" path="src/third_party/mesa-arcvm" revision="fc7931ae88e463c8cd467853c04a22e49a88c796" upstream="refs/heads/release-R158-16868.B-chromeos-arcvm" />
+  <extend-project name="chromiumos/third_party/mesa" path="src/third_party/mesa-debian" revision="c36b89b82bcd270e1f9ee7d0824c9e265a39e95b" upstream="refs/heads/release-R158-16868.B-debian" />
+  <extend-project name="chromiumos/third_party/mesa" path="src/third_party/mesa-debian-bullseye" revision="73e5b58cca35336edd19c6a6907af26e7ddcd17f" upstream="refs/heads/release-R158-16868.B-debian-bullseye" />
+  <extend-project name="chromiumos/third_party/mesa" path="src/third_party/mesa-debian-buster" revision="08f0c29ee9fcb6bd7d81faa90c1c981e09a84d76" upstream="refs/heads/release-R158-16868.B-debian-buster" />
+  <extend-project name="chromiumos/third_party/mesa" path="src/third_party/mesa-freedreno" revision="4a7983b2a1c8adb124404f8331b596a64fb000f2" upstream="refs/heads/release-R158-16868.B-chromeos-freedreno" />
+  <extend-project name="chromiumos/third_party/mesa" path="src/third_party/mesa-img" revision="2e7833ad916c493969d00871cdf56db4407b80eb" upstream="refs/heads/release-R158-16868.B-mesa-19.0" />
+  <extend-project name="chromiumos/third_party/mesa" path="src/third_party/mesa-iris" revision="303e956c226e019052df21b99bfc9a8c913bfd67" upstream="refs/heads/release-R158-16868.B-chromeos-iris" />
+  <extend-project name="chromiumos/third_party/mesa" path="src/third_party/mesa-radv" revision="470ac12f522f173c48f47578cb8c7bc4dae79a48" upstream="refs/heads/release-R158-16868.B-chromeos-radv" />
+  <extend-project name="chromiumos/third_party/mesa" path="src/third_party/mesa-reven" revision="bc8501b41626696b521a85bebb5db2f66a51dbc3" upstream="refs/heads/release-R158-16868.B-chromeos-reven" />
+  <extend-project name="chromiumos/third_party/mimo-updater" path="src/third_party/mimo-updater" revision="b2167efa4d3d78a965e843560b53c804095d6222" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/mmc-utils" path="src/third_party/mmc-utils" revision="8b550b49a2ad653bac90fce08b92d818e66459b4" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/modemmanager-next" path="src/third_party/modemmanager-next" revision="146c375232950ee066fbb9d98a86ae0f94eba930" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/novatek-tcon-fw-update-tool" path="src/third_party/novatek-tcon-fw-update-tool" revision="ffe3794c3fd862832dcfb828232de1bcdd790221" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/pi-gen-btpeer" path="src/third_party/pi-gen-btpeer" revision="757a63c3ffd728202c524045ae5e899079b90ccb" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/pigweed/pigweed" path="src/third_party/pigweed" revision="5840fdb88011a924a9fcb02e576ab25edffd0199" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/poly-updater" path="src/third_party/poly-updater" revision="87ad2edeea039892515f68c948bc2b8f94999553" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/portage_tool" path="src/third_party/portage_tool" revision="ab707bdf92e8f0766c196ebc0d5c5f6421da8ceb" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/pyelftools" path="src/third_party/pyelftools" revision="2909369467745064ab218de04fb3d7199ed44e4c" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/rootdev" path="src/third_party/rootdev" revision="9c3929cc9f7b9d3fd11783bff6f90ebd52847aaa" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/rules_cc" path="bazel_deps/rules_cc" revision="fe2b13f37af7df09ff66d2dc36067527a67bd976" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/rules_pkg" path="bazel_deps/rules_pkg" revision="a8895dc0fc0a35b2cdad8307e422bf5036e6c15c" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/rules_rust" path="bazel_deps/rules_rust" revision="1a1000802717e65aff7146cf3ea07c2e59295b3d" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/rust-vmm/vhost" path="src/third_party/rust-vmm/vhost" revision="7c95b4a2c1e378f7328d8bc0510bbb6998f54581" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/rust_crates" path="src/third_party/rust_crates" revision="ee033ab52865bb085b0069f516d43eb5a448d0d2" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/scx" path="src/third_party/scx" revision="59ffe2dba8039845925c96e10ce6c8ac0608063b" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/shellcheck" path="src/third_party/shellcheck" revision="c37bfd66346b25acd6f32f1033c985b7deeae79c" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/sis-updater" path="src/third_party/sis-updater" revision="eaeefa2739d3043eaa0e76d3859caa8244148649" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/svunit" path="src/third_party/svunit" revision="76ffd92958212a8e427a8eb6d24956df6ec19dbe" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/tlsdate" path="src/third_party/tlsdate" revision="3e7a8d0d89735e500b59c0e50cdf1ccc9b403241" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/toolchain-utils" path="src/third_party/toolchain-utils" revision="781b97d7f7ac3d6a5e6f6416ba859b31b8f9e579" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/tpm2" path="src/third_party/tpm2" revision="4356efbfd824e061f4d448386e8abcb7278c2184" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/trousers" path="src/third_party/trousers" revision="e522a7e105df7ed97601a7b2909290eda23aa507" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/u-boot" path="src/third_party/u-boot/files" revision="c1b48d8324356486bba2a3325e5e607b9a4e987c" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/upstart" path="src/third_party/upstart" revision="164c9e81005a6bf3b10f6fb1f583ba28af615831" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/virglrenderer" path="src/third_party/virglrenderer" revision="2cb2065b6a0515c5accfa3e44bcb7ce57d2f9983" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/virtual-usb-printer" path="src/third_party/virtual-usb-printer" revision="6d461741a9ab900af762045790f6aa723c9a7bda" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/webrtc-apm" path="src/third_party/webrtc-apm" revision="08f235eba0c247f8929045adb090d0b0445cf8ea" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="chromiumos/third_party/zephyrproject" path="src/platform/release-firmware/fpmcu-bloonchipper/zephyrproject" revision="42bdad419a0c22de42d9ed77492f33c270e816ac" />
+  <extend-project name="chromiumos/third_party/zephyrproject" path="src/platform/release-firmware/fpmcu-chobienia/zephyrproject" revision="19eb33476b0468f56ea7f3097cb3bc382d94f853" />
+  <extend-project name="chromiumos/third_party/zephyrproject" path="src/platform/release-firmware/fpmcu-chudow/zephyrproject" revision="6245e3227c8c7a97cf9a189d3861744dab26851b" />
+  <extend-project name="chromiumos/third_party/zephyrproject" path="src/platform/release-firmware/fpmcu-helipilot/zephyrproject" revision="d6d9bcf9d2d9120765b42bfe2fdadf4a5c6e710d" />
+  <extend-project name="chromiumos/third_party/zephyrproject" path="src/platform/release-firmware/fpmcu-niedzica/zephyrproject" revision="d8091e3e8ccd5473e1aa58f8d724abccc3422e5d" />
+  <extend-project name="chromiumos/third_party/zephyrproject" path="src/platform/release-firmware/fpmcu-nysa/zephyrproject" revision="d2567d4ae1c503b1f6877f730f1afd5a27580bf0" />
+  <extend-project name="chromiumos/third_party/zephyrproject" path="src/platform/release-firmware/fpmcu-sanok/zephyrproject" revision="03cdef345a2de87418b1828d4d7b02199cb9c54b" />
+  <extend-project name="chromiumos/third_party/zephyrproject" path="src/platform/release-firmware/fpmcu-srebrna/zephyrproject" revision="7389060b44c56035031916a19340746e9086c788" />
+  <extend-project name="chromiumos/third_party/zephyrproject" path="src/platform/release-firmware/fpmcu-stobnica/zephyrproject" revision="e4de048aa813074f8bc131f1146d306ce41798b8" />
+  <extend-project name="chromiumos/third_party/zephyrproject" path="src/third_party/zephyrproject" revision="e171222fd981e4b4fb69fc1333e89e3b20202e60" upstream="refs/heads/release-R158-16868.B" />
+  <extend-project name="external/github.com/bazelbuild/bazel-central-registry" path="bazel_deps/bazel-central-registry" revision="51cd2e846a9148da3e33cb74beeed83a5cb7bdd0" />
+  <extend-project name="external/github.com/google/googletest" path="src/third_party/googletest" revision="6910c9d9165801d8827d628cb72eb7ea9dd538c5" />
+  <extend-project name="external/github.com/google/gtest-parallel" path="src/third_party/gtest-parallel" revision="cd488bdedc1d2cffb98201a17afc1b298b0b90f1" />
+  <extend-project name="external/github.com/google/perfetto" path="src/third_party/perfetto" revision="bd153cb9c843f35cce632e2f21b8cd04b551576e" />
+  <extend-project name="external/github.com/llvm/llvm-project" path="src/third_party/llvm-project" revision="6e1eb2d0bbecc0f079ae2fbc7f93952114b93b4c" />
+  <extend-project name="external/github.com/rostedt/ureadahead" path="src/third_party/ureadahead" revision="e004b814b2a75abaeb7cd1338e1079416421ba69" />
+  <extend-project name="external/gitlab.com/libeigen/eigen" path="src/third_party/eigen3" revision="c18f94e3b017104284cd541e553472e62e85e526" />
+  <extend-project name="external/gob/android/platform/system/chre" path="src/third_party/android/platform/system/chre" revision="a7bd96cdbd68aa46fc9525482761ca31c3e974b1" />
+  <extend-project name="external/gob/boringssl/boringssl" path="src/third_party/boringssl" revision="3e89a7e8db8139db356b892ca9993172346c80cf" />
+  <extend-project name="linux-syscall-support" path="src/third_party/lss" revision="29164a80da4d41134950d76d55199ea33fbb9613" />
+  <extend-project name="platform/build" path="src/aosp/build" revision="ddfd2f48895512149d43e35b79368c54cef16081" />
+  <extend-project name="platform/external/avb" path="src/aosp/external/avb" revision="6a02eb836b4945672cdc7507ef7435d3c91e76d5" />
+  <extend-project name="platform/external/bsdiff" path="src/aosp/external/bsdiff" revision="22535836b12c5e7430dc9867261c2116d5a4947e" />
+  <extend-project name="platform/external/marisa-trie" path="src/aosp/external/marisa-trie" revision="82e515bcaac323a3f745567b65f25816ec931e9a" />
+  <extend-project name="platform/external/perfetto" path="src/aosp/external/perfetto" revision="40b529923598b739b2892a536a7692eedbed5685" />
+  <extend-project name="platform/external/puffin" path="src/aosp/external/puffin" revision="56246e65146cbf7b736343c95a3e8ed970b9d106" />
+  <extend-project name="platform/system/keymaster" path="src/aosp/system/keymaster" revision="49dfc58d6c4c66f5d0b0d06f0161da4e602a1293" />
+  <extend-project name="platform/system/libcppbor" path="src/aosp/system/libcppbor" revision="ef9626806649d45cd1b5dd692695eae82aff5542" />
+  <extend-project name="platform/system/tools/sysprop" path="src/aosp/system/tools/sysprop" revision="aa6e5ff2053d88a326eebc1e1a1bcdc217633c5a" />
+</manifest>

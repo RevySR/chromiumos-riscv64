@@ -1,0 +1,34 @@
+From 65fe80662b4f3dafb8e41ebd16ba6a8835c26dc3 Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Tue, 1 Dec 2026 21:35:44 +0800
+Subject: [PATCH] gn: restrict Android ABI checks to Android toolchains
+
+Change-Id: I8aa0fcadd7e44f119dea3b2cf9f68d23b9f4ec60
+---
+ gn/standalone/android.gni | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/gn/standalone/android.gni b/gn/standalone/android.gni
+index 3b82104369d6..0f472e817bba 100644
+--- a/gn/standalone/android.gni
++++ b/gn/standalone/android.gni
+@@ -44,7 +44,7 @@ declare_args() {
+     android_abi_target = "aarch64-linux-android"
+     android_llvm_arch = "aarch64"
+   } else {
+-    assert(false, "Need android libgcc support for this arch.")
++    assert(current_os != "android", "Need android libgcc support for this arch.")
+   }
+ 
+   if (current_cpu == "x86") {
+@@ -56,6 +56,6 @@ declare_args() {
+   } else if (current_cpu == "arm64") {
+     android_app_abi = "arm64-v8a"
+   } else {
+-    assert(false, "Unknown ABI: " + current_cpu)
++    assert(current_os != "android", "Unknown ABI: " + current_cpu)
+   }
+ }
+-- 
+2.47.3
+

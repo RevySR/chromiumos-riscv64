@@ -1,0 +1,99 @@
+From 7b79fcf0b66e1b2fb62c04dfee9d84a2c7404a96 Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Tue, 1 Dec 2026 22:04:55 +0800
+Subject: [PATCH] rust: build the RV64 backend and ChromeOS Linux standard
+ libraries
+
+Register the LP64D Linux target in the SDK compiler and include RISCV in its embedded LLVM. Build the default and panic-abort standard libraries for the cross-riscv64-cros-linux-gnu category.
+
+Change-Id: Ieec3f697fceefde5f8b90cd6e5a6f669121401da
+---
+ .../files/cros-rustc/rust-add-cros-targets.patch         | 9 +++++----
+ dev-lang/rust/rust-1.98.1-r32.ebuild                     | 2 +-
+ dev-lang/rust/rust-9999.ebuild                           | 2 +-
+ eclass/cros-rustc.eclass                                 | 3 ++-
+ 4 files changed, 9 insertions(+), 7 deletions(-)
+
+diff --git a/dev-lang/rust-host/files/cros-rustc/rust-add-cros-targets.patch b/dev-lang/rust-host/files/cros-rustc/rust-add-cros-targets.patch
+index 17607cf2dbf7..6407b3a5f48a 100644
+--- a/dev-lang/rust-host/files/cros-rustc/rust-add-cros-targets.patch
++++ b/dev-lang/rust-host/files/cros-rustc/rust-add-cros-targets.patch
+@@ -12,23 +12,24 @@ target triple vendors (e.g. "cros" or "pc") to the "unknown" variant, so we
+ add copies of the relevant cros targets here as well.
+ 
+ ---
+- compiler/rustc_target/src/spec/mod.rs | 4 ++++
+- 1 file changed, 4 insertions(+)
++ compiler/rustc_target/src/spec/mod.rs | 5 +++++
++ 1 file changed, 5 insertions(+)
+ 
+ diff --git a/compiler/rustc_target/src/spec/mod.rs b/compiler/rustc_target/src/spec/mod.rs
+ index 31b6961bb..783f2f200 100644
+ --- a/compiler/rustc_target/src/spec/mod.rs
+ +++ b/compiler/rustc_target/src/spec/mod.rs
+-@@ -1270,6 +1270,8 @@ macro_rules! supported_targets {
++@@ -1270,6 +1270,9 @@ macro_rules! supported_targets {
+  supported_targets! {
+      ("x86_64-unknown-linux-gnu", x86_64_unknown_linux_gnu),
+      ("x86_64-unknown-linux-gnux32", x86_64_unknown_linux_gnux32),
+ +    ("x86_64-pc-linux-gnu", x86_64_pc_linux_gnu),
+ +    ("x86_64-cros-linux-gnu", x86_64_cros_linux_gnu),
+++    ("riscv64-cros-linux-gnu", riscv64_cros_linux_gnu),
+      ("i686-unknown-linux-gnu", i686_unknown_linux_gnu),
+      ("i586-unknown-linux-gnu", i586_unknown_linux_gnu),
+      ("loongarch64-unknown-linux-gnu", loongarch64_unknown_linux_gnu),
+-@@ -1306,11 +1308,13 @@ supported_targets! {
++@@ -1306,11 +1309,13 @@ supported_targets! {
+      ("armv5te-unknown-linux-uclibceabi", armv5te_unknown_linux_uclibceabi),
+      ("armv7-unknown-linux-gnueabi", armv7_unknown_linux_gnueabi),
+      ("armv7-unknown-linux-gnueabihf", armv7_unknown_linux_gnueabihf),
+diff --git a/dev-lang/rust/rust-1.98.1-r32.ebuild b/dev-lang/rust/rust-1.98.1-r32.ebuild
+index b6ba811e883a..bfd71ac1e704 100644
+--- a/dev-lang/rust/rust-1.98.1-r32.ebuild
++++ b/dev-lang/rust/rust-1.98.1-r32.ebuild
+@@ -59,7 +59,7 @@ case "${CATEGORY}" in
+ 		BDEPEND+=" ${CATEGORY}/compiler-rt "
+ 		;;
+ 
+-	cross-aarch64-cros-linux-gnu )
++	cross-aarch64-cros-linux-gnu | cross-riscv64-cros-linux-gnu )
+ 		BDEPEND+=" ${CATEGORY}/compiler-rt "
+ 		;;
+ 
+diff --git a/dev-lang/rust/rust-9999.ebuild b/dev-lang/rust/rust-9999.ebuild
+index 7605452a27dc..26a372db99b6 100644
+--- a/dev-lang/rust/rust-9999.ebuild
++++ b/dev-lang/rust/rust-9999.ebuild
+@@ -57,7 +57,7 @@ case "${CATEGORY}" in
+ 		BDEPEND+=" ${CATEGORY}/compiler-rt "
+ 		;;
+ 
+-	cross-aarch64-cros-linux-gnu )
++	cross-aarch64-cros-linux-gnu | cross-riscv64-cros-linux-gnu )
+ 		BDEPEND+=" ${CATEGORY}/compiler-rt "
+ 		;;
+ 
+diff --git a/eclass/cros-rustc.eclass b/eclass/cros-rustc.eclass
+index 3900b7e3624b..cf9f03449323 100644
+--- a/eclass/cros-rustc.eclass
++++ b/eclass/cros-rustc.eclass
+@@ -382,6 +382,7 @@ cros-rustc_src_prepare() {
+ 	sed -e 's:"unknown":"cros":g' x86_64_unknown_linux_gnu.rs >x86_64_cros_linux_gnu.rs || die
+ 	sed -e 's:"unknown":"cros":g' armv7_unknown_linux_gnueabihf.rs >armv7a_cros_linux_gnueabihf.rs || die
+ 	sed -e 's:"unknown":"cros":g' aarch64_unknown_linux_gnu.rs >aarch64_cros_linux_gnu.rs || die
++	sed -e 's:"unknown":"cros":g' riscv64gc_unknown_linux_gnu.rs >riscv64_cros_linux_gnu.rs || die
+ 	popd || die
+ 
+ 	# For the rustc_llvm module, the build will link with -nodefaultlibs and
+@@ -568,7 +569,7 @@ cros-rustc_src_configure() {
+ 		[llvm]
+ 		ninja = true
+ 		experimental-targets = ""
+-		targets = "AArch64;ARM;X86"
++		targets = "AArch64;ARM;RISCV;X86"
+ 		static-libstdcpp = false
+ 		${llvm_options}
+ 
+-- 
+2.47.3
+

@@ -1,0 +1,19 @@
+#!/bin/bash
+# Build the first compiler-rt archive before the C++ runtime is available.
+set -euo pipefail
+source=/mnt/host/source/src/third_party/llvm-project
+out=/var/lib/riscv64-qemu/builtins
+target=riscv64-cros-linux-gnu
+cmake -G Ninja -S "$source/compiler-rt/lib/builtins" -B "$out" \
+    -DCMAKE_BUILD_TYPE=Release -DCMAKE_SYSTEM_NAME=Linux \
+    -DCMAKE_C_COMPILER="$target-clang" -DCMAKE_CXX_COMPILER="$target-clang++" \
+    -DCMAKE_ASM_COMPILER="$target-clang" -DCMAKE_C_COMPILER_TARGET="$target" \
+    -DCMAKE_ASM_COMPILER_TARGET="$target" -DCMAKE_CXX_COMPILER_TARGET="$target" \
+    -DCOMPILER_RT_DEFAULT_TARGET_ONLY=ON -DCOMPILER_RT_BUILTINS_HIDE_SYMBOLS=OFF
+cmake --build "$out" --target builtins -j"${JOBS:-8}"
+archive=$out/lib/linux/libclang_rt.builtins-riscv64.a
+dest=$("$target-clang" -print-resource-dir)/lib/linux/libclang_rt.builtins-riscv64.a
+if ! portageq has_version / "cross-$target/compiler-rt"; then
+    install -Dm644 "$archive" "$dest"
+fi
+test -f "$("$target-clang" -rtlib=compiler-rt -print-libgcc-file-name)"

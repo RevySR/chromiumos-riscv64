@@ -1,0 +1,64 @@
+From 575fb4e2e96183cdf9c88c067240a14dadcf01f7 Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Tue, 1 Dec 2026 22:38:53 +0800
+Subject: [PATCH] chrome-icu: build the device libraries for RV64
+
+Keep an already mounted output directory in place. This allows the source checkout to be read-only while Ninja writes into the SDK cache.
+
+Change-Id: Id1d143aa38d8021b9b01fd3c595280ec6a77f61f
+---
+ .../chrome-icu/chrome-icu-158.0.8127.123_rc-r1.ebuild       | 6 +++++-
+ chromeos-base/chrome-icu/chrome-icu-9999.ebuild             | 6 +++++-
+ 2 files changed, 10 insertions(+), 2 deletions(-)
+
+diff --git a/chromeos-base/chrome-icu/chrome-icu-158.0.8127.123_rc-r1.ebuild b/chromeos-base/chrome-icu/chrome-icu-158.0.8127.123_rc-r1.ebuild
+index 2021b5d5e1bc..dba6eab14175 100644
+--- a/chromeos-base/chrome-icu/chrome-icu-158.0.8127.123_rc-r1.ebuild
++++ b/chromeos-base/chrome-icu/chrome-icu-158.0.8127.123_rc-r1.ebuild
+@@ -200,6 +200,10 @@ set_build_args() {
+ 			BUILD_STRING_ARGS+=( "arm_arch=${arm_arch}" )
+ 		fi
+ 		;;
++	riscv)
++		[[ ${CHOST%%-*} == riscv64 ]] || die "Unsupported RISC-V target: ${CHOST}"
++		BUILD_STRING_ARGS+=( "target_cpu=riscv64" )
++		;;
+ 	amd64)
+ 		BUILD_STRING_ARGS+=( "target_cpu=x64" )
+ 		;;
+@@ -376,7 +380,7 @@ src_prepare() {
+ 
+ 	cd "${CHROME_ROOT}/src" || die "Cannot chdir to ${CHROME_ROOT}"
+ 	mkdir -p "${CHROME_CACHE_DIR}/src/${BUILD_OUT}"
+-	if [[ -n "${BUILD_OUT_SYM}" ]]; then
++	if [[ -n "${BUILD_OUT_SYM}" && ! "${BUILD_OUT_SYM}" -ef "${CHROME_CACHE_DIR}/src/${BUILD_OUT}" ]]; then
+ 		rm -rf "${BUILD_OUT_SYM}" || die "Could not remove symlink"
+ 		ln -sfT "${CHROME_CACHE_DIR}/src/${BUILD_OUT}" "${BUILD_OUT_SYM}" ||
+ 			die "Could not create symlink for output directory"
+diff --git a/chromeos-base/chrome-icu/chrome-icu-9999.ebuild b/chromeos-base/chrome-icu/chrome-icu-9999.ebuild
+index 36667c87bb18..6e1d9c19bfd2 100644
+--- a/chromeos-base/chrome-icu/chrome-icu-9999.ebuild
++++ b/chromeos-base/chrome-icu/chrome-icu-9999.ebuild
+@@ -200,6 +200,10 @@ set_build_args() {
+ 			BUILD_STRING_ARGS+=( "arm_arch=${arm_arch}" )
+ 		fi
+ 		;;
++	riscv)
++		[[ ${CHOST%%-*} == riscv64 ]] || die "Unsupported RISC-V target: ${CHOST}"
++		BUILD_STRING_ARGS+=( "target_cpu=riscv64" )
++		;;
+ 	amd64)
+ 		BUILD_STRING_ARGS+=( "target_cpu=x64" )
+ 		;;
+@@ -376,7 +380,7 @@ src_prepare() {
+ 
+ 	cd "${CHROME_ROOT}/src" || die "Cannot chdir to ${CHROME_ROOT}"
+ 	mkdir -p "${CHROME_CACHE_DIR}/src/${BUILD_OUT}"
+-	if [[ -n "${BUILD_OUT_SYM}" ]]; then
++	if [[ -n "${BUILD_OUT_SYM}" && ! "${BUILD_OUT_SYM}" -ef "${CHROME_CACHE_DIR}/src/${BUILD_OUT}" ]]; then
+ 		rm -rf "${BUILD_OUT_SYM}" || die "Could not remove symlink"
+ 		ln -sfT "${CHROME_CACHE_DIR}/src/${BUILD_OUT}" "${BUILD_OUT_SYM}" ||
+ 			die "Could not create symlink for output directory"
+-- 
+2.47.3
+

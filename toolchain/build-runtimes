@@ -1,0 +1,45 @@
+#!/bin/bash
+# Run after scripts/setup-board, inside scripts/sdk --network.
+set -euo pipefail
+triple=riscv64-cros-linux-gnu
+overlays=/mnt/host/source/src/third_party
+crossdev --stable --show-fail-log --env 'FEATURES=splitdebug' -P --oneshot \
+    --overlays "$overlays/chromiumos-overlay $overlays/eclass-overlay $overlays/portage-stable" \
+    --ov-output /usr/local/portage/crossdev -t "$triple" --ex-pkg sys-libs/libxcrypt \
+    --ex-pkg sys-libs/compiler-rt --ex-pkg sys-libs/llvm-libunwind --ex-pkg sys-libs/libcxx \
+    --ex-pkg dev-lang/rust --binutils '[stable]' --gcc '[stable]' --kernel '[stable]' \
+    --libc '[stable]' --init-target
+
+/mnt/port-toolchain/seed-builtins
+# The SDK seed already supplies glibc, headers and the GNU bootstrap
+# runtime. Build these first target packages against that seed.
+emerge-riscv64-qemu --oneshot --noreplace --nodeps --jobs=1 sys-libs/llvm-libunwind sys-libs/libcxx
+emerge --oneshot --noreplace --nodeps "cross-$triple/compiler-rt"
+
+if ! rustc --print cfg --target "$triple" >/dev/null 2>&1; then
+    emerge --oneshot dev-lang/rust-bootstrap:1.97.0 dev-lang/rust-host
+fi
+emerge --oneshot --nodeps --noreplace "cross-$triple/rust"
+emerge-riscv64-qemu --oneshot --noreplace dev-lang/rust-dylibs
+
+# The release glibc ebuild uses the GNU cross compiler. A C-only compiler
+# suffices during bootstrap. Keep ccache outside this build path.
+emerge --oneshot --noreplace --nodeps "cross-$triple/linux-headers" "cross-$triple/binutils"
+USE="-cxx -fortran -go -openmp -multilib" emerge --oneshot --noreplace --nodeps "cross-$triple/gcc"
+COMPILER_WRAPPER_FORCE_CCACHE=0 emerge --oneshot --noreplace --nodeps "cross-$triple/glibc"
+install_toolchain --sysroot=/build/riscv64-qemu --toolchain="$triple"
+
+# Once the release C/C++ runtimes are present, use the SDK driver that
+# interprets ChromiumOS-specific options and enforces its target policy.
+for tool in clang clang++; do
+    ln -sf sysroot_wrapper.hardened.noccache "/usr/bin/$triple-$tool"
+    ln -sf "/usr/bin/$triple-$tool" "/usr/local/bin/$triple-$tool"
+done
+# The native loader searches lib64. Remove our Debian multiarch aliases
+# so relocatable CMake packages compute their prefix from the real path.
+for dir in /build/riscv64-qemu/{lib,usr/lib}; do
+    if [[ $(readlink "$dir/riscv64-linux-gnu") == ../lib64 ]]; then
+        unlink "$dir/riscv64-linux-gnu"
+    fi
+done
+touch /opt/riscv64-bootstrap/.native-drivers

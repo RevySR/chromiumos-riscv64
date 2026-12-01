@@ -1,0 +1,59 @@
+From c4d6d18ea0186cb0dfc4514ea41716611321d356 Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Tue, 1 Dec 2026 21:49:39 +0800
+Subject: [PATCH] cros-bazel: describe the riscv64 Linux target platform
+
+Change-Id: Ifcdcc4ca783006f1736c1ea7b25f8c26049f2574
+---
+ eclass/cros-bazel.eclass | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)
+
+diff --git a/eclass/cros-bazel.eclass b/eclass/cros-bazel.eclass
+index 400465aad206..bda77b66707c 100644
+--- a/eclass/cros-bazel.eclass
++++ b/eclass/cros-bazel.eclass
+@@ -95,6 +95,11 @@ aarch64_constraints = [
+ 
+ arm64_constraints = aarch64_constraints
+ 
++riscv64_constraints = [
++	"@platforms//cpu:riscv64",
++	"@platforms//os:linux",
++]
++
+ platform(
+ 	name = "amd64_platform",
+ 	constraint_values = amd64_constraints,
+@@ -125,6 +130,11 @@ platform(
+ 	constraint_values = arm64_constraints,
+ )
+ 
++platform(
++	name = "riscv64_platform",
++	constraint_values = riscv64_constraints,
++)
++
+ cc_toolchain_suite(
+ 	name = "toolchain",
+ 	toolchains = {
+@@ -134,6 +144,7 @@ cc_toolchain_suite(
+ 		"armv7a|local": "portage_toolchain",
+ 		"aarch64|local": "portage_toolchain",
+ 		"arm64|local": "portage_toolchain",
++		"riscv64|local": "portage_toolchain",
+ 	},
+ )
+ 
+@@ -730,6 +741,9 @@ bazel_setup_crosstool() {
+ 	fi
+ 
+ 	local target_cpu_str="${2:-$(tc-arch "${CHOST}")}"
++	if [[ ${target_cpu_str} == riscv && ${CHOST} == riscv64-* ]]; then
++		target_cpu_str=riscv64
++	fi
+ 	if [[ -z "${target_cpu_str}" ]]; then
+ 		die "Must specify target CPU string when generating Bazel CROSSTOOL targets."
+ 	fi
+-- 
+2.47.3
+

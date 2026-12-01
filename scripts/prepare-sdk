@@ -1,0 +1,39 @@
+#!/bin/bash
+# Extract the release SDK with its package ownership in a user namespace.
+set -euo pipefail
+if (( EUID == 0 )); then
+    echo "Run this command as your regular host user." >&2
+    exit 1
+fi
+root=$(cd "$(dirname "$0")/.." && pwd)
+work=$root/work
+mkdir -p "$work/downloads"
+exec 9>"$work/.prepare-sdk.lock"
+flock 9
+version=2026.10.25.88300
+checksum=7aeb68f1681a267cc1f1b3ecd265306397bc4c2b3289935bcf2f2a124da6e661
+archive=$work/downloads/cros-sdk-$version.tar.zst
+if [[ -f $work/sdk/.port-sdk-version && $(cat "$work/sdk/.port-sdk-version") == "$version" ]]; then
+    exit 0
+fi
+if [[ -e $work/sdk ]]; then
+    echo "An SDK already exists at $work/sdk. Check its version before replacing it." >&2
+    exit 1
+fi
+if ! echo "$checksum  $archive" | sha256sum --check --status 2>/dev/null; then
+    curl -fL --retry 3 -C - -o "$archive.partial" \
+        "https://storage.googleapis.com/chromiumos-sdk/cros-sdk-$version.tar.zst"
+    echo "$checksum  $archive.partial" | sha256sum --check
+    mv "$archive.partial" "$archive"
+fi
+
+stage=$(mktemp -d "$work/sdk.XXXXXXXX")
+unshare --user --map-auto --map-root-user bwrap \
+    --unshare-pid --unshare-ipc --unshare-uts --unshare-net --new-session --die-with-parent \
+    --clearenv --setenv PATH /usr/bin:/bin \
+    --cap-drop ALL --cap-add CAP_CHOWN --cap-add CAP_DAC_OVERRIDE --cap-add CAP_FOWNER --cap-add CAP_FSETID \
+    --ro-bind /usr /usr --symlink usr/bin /bin --symlink usr/lib /lib --symlink usr/lib64 /lib64 \
+    --proc /proc --dev /dev --ro-bind "$archive" /sdk.tar.zst --bind "$stage" /output \
+    --chdir /output tar --numeric-owner --exclude='./dev/*' -I zstd -xf /sdk.tar.zst
+printf '%s\n' "$version" > "$stage/.port-sdk-version"
+mv -T "$stage" "$work/sdk"

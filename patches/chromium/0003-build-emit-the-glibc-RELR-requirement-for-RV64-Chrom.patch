@@ -1,0 +1,30 @@
+From f3fc8c8980ac680ebeb6633ca464b0dd25bf1db8 Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Tue, 1 Dec 2026 21:54:49 +0800
+Subject: [PATCH] build: emit the glibc RELR requirement for RV64 ChromeOS
+
+---
+ build/config/compiler/BUILD.gn | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/build/config/compiler/BUILD.gn b/build/config/compiler/BUILD.gn
+index c267546ebd51..0e7a715a03f4 100644
+--- a/build/config/compiler/BUILD.gn
++++ b/build/config/compiler/BUILD.gn
+@@ -1133,7 +1133,12 @@ config("linker") {
+     # Flags added automatically by ChromeOS's custom toolchain that are
+     # not already added elsewhere in the configuration. Add these here,
+     # so that we also get them when not building with ChromeOS's toolchain.
+-    ldflags += [ "-Wl,--pack-dyn-relocs=relr" ]
++    if (current_cpu == "riscv64") {
++      # glibc requires a GLIBC_ABI_DT_RELR version dependency for DT_RELR.
++      ldflags += [ "-Wl,-z,pack-relative-relocs" ]
++    } else {
++      ldflags += [ "-Wl,--pack-dyn-relocs=relr" ]
++    }
+ 
+     if (use_lld) {
+       ldflags += [
+-- 
+2.47.3
+

@@ -1,0 +1,28 @@
+#!/bin/bash
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+if (( $# < 1 || $# > 2 )); then
+    echo "usage: $0 DISK.img [additional-kernel-arguments]" >&2
+    exit 2
+fi
+export TMPDIR=$root/work/tmp
+mkdir -p "$TMPDIR"
+image=$(realpath -e "$1")
+[[ -f $image ]] || { echo "Expected a regular disk image" >&2; exit 1; }
+kernel=${KERNEL:-$root/work/sdk/build/riscv64-qemu/boot/vmlinuz}
+if [[ -z ${KERNEL:-} && ! -f $kernel ]]; then
+    kernel=$root/work/build/kernel/arch/riscv/boot/Image
+fi
+case ${GUEST_NETWORK:-none} in
+    none) network=(-nic none) ;;
+    user) network=(-netdev user,id=net0 -device virtio-net-pci,netdev=net0) ;;
+    isolated) network=(-netdev user,id=net0,restrict=on -device virtio-net-pci,netdev=net0) ;;
+    *) echo "GUEST_NETWORK must be none, isolated or user." >&2; exit 2 ;;
+esac
+# Use a temporary disk overlay by default for a repeatable development boot.
+# QEMU's -drive option treats doubled commas as literal filename characters.
+exec qemu-system-riscv64 -machine virt -cpu rv64 -m "${MEMORY:-4096}" -smp "${CPUS:-4}" \
+    -bios default -kernel "$kernel" -append "console=ttyS0 root=/dev/vda3 rootwait ro ${2:-}" \
+    -drive "if=none,id=os,file=${image//,/,,},format=raw,snapshot=on" -device virtio-blk-pci,drive=os \
+    -device virtio-gpu-pci -device virtio-keyboard-pci -device virtio-tablet-pci \
+    "${network[@]}" -display "${DISPLAY_BACKEND:-none}" -serial mon:stdio -no-reboot

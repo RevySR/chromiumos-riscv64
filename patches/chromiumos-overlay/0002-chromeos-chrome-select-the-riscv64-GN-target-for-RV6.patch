@@ -1,0 +1,45 @@
+From 5824b149a681a03206359319fe5fcb68417daeef Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Tue, 1 Dec 2026 20:59:59 +0800
+Subject: [PATCH 2/2] chromeos-chrome: select the riscv64 GN target for RV64
+ boards
+
+Change-Id: I6d21e1d571ff79279dafb202bde40a74b03456f7
+---
+ .../chromeos-chrome-158.0.8127.123_rc-r1.ebuild               | 4 ++++
+ chromeos-base/chromeos-chrome/chromeos-chrome-9999.ebuild     | 4 ++++
+ 2 files changed, 8 insertions(+)
+
+diff --git a/chromeos-base/chromeos-chrome/chromeos-chrome-158.0.8127.123_rc-r1.ebuild b/chromeos-base/chromeos-chrome/chromeos-chrome-158.0.8127.123_rc-r1.ebuild
+index d5caeb9a0447..ad9afc1527c0 100644
+--- a/chromeos-base/chromeos-chrome/chromeos-chrome-158.0.8127.123_rc-r1.ebuild
++++ b/chromeos-base/chromeos-chrome/chromeos-chrome-158.0.8127.123_rc-r1.ebuild
+@@ -444,6 +444,10 @@ set_build_args() {
+ 		# The GN files set their own -march for arm64, so we don't pass
+ 		# arm_arch or cros_target_cpu_arch here.
+ 		;;
++	riscv)
++		[[ ${CHOST%%-*} == riscv64 ]] || die "Unsupported RISC-V target: ${CHOST}"
++		BUILD_STRING_ARGS+=( "target_cpu=riscv64" )
++		;;
+ 	amd64)
+ 		BUILD_STRING_ARGS+=( "target_cpu=x64" )
+ 		if [[ -n "${march}" ]]; then
+diff --git a/chromeos-base/chromeos-chrome/chromeos-chrome-9999.ebuild b/chromeos-base/chromeos-chrome/chromeos-chrome-9999.ebuild
+index d1c60261dd93..994842f7c2f1 100644
+--- a/chromeos-base/chromeos-chrome/chromeos-chrome-9999.ebuild
++++ b/chromeos-base/chromeos-chrome/chromeos-chrome-9999.ebuild
+@@ -444,6 +444,10 @@ set_build_args() {
+ 		# The GN files set their own -march for arm64, so we don't pass
+ 		# arm_arch or cros_target_cpu_arch here.
+ 		;;
++	riscv)
++		[[ ${CHOST%%-*} == riscv64 ]] || die "Unsupported RISC-V target: ${CHOST}"
++		BUILD_STRING_ARGS+=( "target_cpu=riscv64" )
++		;;
+ 	amd64)
+ 		BUILD_STRING_ARGS+=( "target_cpu=x64" )
+ 		if [[ -n "${march}" ]]; then
+-- 
+2.47.3
+

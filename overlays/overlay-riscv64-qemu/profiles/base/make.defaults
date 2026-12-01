@@ -1,0 +1,24 @@
+ARCH="riscv"
+ACCEPT_KEYWORDS="riscv"
+DEFAULT_ABI="lp64d"
+ABI="lp64d"
+MULTILIB_ABIS="lp64d"
+LIBDIR_lp64d="lib64"
+
+CC="riscv64-cros-linux-gnu-clang"
+CXX="riscv64-cros-linux-gnu-clang++"
+LD="riscv64-cros-linux-gnu-ld.lld"
+BOARD_COMPILER_FLAGS="-march=rv64gc -mabi=lp64d"
+CHROMEOS_KERNEL_SPLITCONFIG="chromiumos-riscv64-qemu"
+VIDEO_CARDS="virgl llvmpipe"
+USE="kernel-6_12 device_tree unibuild has_chromeos_config_bsp drm_atomic"
+USE="${USE} -video_capture_use_gpu_memory_buffer"
+# QEMU virt has no ChromeOS camera HAL.
+USE="${USE} -arc-camera3 -camera_diagnostics"
+# The emulated board has no factory component qualification data.
+USE="${USE} -racc -rmad -diagnostics -diagnostics-minidiag tty_console_ttyS0"
+# The native ML service dependencies ship binaries for ARM and x86.
+USE="${USE} -ml_service -ondevice_grammar -ondevice_handwriting -ondevice_text_suggestions -ondevice_speech"
+
+# Mesa 21 selects LLVM 12 for its llvmpipe JIT.
+LLVM_TARGETS="RISCV"

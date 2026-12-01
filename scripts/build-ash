@@ -1,0 +1,32 @@
+#!/bin/bash
+# Compile the ChromeOS device browser against the Portage board sysroot.
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+work=$root/work
+src=$work/chromium/src
+board=$work/sdk/build/riscv64-qemu
+out=out/riscv64-ash
+export XDG_CACHE_HOME=$work/cache TMPDIR=$work/tmp
+export CIPD_CACHE_DIR=$work/cache/cipd VPYTHON_VIRTUALENV_ROOT=$work/cache/vpython
+export PATH=$work/chromiumos/src/chromium/depot_tools:$PATH DEPOT_TOOLS_UPDATE=0
+mkdir -p "$TMPDIR" "$src/$out"
+
+cd "$src"
+clang=third_party/llvm-build/Release+Asserts/bin/clang
+resource=$("$clang" -print-resource-dir)
+# The bundled toolchain ships Linux RV64 compiler-rt under the LLVM Linux
+# triple. The CrOS device triple has the same RISC-V ELF ABI.
+if [[ ! -e $resource/lib/riscv64-cros-linux-gnu ]]; then
+    test -r "$resource/lib/riscv64-unknown-linux-gnu/libclang_rt.builtins.a"
+    ln -s riscv64-unknown-linux-gnu "$resource/lib/riscv64-cros-linux-gnu"
+fi
+cat "$root/chromium/args.gn" > "$out/args.gn.new"
+printf 'target_sysroot = "%s"\n' "$board" >> "$out/args.gn.new"
+if ! cmp -s "$out/args.gn.new" "$out/args.gn"; then
+    mv "$out/args.gn.new" "$out/args.gn"
+else
+    rm "$out/args.gn.new"
+fi
+buildtools/linux64/gn gen "$out"
+if (( $# == 0 )); then set -- section_embedded_chrome_binary; fi
+exec third_party/ninja/ninja -j"${JOBS:-8}" -C "$out" "$@"

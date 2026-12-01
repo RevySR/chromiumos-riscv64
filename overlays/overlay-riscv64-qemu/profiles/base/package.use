@@ -1,0 +1,6 @@
+# LLVM supplies llvmpipe for the QEMU virtio GPU.
+media-libs/mesa llvm egl gles2 -gbm
+# No microphone is attached to the QEMU bring-up machine.
+media-sound/adhd -cras-ml
+# The base device image ships the browser and its runtime data.
+chromeos-base/chromeos-chrome -autotest -build_tests

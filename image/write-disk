@@ -1,0 +1,39 @@
+#!/bin/bash
+# Write a ChromiumOS development GPT without host mounts or loop devices.
+set -euo pipefail
+rootfs=$(realpath -e "$1")
+state=$(realpath -e "$2")
+output=$(realpath -m "$3")
+source=/mnt/host/source
+tmp=$(mktemp -d "$(dirname "$output")/assemble.XXXXXXXX")
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+
+. "$rootfs/etc/selinux/config"
+contexts=$rootfs/etc/selinux/$SELINUXTYPE/contexts/files/file_contexts
+mkfs.erofs -zlz4 --file-contexts="$contexts" rootfs.erofs "$rootfs"
+
+layout=$source/src/scripts/build_library/disk_layout_v3.json
+python3 "$source/chromite/scripts/disk_layout_tool.py" write usb "$layout" layout.sh partitions.json
+dd if=/dev/zero of=pmbr bs=440 count=1 status=none
+. ./layout.sh
+write_partition_table disk.bin pmbr
+
+truncate -s "$(( $(cgpt show -i 1 -s disk.bin) * 512 ))" state.ext4
+mkfs.ext4 -q -F -m 0 -L STATE -d "$state" state.ext4
+cc -std=c11 -O2 -Wall -Wextra -Werror /mnt/port-image/label-stateful.c \
+    -o label-stateful -lext2fs -lselinux -lcom_err
+./label-stateful state.ext4 "$state" "$contexts"
+e2fsck -fn state.ext4
+
+for pair in '3 rootfs.erofs' '1 state.ext4'; do
+    read -r part payload <<< "$pair"
+    sectors=$(cgpt show -i "$part" -s disk.bin)
+    if (( $(stat -c %s "$payload") > sectors * 512 )); then
+        echo "$payload exceeds the size of partition $part." >&2
+        exit 1
+    fi
+    dd if="$payload" of=disk.bin bs=4M oflag=seek_bytes \
+        seek="$(( $(cgpt show -i "$part" -b disk.bin) * 512 ))" conv=notrunc,sparse status=none
+done
+mv -T disk.bin "$output"

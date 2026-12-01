@@ -1,0 +1,34 @@
+#!/bin/bash
+# Use the board sysroot for headers, libraries and the dynamic linker.
+set -eu
+sysroot=${SYSROOT:-/build/riscv64-qemu}
+# Host-side cross runtime ebuilds set SYSROOT to the SDK root.
+if [[ $sysroot == / ]]; then sysroot=/build/riscv64-qemu; fi
+gccdir=/opt/riscv64-bootstrap/gcc
+driver=clang
+extra=()
+if [[ ${0##*/} == *++ ]]; then
+    driver=clang++
+    # libc++ and compiler-rt build their own headers with -nostdinc++.
+    # An explicit standard library selection also takes precedence.
+    default_cxx=true
+    for arg do
+        case $arg in
+            -nostdinc|-nostdinc++|-stdlib=*) default_cxx=false ;;
+        esac
+    done
+    if "$default_cxx"; then
+        if [[ -e $sysroot/usr/include/c++/v1/__config && -e $sysroot/usr/lib64/libc++.so ]]; then
+            extra=(-stdlib=libc++)
+        else
+            version=$(cat /opt/riscv64-bootstrap/cxx-version)
+            extra=(-nostdinc++ -isystem "$sysroot/usr/include/c++/$version"
+                   -isystem "$sysroot/usr/include/c++/$version/riscv64-linux-gnu"
+                   -isystem "$sysroot/usr/include/c++/$version/backward" -stdlib=libstdc++)
+        fi
+    fi
+fi
+exec "/usr/bin/$driver" --target=riscv64-cros-linux-gnu --sysroot="$sysroot" \
+    --gcc-install-dir="$gccdir" -B/opt/riscv64-bootstrap/bin -B"$sysroot/usr/lib64" -L"$sysroot/usr/lib64" \
+    -fuse-ld=lld -rtlib=libgcc -unwindlib=libgcc -Qunused-arguments \
+    "${extra[@]}" "$@"

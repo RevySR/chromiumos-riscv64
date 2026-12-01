@@ -1,0 +1,32 @@
+From 61a9ba18581f9420efe998fcbc054f202e5f499e Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Tue, 1 Dec 2026 22:55:46 +0800
+Subject: [PATCH] multilib: install the RV64 ChromeOS LP64D ABI in lib64
+
+Change-Id: I97f5e0f236a150e1cb655f68bf2a0549a4308a07
+---
+ eclass/multilib.eclass | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/eclass/multilib.eclass b/eclass/multilib.eclass
+index 342d21a2e1c3..d2fa0849b421 100644
+--- a/eclass/multilib.eclass
++++ b/eclass/multilib.eclass
+@@ -400,7 +400,13 @@ multilib_env() {
+ 			export CFLAGS_lp64d=${CFLAGS_lp64d--mabi=lp64d}
+ 			export CHOST_lp64d=${CTARGET}
+ 			export CTARGET_lp64d=${CTARGET}
+-			export LIBDIR_lp64d="lib64/lp64d"
++			if [[ ${CTARGET} == riscv64-cros-linux-gnu ]]; then
++				# ChromiumOS uses a single LP64D userspace.
++				export LIBDIR_lp64d="lib64"
++				: ${MULTILIB_ABIS=lp64d}
++			else
++				export LIBDIR_lp64d="lib64/lp64d"
++			fi
+ 
+ 			export CFLAGS_lp64=${CFLAGS_lp64--mabi=lp64}
+ 			export CHOST_lp64=${CTARGET}
+-- 
+2.47.3
+

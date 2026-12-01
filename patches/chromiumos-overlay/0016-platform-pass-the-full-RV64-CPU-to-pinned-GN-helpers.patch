@@ -1,0 +1,36 @@
+From a3e1b8b1e1c4380edc3589b3f57675f2bb441d9c Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Tue, 1 Dec 2026 22:55:47 +0800
+Subject: [PATCH] platform: pass the full RV64 CPU to pinned GN helpers
+
+Change-Id: I7e356830f37b6ea27d3f7802bf6f90e00481f6c7
+---
+ eclass/platform.eclass | 10 +++++++++-
+ 1 file changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/eclass/platform.eclass b/eclass/platform.eclass
+index 0fba673b8aa0..f3b47c3826af 100644
+--- a/eclass/platform.eclass
++++ b/eclass/platform.eclass
+@@ -192,9 +192,17 @@ platform() {
+ 		fi
+ 	fi
+ 
++	# Stable ebuilds may unpack an older platform2.py. It reads ARCH to
++	# determine the GN CPU. Supply the full CPU name to that process.
++	local -a tool_env=()
++	if [[ ${ARCH} == riscv && ${CHOST} == riscv64-* ]]; then
++		tc-export AR CC CXX PKG_CONFIG
++		tool_env=( env ARCH=riscv64 )
++	fi
++
+ 	suppress_python311_leak_detection
+ 
+-	"${cmd[@]}" || die
++	"${tool_env[@]}" "${cmd[@]}" || die
+ 	# The stdout from this function used in platform_src_install
+ 
+ 	undo_suppress_python311_leak_detection
+-- 
+2.47.3
+

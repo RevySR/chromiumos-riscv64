@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""Boot the early disk, exercise guest services, and retain the UART log."""
+
+from pathlib import Path
+import os
+import select
+import subprocess
+import sys
+import time
+
+
+def main():
+    root = Path(__file__).resolve().parents[1]
+    output = root / "work/sdk/var/lib/riscv64-qemu"
+    image = Path(sys.argv[1]) if len(sys.argv) == 2 else output / "early.img"
+    if len(sys.argv) > 2:
+        sys.exit(f"usage: {sys.argv[0]} [early.img]")
+    env = os.environ.copy()
+    if not (root / "work/sdk/build/riscv64-qemu/boot/vmlinuz").is_file():
+        env.setdefault("KERNEL", str(output / "kernel/arch/riscv/boot/Image"))
+    logfile = root / "work/logs/early-check.log"
+    logfile.parent.mkdir(parents=True, exist_ok=True)
+    command = b"""(
+set -e
+test "$(uname -m)" = riscv64
+test "$(cat /proc/1/comm)" = init
+/sbin/init --version
+test "$(crosid -f CONFIG_INDEX)" = 0
+test "$(cat /run/chromeos-config/v1/name)" = riscv64-qemu
+test "$(rootdev)" = /dev/vda3
+test "$(cat /sys/fs/selinux/enforce)" = 1
+test -c /dev/dri/card0
+/sbin/initctl status qemu-dbus
+dbus-send --system --print-reply --dest=org.freedesktop.DBus / org.freedesktop.DBus.ListNames
+echo rv64-ok > /mnt/stateful_partition/storage-check
+test "$(cat /mnt/stateful_partition/storage-check)" = rv64-ok
+cat /etc/lsb-release
+printf '%s%s\\n' R158-QEMU- CHECK-PASSED
+)
+sync
+poweroff -f
+"""
+    transcript = bytearray()
+    deadline = time.monotonic() + int(env.get("BOOT_TIMEOUT", "120"))
+    with logfile.open("wb") as log, subprocess.Popen(
+        [root / "scripts/run-qemu", image], stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env,
+    ) as vm:
+        try:
+            sent = False
+            while True:
+                left = deadline - time.monotonic()
+                if left <= 0 or not select.select([vm.stdout], [], [], left)[0]:
+                    sys.exit(f"Timed out waiting for the guest. See {logfile}")
+                data = os.read(vm.stdout.fileno(), 16384)
+                if not data:
+                    break
+                log.write(data)
+                log.flush()
+                transcript.extend(data)
+                if b"Kernel panic" in transcript:
+                    sys.exit(f"Kernel panic. See {logfile}")
+                if not sent and b"bash-5.1# " in transcript[-128:]:
+                    vm.stdin.write(command)
+                    vm.stdin.flush()
+                    sent = True
+            status = vm.wait(timeout=max(1, deadline - time.monotonic()))
+        finally:
+            if vm.poll() is None:
+                vm.kill()
+    lines = bytes(transcript).replace(b"\r", b"").splitlines()
+    if status or b"R158-QEMU-CHECK-PASSED" not in lines or not any(b"reboot: Power down" in s for s in lines):
+        sys.exit(f"Guest checks did not complete. See {logfile}")
+    print(f"RV64 early boot checks passed. UART log: {logfile}")
+
+
+if __name__ == "__main__":
+    main()

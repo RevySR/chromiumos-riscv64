@@ -1,0 +1,274 @@
+From e7e0a899dc55b05593ea4297010827fa3a0a698c Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Tue, 1 Dec 2026 21:49:39 +0800
+Subject: [PATCH] llvm-libunwind: build ChromeOS RV64 LP64D runtime libraries
+
+Keep the single-ABI library directory aligned with the board profile. Select the RISC-V symbol version map for the shared unwinder. Derive the map from the exported symbol versions in the GCC 14 RV64 runtime.
+
+Change-Id: I8170318b00a455b130deaeb83ce33cf8342beb61
+---
+ eclass/cros-llvm.eclass                       |   3 +
+ .../files/version-scripts/gcc_s-riscv64.ver   | 209 ++++++++++++++++++
+ .../llvm-libunwind-22.0_pre596125-r69.ebuild  |   2 +
+ .../llvm-libunwind/llvm-libunwind-9999.ebuild |   2 +
+ 4 files changed, 216 insertions(+)
+ create mode 100644 sys-libs/llvm-libunwind/files/version-scripts/gcc_s-riscv64.ver
+
+diff --git a/eclass/cros-llvm.eclass b/eclass/cros-llvm.eclass
+index 1b3385d8accb..bc917bda7832 100644
+--- a/eclass/cros-llvm.eclass
++++ b/eclass/cros-llvm.eclass
+@@ -45,6 +45,9 @@ setup_cross_toolchain() {
+ 	fi
+ 	unset ABI MULTILIB_ABIS DEFAULT_ABI
+ 	multilib_env "${CTARGET}"
++	if [[ ${CTARGET} == riscv64-cros-linux-gnu ]]; then
++		export MULTILIB_ABIS=lp64d LIBDIR_lp64d=lib64
++	fi
+ }
+ 
+ # @FUNCTION cros-llvm_get_most_recent_revision
+diff --git a/sys-libs/llvm-libunwind/files/version-scripts/gcc_s-riscv64.ver b/sys-libs/llvm-libunwind/files/version-scripts/gcc_s-riscv64.ver
+new file mode 100644
+index 000000000000..e3cbfa87561e
+--- /dev/null
++++ b/sys-libs/llvm-libunwind/files/version-scripts/gcc_s-riscv64.ver
+@@ -0,0 +1,209 @@
++GCC_3.0 {
++  _Unwind_DeleteException;
++  _Unwind_Find_FDE;
++  _Unwind_ForcedUnwind;
++  _Unwind_GetDataRelBase;
++  _Unwind_GetGR;
++  _Unwind_GetIP;
++  _Unwind_GetLanguageSpecificData;
++  _Unwind_GetRegionStart;
++  _Unwind_GetTextRelBase;
++  _Unwind_RaiseException;
++  _Unwind_Resume;
++  _Unwind_SetGR;
++  _Unwind_SetIP;
++  __absvdi2;
++  __absvsi2;
++  __addtf3;
++  __addvdi3;
++  __addvsi3;
++  __ashlti3;
++  __ashrti3;
++  __clear_cache;
++  __cmpti2;
++  __deregister_frame_info_bases;
++  __divdf3;
++  __divsf3;
++  __divsi3;
++  __divtf3;
++  __divti3;
++  __eqtf2;
++  __extenddftf2;
++  __extendsftf2;
++  __ffsdi2;
++  __ffsti2;
++  __fixdfti;
++  __fixsfti;
++  __fixtfdi;
++  __fixtfsi;
++  __fixtfti;
++  __fixunsdfdi;
++  __fixunsdfti;
++  __fixunssfdi;
++  __fixunssfti;
++  __fixunstfdi;
++  __fixunstfsi;
++  __fixunstfti;
++  __floatditf;
++  __floatsitf;
++  __floattidf;
++  __floattisf;
++  __floattitf;
++  __getf2;
++  __gttf2;
++  __letf2;
++  __lshrti3;
++  __lttf2;
++  __modsi3;
++  __modti3;
++  __muldi3;
++  __multf3;
++  __multi3;
++  __mulvdi3;
++  __mulvsi3;
++  __negtf2;
++  __negti2;
++  __negvdi2;
++  __negvsi2;
++  __netf2;
++  __register_frame_info_bases;
++  __register_frame_info_table_bases;
++  __subtf3;
++  __subvdi3;
++  __subvsi3;
++  __trunctfdf2;
++  __trunctfsf2;
++  __ucmpti2;
++  __udivmodti4;
++  __udivsi3;
++  __udivti3;
++  __umodsi3;
++  __umodti3;
++};
++
++GCC_3.3 {
++  _Unwind_Backtrace;
++  _Unwind_FindEnclosingFunction;
++  _Unwind_GetCFA;
++  _Unwind_Resume_or_Rethrow;
++};
++
++GCC_3.3.1 {
++  __gcc_personality_v0;
++};
++
++GCC_3.4 {
++  __clzdi2;
++  __clzti2;
++  __ctzdi2;
++  __ctzti2;
++  __paritydi2;
++  __parityti2;
++  __popcountdi2;
++  __popcountti2;
++};
++
++GCC_3.4.2 {
++  __enable_execute_stack;
++};
++
++GCC_3.4.4 {
++  __absvti2;
++  __addvti3;
++  __mulvti3;
++  __negvti2;
++  __subvti3;
++};
++
++GCC_4.0.0 {
++  __divdc3;
++  __divsc3;
++  __divtc3;
++  __muldc3;
++  __mulsc3;
++  __multc3;
++  __powidf2;
++  __powisf2;
++  __powitf2;
++};
++
++GCC_4.2.0 {
++  _Unwind_GetIPInfo;
++  __floatunditf;
++  __floatunsitf;
++  __floatuntidf;
++  __floatuntisf;
++  __floatuntitf;
++};
++
++GCC_4.3.0 {
++  __bswapdi2;
++  __bswapsi2;
++  __emutls_get_address;
++  __emutls_register_common;
++};
++
++GCC_4.4.0 {
++  __sync_add_and_fetch_1;
++  __sync_add_and_fetch_2;
++  __sync_and_and_fetch_1;
++  __sync_and_and_fetch_2;
++  __sync_bool_compare_and_swap_1;
++  __sync_bool_compare_and_swap_2;
++  __sync_fetch_and_add_1;
++  __sync_fetch_and_add_2;
++  __sync_fetch_and_and_1;
++  __sync_fetch_and_and_2;
++  __sync_fetch_and_nand_1;
++  __sync_fetch_and_nand_2;
++  __sync_fetch_and_or_1;
++  __sync_fetch_and_or_2;
++  __sync_fetch_and_sub_1;
++  __sync_fetch_and_sub_2;
++  __sync_fetch_and_xor_1;
++  __sync_fetch_and_xor_2;
++  __sync_nand_and_fetch_1;
++  __sync_nand_and_fetch_2;
++  __sync_or_and_fetch_1;
++  __sync_or_and_fetch_2;
++  __sync_sub_and_fetch_1;
++  __sync_sub_and_fetch_2;
++  __sync_val_compare_and_swap_1;
++  __sync_val_compare_and_swap_2;
++  __sync_xor_and_fetch_1;
++  __sync_xor_and_fetch_2;
++};
++
++GCC_4.5.0 {
++  __unordtf2;
++};
++
++GCC_4.7.0 {
++  __clrsbdi2;
++  __clrsbti2;
++};
++
++GCC_7.0.0 {
++  __divmodti4;
++};
++
++GCC_14.0.0 {
++  __hardcfr_check;
++  __strub_enter;
++  __strub_leave;
++  __strub_update;
++};
++
++GLIBC_2.0 {
++  __deregister_frame;
++  __deregister_frame_info;
++  __divdi3;
++  __frame_state_for;
++  __moddi3;
++  __register_frame;
++  __register_frame_info;
++  __register_frame_info_table;
++  __register_frame_table;
++  __udivdi3;
++  __umoddi3;
++};
+diff --git a/sys-libs/llvm-libunwind/llvm-libunwind-22.0_pre596125-r69.ebuild b/sys-libs/llvm-libunwind/llvm-libunwind-22.0_pre596125-r69.ebuild
+index d47b5a6b1fdb..1fed69869467 100644
+--- a/sys-libs/llvm-libunwind/llvm-libunwind-22.0_pre596125-r69.ebuild
++++ b/sys-libs/llvm-libunwind/llvm-libunwind-22.0_pre596125-r69.ebuild
+@@ -217,6 +217,8 @@ multilib_src_install() {
+ 		LIBGCC_ARCH="armhf"
+ 	elif [[ ${myabi} == *aarch64* ]]; then
+ 		LIBGCC_ARCH="aarch64"
++	elif [[ ${myabi} == riscv64-* ]]; then
++		LIBGCC_ARCH="riscv64"
+ 	elif [[ ${myabi} =~ ^i[0-9]86 ]]; then
+ 		LIBGCC_ARCH="i386"
+ 	elif [[ ${myabi} == *x86_64* ]] ; then
+diff --git a/sys-libs/llvm-libunwind/llvm-libunwind-9999.ebuild b/sys-libs/llvm-libunwind/llvm-libunwind-9999.ebuild
+index 4aedb76e3ceb..958051b0ce4a 100644
+--- a/sys-libs/llvm-libunwind/llvm-libunwind-9999.ebuild
++++ b/sys-libs/llvm-libunwind/llvm-libunwind-9999.ebuild
+@@ -215,6 +215,8 @@ multilib_src_install() {
+ 		LIBGCC_ARCH="armhf"
+ 	elif [[ ${myabi} == *aarch64* ]]; then
+ 		LIBGCC_ARCH="aarch64"
++	elif [[ ${myabi} == riscv64-* ]]; then
++		LIBGCC_ARCH="riscv64"
+ 	elif [[ ${myabi} =~ ^i[0-9]86 ]]; then
+ 		LIBGCC_ARCH="i386"
+ 	elif [[ ${myabi} == *x86_64* ]] ; then
+-- 
+2.47.3
+

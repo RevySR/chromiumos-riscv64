@@ -1,0 +1,66 @@
+From 0a65633ea5f6236c4d39f36939a90ac433d3bae4 Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Tue, 1 Dec 2026 22:38:53 +0800
+Subject: [PATCH] perfetto: install the matching RV64 tracing policies
+
+Both filters use syscalls shared by arm64 and RV64 and keep their argument restrictions. Resolve the source symlink before installing the architecture-independent destination name.
+
+Change-Id: Ie5391e401f4ecec4a141abbde04b7f12f6d448e3
+---
+ chromeos-base/perfetto/files/seccomp/traced-riscv.policy      | 1 +
+ .../perfetto/files/seccomp/traced_probes-riscv.policy         | 1 +
+ chromeos-base/perfetto/perfetto-57.0-r2.ebuild                | 4 ++--
+ chromeos-base/perfetto/perfetto-9999.ebuild                   | 4 ++--
+ 4 files changed, 6 insertions(+), 4 deletions(-)
+ create mode 120000 chromeos-base/perfetto/files/seccomp/traced-riscv.policy
+ create mode 120000 chromeos-base/perfetto/files/seccomp/traced_probes-riscv.policy
+
+diff --git a/chromeos-base/perfetto/files/seccomp/traced-riscv.policy b/chromeos-base/perfetto/files/seccomp/traced-riscv.policy
+new file mode 120000
+index 000000000000..4c893b7d6b6e
+--- /dev/null
++++ b/chromeos-base/perfetto/files/seccomp/traced-riscv.policy
+@@ -0,0 +1 @@
++traced-arm64.policy
+\ No newline at end of file
+diff --git a/chromeos-base/perfetto/files/seccomp/traced_probes-riscv.policy b/chromeos-base/perfetto/files/seccomp/traced_probes-riscv.policy
+new file mode 120000
+index 000000000000..fa7feddb80c8
+--- /dev/null
++++ b/chromeos-base/perfetto/files/seccomp/traced_probes-riscv.policy
+@@ -0,0 +1 @@
++traced_probes-arm64.policy
+\ No newline at end of file
+diff --git a/chromeos-base/perfetto/perfetto-57.0-r2.ebuild b/chromeos-base/perfetto/perfetto-57.0-r2.ebuild
+index 570d518c81b8..556d0ec44e19 100644
+--- a/chromeos-base/perfetto/perfetto-57.0-r2.ebuild
++++ b/chromeos-base/perfetto/perfetto-57.0-r2.ebuild
+@@ -200,8 +200,8 @@ src_install() {
+ 	fi
+ 
+ 	insinto /usr/share/policy
+-	newins "${FILESDIR}/seccomp/traced-${ARCH}.policy" traced.policy
+-	newins "${FILESDIR}/seccomp/traced_probes-${ARCH}.policy" traced_probes.policy
++	newins "$(realpath -e "${FILESDIR}/seccomp/traced-${ARCH}.policy")" traced.policy
++	newins "$(realpath -e "${FILESDIR}/seccomp/traced_probes-${ARCH}.policy")" traced_probes.policy
+ 
+ 	sdk_install
+ 	# Change install location to /usr/local/bin for non-host build so
+diff --git a/chromeos-base/perfetto/perfetto-9999.ebuild b/chromeos-base/perfetto/perfetto-9999.ebuild
+index 822a341f9812..5d8bb0aeb9cc 100644
+--- a/chromeos-base/perfetto/perfetto-9999.ebuild
++++ b/chromeos-base/perfetto/perfetto-9999.ebuild
+@@ -202,8 +202,8 @@ src_install() {
+ 	fi
+ 
+ 	insinto /usr/share/policy
+-	newins "${FILESDIR}/seccomp/traced-${ARCH}.policy" traced.policy
+-	newins "${FILESDIR}/seccomp/traced_probes-${ARCH}.policy" traced_probes.policy
++	newins "$(realpath -e "${FILESDIR}/seccomp/traced-${ARCH}.policy")" traced.policy
++	newins "$(realpath -e "${FILESDIR}/seccomp/traced_probes-${ARCH}.policy")" traced_probes.policy
+ 
+ 	sdk_install
+ 	# Change install location to /usr/local/bin for non-host build so
+-- 
+2.47.3
+

@@ -1,0 +1,26 @@
+From 8869024b023ee5eb820b73f847e55c5c00fa3c09 Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Tue, 1 Dec 2026 22:46:54 +0800
+Subject: [PATCH] build: use 64-bit pointers in PartitionAlloc for riscv64
+
+Change-Id: Ib9d5713ec7b3117243793d4e6c860a2529572fc0
+---
+ BUILD.gn | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/BUILD.gn b/BUILD.gn
+index 79c641475b7c..6b8a4f643213 100644
+--- a/BUILD.gn
++++ b/BUILD.gn
+@@ -183,7 +183,7 @@ buildflag_header("allocator_logging_buildflags") {
+ pa_buildflag_header("partition_allocator_buildflags") {
+   # Copied from base/allocator/partition_allocator/src/partition_alloc/partition_alloc.gni without
+   # using is_nacl.
+-  if (current_cpu == "x64" || current_cpu == "arm64") {
++  if (current_cpu == "x64" || current_cpu == "arm64" || current_cpu == "riscv64") {
+     has_64_bit_pointers = true
+   } else if (current_cpu == "x86" || current_cpu == "arm") {
+     has_64_bit_pointers = false
+-- 
+2.47.3
+

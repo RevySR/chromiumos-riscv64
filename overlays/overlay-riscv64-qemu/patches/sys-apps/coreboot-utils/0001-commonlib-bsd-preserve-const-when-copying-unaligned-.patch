@@ -1,0 +1,36 @@
+From 69fdb0fba18a55aab90155eaaee48ec49880a7b4 Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Tue, 1 Dec 2026 21:44:47 +0800
+Subject: [PATCH] commonlib/bsd: preserve const when copying unaligned LZ4
+ input
+
+Change-Id: I18b411acaa2bec9c04ad28bc15565de8d63623f2
+---
+ src/commonlib/bsd/lz4_wrapper.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/commonlib/bsd/lz4_wrapper.c b/src/commonlib/bsd/lz4_wrapper.c
+index 566c2bf7278e..9f1a159a56c1 100644
+--- a/src/commonlib/bsd/lz4_wrapper.c
++++ b/src/commonlib/bsd/lz4_wrapper.c
+@@ -36,7 +36,7 @@ static void LZ4_copy8(void *dst, const void *src)
+ 	#if defined(__COREBOOT_ARM_ARCH__) && __COREBOOT_ARM_ARCH__ < 6
+ 		int i;
+ 		for (i = 0; i < 8; i++)
+-			((uint8_t *)dst)[i] = ((uint8_t *)src)[i];
++			((uint8_t *)dst)[i] = ((const uint8_t *)src)[i];
+ 	#else
+ 		uint32_t x0, x1;
+ 		__asm__ ("ldr %[x0], [%[src]]"
+@@ -56,7 +56,7 @@ static void LZ4_copy8(void *dst, const void *src)
+ 	/* RISC-V implementations may trap on any unaligned access. */
+ 	int i;
+ 	for (i = 0; i < 8; i++)
+-		((uint8_t *)dst)[i] = ((uint8_t *)src)[i];
++		((uint8_t *)dst)[i] = ((const uint8_t *)src)[i];
+ #else
+ 	*(uint64_t *)dst = *(const uint64_t *)src;
+ #endif
+-- 
+2.47.3
+

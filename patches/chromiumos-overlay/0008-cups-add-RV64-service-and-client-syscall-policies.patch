@@ -1,0 +1,325 @@
+From 98f4ebbd62403d62f780a64dd59e88f03888fbda Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Tue, 1 Dec 2026 21:49:39 +0800
+Subject: [PATCH] cups: add RV64 service and client syscall policies
+
+Use the asm-generic LP64 syscall interface and the RV64 open flags. Restrict renameat2 to zero flags to retain renameat semantics. Compile all four filters against the target Minijail constants.
+
+Change-Id: I4bc262d5aefd3a282dc78ba26f3787fa036ab5d0
+---
+ .../cups/files/cupsd-seccomp-riscv.policy     | 121 ++++++++++++++++++
+ .../files/cupstestppd-seccomp-riscv.policy    |  45 +++++++
+ .../cups/files/lpadmin-seccomp-riscv.policy   |  64 +++++++++
+ .../cups/files/lpstat-seccomp-riscv.policy    |  49 +++++++
+ 4 files changed, 279 insertions(+)
+ create mode 100644 net-print/cups/files/cupsd-seccomp-riscv.policy
+ create mode 100644 net-print/cups/files/cupstestppd-seccomp-riscv.policy
+ create mode 100644 net-print/cups/files/lpadmin-seccomp-riscv.policy
+ create mode 100644 net-print/cups/files/lpstat-seccomp-riscv.policy
+
+diff --git a/net-print/cups/files/cupsd-seccomp-riscv.policy b/net-print/cups/files/cupsd-seccomp-riscv.policy
+new file mode 100644
+index 000000000000..9b932e0782e3
+--- /dev/null
++++ b/net-print/cups/files/cupsd-seccomp-riscv.policy
+@@ -0,0 +1,121 @@
++# Copyright 2018 The ChromiumOS Authors
++# Use of this source code is governed by a BSD-style license that can be
++# found in the LICENSE file.
++
++# rseq should be first due to frequency and purpose to decrease nptl latency
++rseq: 1
++
++accept: 1
++bind: 1
++brk: 1
++clock_gettime: 1
++clone: 1
++clone3: 1
++close: 1
++connect: 1
++dup: 1
++dup3: 1
++epoll_create1: 1
++epoll_ctl: 1
++epoll_pwait: 1
++eventfd2: 1
++execve: 1
++exit: 1
++exit_group: 1
++faccessat: 1
++faccessat2: 1
++fadvise64: 1
++fchmod: 1
++fchmodat: 1
++fchown: 1
++fchownat: 1
++fcntl: 1
++flock: 1
++fstat: 1
++fstatfs: 1
++ftruncate: 1
++futex: 1
++getcwd: 1
++getdents64: 1
++getegid: 1
++geteuid: 1
++getgid: 1
++getpeername: 1
++getpid: 1
++getpgid: 1
++getppid: 1
++getpriority: 1
++gettid: 1
++getrandom: 1
++getresgid: 1
++getresuid: 1
++getrlimit: 1
++getrusage: 1
++getsockname: 1
++getsockopt: 1
++gettimeofday: 1
++getuid: 1
++ioctl: 1
++kill: 1
++listen: 1
++lseek: 1
++madvise: 1
++memfd_create: 1
++mkdirat: 1
++# Don't allow mmap or mprotect with both PROT_WRITE and PROT_EXEC
++mmap: arg2 in ~PROT_EXEC || arg2 in ~PROT_WRITE
++mprotect: arg2 in ~PROT_EXEC || arg2 in ~PROT_WRITE
++mremap: 1
++munmap: 1
++name_to_handle_at: 1
++nanosleep: 1
++clock_nanosleep: 1
++newfstatat: 1
++openat: 1
++pipe2: 1
++ppoll: 1
++prctl: 1
++pread64: 1
++prlimit64: 1
++pselect6: 1
++pwrite64: 1
++read: 1
++readlinkat: 1
++recvfrom: 1
++recvmsg: 1
++renameat2: arg4 == 0
++restart_syscall: 1
++rt_sigaction: 1
++rt_sigpending: 1
++rt_sigprocmask: 1
++rt_sigreturn: 1
++sendfile: 1
++sendmmsg: 1
++sendmsg: 1
++sendto: 1
++setpgid: 1
++setgroups: 1
++setpriority: 1
++setresuid: 1
++setrlimit: 1
++set_robust_list: 1
++setsockopt: 1
++set_tid_address: 1
++shutdown: 1
++socket: 1
++socketpair: 1
++statfs: 1
++statx: 1
++sysinfo: 1
++timerfd_create: 1
++timerfd_settime: 1
++timerfd_gettime: 1
++times: 1
++tgkill: 1
++umask: 1
++uname: 1
++unlinkat: 1
++wait4: 1
++write: 1
++# TODO(https://crbug.com/816789): Remove when gnutls is upgraded.
++writev: 1
+diff --git a/net-print/cups/files/cupstestppd-seccomp-riscv.policy b/net-print/cups/files/cupstestppd-seccomp-riscv.policy
+new file mode 100644
+index 000000000000..f50d30aff931
+--- /dev/null
++++ b/net-print/cups/files/cupstestppd-seccomp-riscv.policy
+@@ -0,0 +1,45 @@
++# Copyright 2018 The ChromiumOS Authors
++# Use of this source code is governed by a BSD-style license that can be
++# found in the LICENSE file.
++
++# rseq should be first due to frequency and purpose to decrease nptl latency
++rseq: 1
++
++brk: 1
++clock_gettime: 1
++close: 1
++execve: 1
++exit: 1
++exit_group: 1
++faccessat: 1
++faccessat2: 1
++fcntl: 1
++fstat: 1
++futex: 1
++getdents64: 1
++getegid: 1
++geteuid: 1
++getgid: 1
++getpid: 1
++getrandom: 1
++getrlimit: 1
++gettid: 1
++getuid: 1
++lseek: 1
++madvise: 1
++mmap: arg2 in ~PROT_EXEC || arg2 in ~PROT_WRITE
++mprotect: arg2 in ~PROT_EXEC || arg2 in ~PROT_WRITE
++mremap: 1
++munmap: 1
++newfstatat: 1
++# O_LARGEFILE in the RISC-V kernel UAPI is 0x8000.
++openat: arg2 in O_RDONLY|O_NONBLOCK|O_DIRECTORY|0x8000|O_CLOEXEC
++prlimit64: arg2 == 0 && arg3 != 0
++read: 1
++rt_sigaction: 1
++rt_sigprocmask: 1
++set_tid_address: 1
++set_robust_list: 1
++write: 1
++fstatfs: 1
++statx: 1
+diff --git a/net-print/cups/files/lpadmin-seccomp-riscv.policy b/net-print/cups/files/lpadmin-seccomp-riscv.policy
+new file mode 100644
+index 000000000000..3625830e1685
+--- /dev/null
++++ b/net-print/cups/files/lpadmin-seccomp-riscv.policy
+@@ -0,0 +1,64 @@
++# Copyright 2018 The ChromiumOS Authors
++# Use of this source code is governed by a BSD-style license that can be
++# found in the LICENSE file.
++
++# rseq should be first due to frequency and purpose to decrease nptl latency
++rseq: 1
++
++brk: 1
++bind: 1
++clock_gettime: 1
++close: 1
++connect: 1
++execve: 1
++exit: 1
++exit_group: 1
++faccessat: 1
++faccessat2: 1
++fcntl: 1
++fstat: 1
++fstatfs: 1
++futex: 1
++getdents64: 1
++getegid: 1
++geteuid: 1
++getgid: 1
++getpeername: 1
++getpid: 1
++getrandom: 1
++getrlimit: 1
++getrusage: 1
++getsockname: 1
++getsockopt: 1
++gettid: 1
++gettimeofday: 1
++getuid: 1
++ioctl: 1
++lseek: 1
++madvise: 1
++# Don't allow mmap or mprotect with both PROT_WRITE and PROT_EXEC
++mmap: arg2 in ~PROT_EXEC || arg2 in ~PROT_WRITE
++mprotect: arg2 in ~PROT_EXEC || arg2 in ~PROT_WRITE
++mremap: 1
++munmap: 1
++nanosleep: 1
++clock_nanosleep: 1
++newfstatat: 1
++openat: 1
++ppoll: 1
++prlimit64: arg2 == 0 && arg3 != 0
++read: 1
++recvfrom: 1
++recvmsg: 1
++rt_sigaction: 1
++rt_sigprocmask: 1
++sendto: 1
++set_robust_list: 1
++set_tid_address: 1
++setsockopt: 1
++socket: 1
++statx: 1
++uname: 1
++unlinkat: 1
++write: 1
++writev: 1
+diff --git a/net-print/cups/files/lpstat-seccomp-riscv.policy b/net-print/cups/files/lpstat-seccomp-riscv.policy
+new file mode 100644
+index 000000000000..5c9cccb6ee35
+--- /dev/null
++++ b/net-print/cups/files/lpstat-seccomp-riscv.policy
+@@ -0,0 +1,49 @@
++# Copyright 2021 The ChromiumOS Authors
++# Use of this source code is governed by a BSD-style license that can be
++# found in the LICENSE file.
++
++# rseq should be first due to frequency and purpose to decrease nptl latency
++rseq: 1
++
++write: 1
++ppoll: 1
++recvmsg: 1
++sendmsg: 1
++read: 1
++sendto: 1
++fcntl: 1
++openat: 1
++recvfrom: 1
++close: 1
++fstat: 1
++fstatfs: 1
++newfstatat: 1
++setsockopt: 1
++socket: arg0 == AF_UNIX
++connect: 1
++madvise: 1
++mmap: arg2 in ~PROT_EXEC || arg2 in ~PROT_WRITE
++geteuid: 1
++pipe2: 1
++getsockname: 1
++getuid: 1
++mprotect: arg2 in ~PROT_EXEC || arg2 in ~PROT_WRITE
++faccessat: 1
++getrandom: 1
++statx: 1
++futex: 1
++getegid: 1
++getgid: 1
++munmap: 1
++rt_sigaction: 1
++lseek: 1
++uname: 1
++brk: 1
++clock_getres: 1
++getresuid: 1
++getresgid: 1
++exit_group: 1
++restart_syscall: 1
++exit: 1
++rt_sigreturn: 1
++gettid: 1
+-- 
+2.47.3
+

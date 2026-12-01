@@ -1,0 +1,72 @@
+From 064cd3300048363251259e5acef409677ada99cd Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Tue, 1 Dec 2026 22:38:53 +0800
+Subject: [PATCH] kernel: build and install the native RISC-V Image
+
+Use the existing Clang driver for the RISC-V target. QEMU supplies the device tree and loads the uncompressed kernel Image directly. Keep the same versioned vmlinuz and System.map paths used by the package consumer.
+
+Change-Id: I5f5cfd2a36b23693dda2e86ab3826ddfe6b9ca30
+---
+ eclass/cros-kernel.eclass          | 16 +++++++++++++---
+ eclass/cros-toolchain-funcs.eclass |  2 +-
+ 2 files changed, 14 insertions(+), 4 deletions(-)
+
+diff --git a/eclass/cros-kernel.eclass b/eclass/cros-kernel.eclass
+index d87623b348e9..126fc52bd072 100644
+--- a/eclass/cros-kernel.eclass
++++ b/eclass/cros-kernel.eclass
+@@ -3054,6 +3054,9 @@ _cros-kernel_compile() {
+ 			fi
+ 			use boot_dts_device_tree && build_targets+=( "dtbs" )
+ 			;;
++		riscv)
++			build_targets=( "Image" )
++			;;
+ 		arm64)
+ 			build_targets=(
+ 				"Image" "dtbs"
+@@ -3177,9 +3180,12 @@ cros-kernel_src_install() {
+ 	fi
+ 
+ 	dodir "${install_prefix}/boot"
+-	kmake INSTALL_MOD_PATH="${install_dir}" INSTALL_PATH="${install_dir}/boot" install
++	local kernel_arch=${CHROMEOS_KERNEL_ARCH:-$(tc-arch-kernel)}
++	if [[ ${kernel_arch} != riscv ]]; then
++		kmake INSTALL_MOD_PATH="${install_dir}" INSTALL_PATH="${install_dir}/boot" install
++	fi
+ 
+-	if use device_tree && ! use device_tree_overlay; then
++	if [[ ${kernel_arch} != riscv ]] && use device_tree && ! use device_tree_overlay; then
+ 		_cros-kernel_compress_fit_kernel \
+ 			"$(cros-workon_get_build_dir)" &
+ 	fi
+@@ -3194,8 +3200,12 @@ cros-kernel_src_install() {
+ 			"${install_prefix}/usr/lib/debug/lib/modules/"
+ 	fi
+ 
+-	local kernel_arch=${CHROMEOS_KERNEL_ARCH:-$(tc-arch-kernel)}
+ 	local kernel_bin="${install_dir}/boot/vmlinuz-${version}"
++	if [[ ${kernel_arch} == riscv ]]; then
++		local build_dir="$(cros-workon_get_build_dir)"
++		install -m 0644 "${build_dir}/arch/riscv/boot/Image" "${kernel_bin}" || die
++		install -m 0644 "${build_dir}/System.map" "${install_dir}/boot/System.map-${version}" || die
++	fi
+ 
+ 	# We might have compressed in background; wait for it now.
+ 	wait
+diff --git a/eclass/cros-toolchain-funcs.eclass b/eclass/cros-toolchain-funcs.eclass
+index 20b702c95675..3b64a4817187 100644
+--- a/eclass/cros-toolchain-funcs.eclass
++++ b/eclass/cros-toolchain-funcs.eclass
+@@ -122,7 +122,7 @@ clang-setup-env() {
+ 		return 0
+ 	fi
+ 	case ${ARCH} in
+-	amd64|x86|arm|arm64)
++	amd64|x86|arm|arm64|riscv)
+ 		export CC="${CHOST}-clang" CXX="${CHOST}-clang++"
+ 		;;
+ 	*) die "Clang is not yet supported for ${ARCH}"
+-- 
+2.47.3
+

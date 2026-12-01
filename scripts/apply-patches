@@ -1,0 +1,37 @@
+#!/bin/bash
+# Reapply stored commits after a repo or gclient sync.
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+
+apply_series() {
+    local src=$1 base=$2 series=$3 applied patch id
+    git -C "$src" merge-base --is-ancestor "$base" HEAD || {
+        echo "Expected $src to be based on $base." >&2
+        return 1
+    }
+    applied=$(git -C "$src" log -p --no-merges "$base..HEAD" | git patch-id --stable | cut -d' ' -f1)
+    for patch in "$root/patches/$series/"*.patch; do
+        id=$(git patch-id --stable < "$patch" | cut -d' ' -f1)
+        if ! grep -Fxq "$id" <<< "$applied"; then
+            git -C "$src" apply --check "$patch"
+            git -C "$src" am "$patch"
+        fi
+    done
+}
+
+case ${1:-os} in
+    os)
+        src=$root/work/chromiumos
+        apply_series "$src/chromite" 3b95e709b83996844116c6a59dcf2d8524914a9e chromite
+        apply_series "$src/src/third_party/portage-stable" 4a15683696344bda659bc4d842cb7c817b8ebadf portage-stable
+        apply_series "$src/src/third_party/chromiumos-overlay" add230308cd2ae571880e442e5489bd331ffa157 chromiumos-overlay
+        apply_series "$src/src/platform2" da3d968f0d98043110f6a2200807987d1e80e389 platform2
+        apply_series "$src/src/third_party/toolchains-overlay" 42399bd928e79469b262429d89aafd0162cef4b7 toolchains-overlay
+        ;;
+    chromium)
+        src=$root/work/chromium/src
+        apply_series "$src" 636a259b468eb8350d4c8c2c729872fe647a2e4b chromium
+        apply_series "$src/third_party/swiftshader" cddb5c91b23ff70a1f607ea31610aa0d7f4b5ad5 swiftshader
+        ;;
+    *) echo "usage: $0 [os|chromium]" >&2; exit 2 ;;
+esac

@@ -1,0 +1,73 @@
+From db9b61dd2d88f9d51c5dbaa6ffe81bcfb2e71ec8 Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Tue, 1 Dec 2026 23:06:14 +0800
+Subject: [PATCH] chromeos-chrome: accept an existing local GN output directory
+
+Change-Id: I52a13d53f5243011d09ab7efd9af376179c65e52
+---
+ .../chromeos-chrome-158.0.8127.123_rc-r1.ebuild     | 13 +++++++++++++
+ .../chromeos-chrome/chromeos-chrome-9999.ebuild     | 13 +++++++++++++
+ 2 files changed, 26 insertions(+)
+
+diff --git a/chromeos-base/chromeos-chrome/chromeos-chrome-158.0.8127.123_rc-r1.ebuild b/chromeos-base/chromeos-chrome/chromeos-chrome-158.0.8127.123_rc-r1.ebuild
+index ad9afc1527c0..d199c0a9a305 100644
+--- a/chromeos-base/chromeos-chrome/chromeos-chrome-158.0.8127.123_rc-r1.ebuild
++++ b/chromeos-base/chromeos-chrome/chromeos-chrome-158.0.8127.123_rc-r1.ebuild
+@@ -962,6 +962,16 @@ setup_compile_flags() {
+ }
+ 
+ src_configure() {
++	# Stage an independently built device binary using the same installer
++	# as a local source build. Its build directory may be read-only.
++	if [[ ${CHROME_ORIGIN} == LOCAL_BINARY && -n ${CHROME_BINARY_DIR} ]]; then
++		[[ -x ${CHROME_BINARY_DIR}/chrome && -f ${CHROME_BINARY_DIR}/args.gn ]] ||
++			die "Incomplete Chrome build: ${CHROME_BINARY_DIR}"
++		GN_ARGS=$(cat "${CHROME_BINARY_DIR}/args.gn") || die
++		export GN_ARGS
++		return
++	fi
++
+ 	# Ensure IUSE matches the expectation.
+ 	# TODO(b/380165149): Remove this check.
+ 	if ! use accessibility; then
+@@ -1393,6 +1403,9 @@ install_telemetry_dep_resources() {
+ # We deal with miscellaneous artifacts here in the ebuild.
+ src_install() {
+ 	local from="${CHROME_CACHE_DIR}/src/${BUILD_OUT}/${BUILDTYPE}"
++	if [[ ${CHROME_ORIGIN} == LOCAL_BINARY && -n ${CHROME_BINARY_DIR} ]]; then
++		from=${CHROME_BINARY_DIR}
++	fi
+ 
+ 	# Override default strip flags and lose the '-R .comment'
+ 	# in order to play nice with the crash server.
+diff --git a/chromeos-base/chromeos-chrome/chromeos-chrome-9999.ebuild b/chromeos-base/chromeos-chrome/chromeos-chrome-9999.ebuild
+index 994842f7c2f1..6b77d0864f83 100644
+--- a/chromeos-base/chromeos-chrome/chromeos-chrome-9999.ebuild
++++ b/chromeos-base/chromeos-chrome/chromeos-chrome-9999.ebuild
+@@ -962,6 +962,16 @@ setup_compile_flags() {
+ }
+ 
+ src_configure() {
++	# Stage an independently built device binary using the same installer
++	# as a local source build. Its build directory may be read-only.
++	if [[ ${CHROME_ORIGIN} == LOCAL_BINARY && -n ${CHROME_BINARY_DIR} ]]; then
++		[[ -x ${CHROME_BINARY_DIR}/chrome && -f ${CHROME_BINARY_DIR}/args.gn ]] ||
++			die "Incomplete Chrome build: ${CHROME_BINARY_DIR}"
++		GN_ARGS=$(cat "${CHROME_BINARY_DIR}/args.gn") || die
++		export GN_ARGS
++		return
++	fi
++
+ 	# Ensure IUSE matches the expectation.
+ 	# TODO(b/380165149): Remove this check.
+ 	if ! use accessibility; then
+@@ -1393,6 +1403,9 @@ install_telemetry_dep_resources() {
+ # We deal with miscellaneous artifacts here in the ebuild.
+ src_install() {
+ 	local from="${CHROME_CACHE_DIR}/src/${BUILD_OUT}/${BUILDTYPE}"
++	if [[ ${CHROME_ORIGIN} == LOCAL_BINARY && -n ${CHROME_BINARY_DIR} ]]; then
++		from=${CHROME_BINARY_DIR}
++	fi
+ 
+ 	# Override default strip flags and lose the '-R .comment'
+ 	# in order to play nice with the crash server.

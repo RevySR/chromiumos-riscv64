@@ -1,0 +1,26 @@
+From 5f30a76de8f569b054484a56c8ef74a05d4afb73 Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Tue, 1 Dec 2026 21:41:51 +0800
+Subject: [PATCH] cupsd: pass the root UID when checking StateDir
+
+Change-Id: I7cbac6d40bd6e6ad5ced89850af82d6c590850b2
+---
+ scheduler/conf.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/scheduler/conf.c b/scheduler/conf.c
+index d1416b16588d..48dd12ab139a 100644
+--- a/scheduler/conf.c
++++ b/scheduler/conf.c
+@@ -1131,7 +1131,7 @@ cupsdReadConfiguration(void)
+ 			     Group, 1, 1) < 0 ||
+        cupsdCheckPermissions(temp, NULL, 0775, RunUser,
+ 			     Group, 1, 1) < 0 ||
+-       cupsdCheckPermissions(StateDir, NULL, 0775, "root",
++       cupsdCheckPermissions(StateDir, NULL, 0775, 0,
+ 			     Group, 1, 1) < 0 ||
+ #if CUPS_SNAP
+        cupsdCheckPermissions(StateDir, "certs", 0711, RunUser, 0, 1, 1) < 0 ||
+-- 
+2.47.3
+

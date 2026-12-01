@@ -1,0 +1,22 @@
+#!/bin/bash
+# Run inside the SDK after preparing the native toolchain.
+set -euo pipefail
+export MAKEOPTS=-j${JOBS:-6} NOCOLOR=true
+# chrome-icu reads the checkout. Its only writable browser path is the
+# bind mount for the ICU output. Chrome itself is packaged after the
+# device browser build completes on the host.
+export CHROME_ORIGIN=LOCAL_SOURCE CHROME_ROOT=/mnt/chromium
+mkdir -p /var/cache/chromeos-chrome/chrome-src/src/out_icu_riscv64-qemu
+install -d -m 0775 -o portage -g portage \
+    /var/cache/chromeos-cache/distfiles/chrome-src \
+    /var/cache/chromeos-chrome/chrome-src \
+    /var/cache/chromeos-chrome/chrome-src/src/out_icu_riscv64-qemu
+
+if [[ ${1:-} == browser-deps ]]; then
+    exec emerge-riscv64-qemu --oneshot --onlydeps --jobs="${PACKAGE_JOBS:-3}" \
+        chromeos-base/chromeos-chrome
+fi
+# Allow the ebuild to use the exact binaries built against this sysroot.
+export PORT_CHROME_BINARY_DIR=/mnt/chromium/src/out/riscv64-ash
+if (( $# == 0 )); then set -- virtual/target-os; fi
+exec emerge-riscv64-qemu --oneshot --jobs="${PACKAGE_JOBS:-3}" "$@"

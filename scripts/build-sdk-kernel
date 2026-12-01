@@ -1,0 +1,14 @@
+#!/bin/bash
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+exec "$root/scripts/sdk" /bin/bash -ec '
+    export ARCH=riscv LLVM=1
+    cd /mnt/host/source/src/third_party/kernel/v6.12
+    out=/var/lib/riscv64-qemu/kernel
+    mkdir -p "$out"
+    CHROMEOS_KERNEL_FAMILY=chromeos chromeos/scripts/prepareconfig chromiumos-riscv64-qemu "$out/.config"
+    clang --version
+    ld.lld --version
+    make O="$out" olddefconfig
+    make O="$out" -j"$1" Image
+' build-sdk-kernel "${JOBS:-$(nproc)}"

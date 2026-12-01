@@ -1,0 +1,2 @@
+# Unified diff context and format-patch signatures carry literal whitespace.
+*.patch -whitespace

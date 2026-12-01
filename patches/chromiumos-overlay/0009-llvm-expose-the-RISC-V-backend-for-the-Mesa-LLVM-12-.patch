@@ -1,0 +1,26 @@
+From 4cdceb945b53e83dfed3cc774b39798e0fff251d Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Tue, 1 Dec 2026 21:49:39 +0800
+Subject: [PATCH] llvm: expose the RISC-V backend for the Mesa LLVM 12 slot
+
+Change-Id: I3f32729f072469dc80abe68de9465e14f4c351df
+---
+ sys-devel/llvm/llvm-12.0.1.ebuild | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/sys-devel/llvm/llvm-12.0.1.ebuild b/sys-devel/llvm/llvm-12.0.1.ebuild
+index 2fbe9de75ca9..c16aacbba7e7 100644
+--- a/sys-devel/llvm/llvm-12.0.1.ebuild
++++ b/sys-devel/llvm/llvm-12.0.1.ebuild
+@@ -16,7 +16,7 @@ SRC_URI="https://github.com/llvm/llvm-project/archive/llvmorg-${PV/_/-}.tar.gz
+ 
+ # Keep in sync with CMakeLists.txt
+ ALL_LLVM_TARGETS=( AArch64 AMDGPU ARM BPF Hexagon Lanai Mips MSP430
+-	NVPTX PowerPC Sparc SystemZ WebAssembly X86 XCore )
++	NVPTX PowerPC RISCV Sparc SystemZ WebAssembly X86 XCore )
+ ALL_LLVM_TARGETS=( "${ALL_LLVM_TARGETS[@]/#/llvm_targets_}" )
+ 
+ # Additional licenses:
+-- 
+2.47.3
+

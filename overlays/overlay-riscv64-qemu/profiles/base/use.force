@@ -1,0 +1,2 @@
+# Force the architecture flag for packages with native binaries.
+riscv

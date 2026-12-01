@@ -1,0 +1,25 @@
+#!/bin/bash
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+work=$root/work
+depot=$work/chromiumos/src/chromium/depot_tools
+# chromeos-chrome-158.0.8127.123_rc-r1 in the R158 release overlay.
+revision=636a259b468eb8350d4c8c2c729872fe647a2e4b
+mkdir -p "$work/chromium" "$work/cache" "$work/tmp"
+cd "$work/chromium"
+if [[ ! -e .gclient ]]; then
+    cp "$root/chromium/gclient" .gclient
+elif ! cmp -s "$root/chromium/gclient" .gclient; then
+    echo "The local .gclient differs from chromium/gclient." >&2
+    exit 1
+fi
+export PATH=$depot:$PATH DEPOT_TOOLS_UPDATE=0
+export XDG_CACHE_HOME=$work/cache CIPD_CACHE_DIR=$work/cache/cipd
+export VPYTHON_VIRTUALENV_ROOT=$work/cache/vpython UV_CACHE_DIR=$work/cache/uv
+export TMPDIR=$work/tmp
+if [[ ! -f $depot/python3_bin_reldir.txt ]]; then
+    # The SDK ICU ebuild invokes the depot_tools Ninja launcher.
+    (source "$depot/bootstrap_python3"; bootstrap_python3)
+fi
+gclient sync --no-history --revision "src@$revision" --jobs "${JOBS:-6}"
+"$root/scripts/apply-patches" chromium

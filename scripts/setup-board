@@ -1,0 +1,15 @@
+#!/bin/bash
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+"$root/scripts/apply-patches" os
+"$root/scripts/prepare-sdk"
+"$root/scripts/sdk" setup_board --board=riscv64-qemu --no-update-chroot \
+    --skip-board-pkg-init --no-usepkg
+"$root/scripts/bootstrap-toolchain"
+cp -a "$root/overlays/overlay-riscv64-qemu/patches" "$root/work/sdk/build/riscv64-qemu/etc/portage/"
+
+# Populate the host-side linter cache before ebuilds run in Portage's
+# filesystem sandbox. The portage user owns this cache inside the SDK.
+"$root/scripts/sdk" install -d -m 0775 -o portage -g portage /var/cache/chromeos-cache /var/cache/chromeos-cache/{cipd,common}
+"$root/scripts/sdk" --network /sbin/capsh --user=portage -- -c \
+    'cd /tmp && exec cros --disable-telemetry lint --relaxed /mnt/host/source/src/platform2/init/upstart/pre-startup.conf'

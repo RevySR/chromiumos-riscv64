@@ -1,0 +1,151 @@
+From bdbbfd4ad6a5520d20b5536a286d251facfd4fcc Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Tue, 1 Dec 2026 22:55:47 +0800
+Subject: [PATCH] samba: execute RV64 Waf configuration probes with QEMU
+
+Measure properties with the target libraries in the board sysroot instead of using answers from another architecture.
+
+Change-Id: I5742ee9a6057c9bed12f6bdd29e952c757645235
+---
+ net-fs/samba/samba.bashrc     | 14 ++++++++++----
+ sys-libs/ldb/ldb.bashrc       | 12 +++++++++---
+ sys-libs/talloc/talloc.bashrc | 12 +++++++++---
+ sys-libs/tdb/tdb.bashrc       | 12 +++++++++---
+ sys-libs/tevent/tevent.bashrc | 12 +++++++++---
+ 5 files changed, 46 insertions(+), 16 deletions(-)
+
+diff --git a/net-fs/samba/samba.bashrc b/net-fs/samba/samba.bashrc
+index 512d8e89a814..e387e3732032 100644
+--- a/net-fs/samba/samba.bashrc
++++ b/net-fs/samba/samba.bashrc
+@@ -61,13 +61,19 @@ cros_pre_src_prepare_filter_sanitizers() {
+ # in order to support cross compilation.
+ cros_pre_src_prepare_cross() {
+ 	case "${ARCH}" in
+-		"amd64" | "arm" | "arm64")
+-			cp "${BASHRC_FILESDIR}/${ARCH}_waf_config_answers" "${T}" || die
++		"amd64" | "arm" | "arm64" | "riscv")
+ 			local waf="${T}/waf"
+-			cat<<EOF>"${waf}"
++			local probe_option
++			if [[ ${ARCH} == riscv ]]; then
++				probe_option="--cross-execute=qemu-riscv64 -L ${SYSROOT}"
++			else
++				cp "${BASHRC_FILESDIR}/${ARCH}_waf_config_answers" "${T}" || die
++				probe_option="--cross-answers=${T}/${ARCH}_waf_config_answers"
++			fi
++			cat <<-EOF >"${waf}"
+ 			#!/bin/sh
+ 			# WAF_BINARY must be set from the ebuild.
+-			exec "${WAF_BINARY}" "\$@" --cross-compile --cross-answers="${T}/${ARCH}_waf_config_answers"
++			exec "${WAF_BINARY}" "\$@" --cross-compile "${probe_option}"
+ EOF
+ 
+ 			chmod a+rx "${waf}"
+diff --git a/sys-libs/ldb/ldb.bashrc b/sys-libs/ldb/ldb.bashrc
+index 86786f4a48fc..761807cc8577 100644
+--- a/sys-libs/ldb/ldb.bashrc
++++ b/sys-libs/ldb/ldb.bashrc
+@@ -14,12 +14,18 @@ cros_pre_src_prepare_cross() {
+ 		"amd64")
+ 			# No need to cross compile for this case.
+ 			;;
+-		"arm" | "arm64")
++		"arm" | "arm64" | "riscv")
+ 			local waf="${T}/waf"
+-			cat<<EOF>"${waf}"
++			local probe_option
++			if [[ ${ARCH} == riscv ]]; then
++				probe_option="--cross-execute=qemu-riscv64 -L ${SYSROOT}"
++			else
++				probe_option="--cross-answers=${BASHRC_FILESDIR}/${ARCH}_waf_config_answers"
++			fi
++			cat <<-EOF >"${waf}"
+ 			#!/bin/sh
+ 			# WAF_BINARY must be set from the ebuild.
+-			exec "${WAF_BINARY}" "\$@" --cross-compile --cross-answers="${BASHRC_FILESDIR}/${ARCH}_waf_config_answers"
++			exec "${WAF_BINARY}" "\$@" --cross-compile "${probe_option}"
+ EOF
+ 
+ 			chmod a+rx "${waf}"
+diff --git a/sys-libs/talloc/talloc.bashrc b/sys-libs/talloc/talloc.bashrc
+index 3b6045ab424c..6e21c97b01ba 100644
+--- a/sys-libs/talloc/talloc.bashrc
++++ b/sys-libs/talloc/talloc.bashrc
+@@ -14,12 +14,18 @@ cros_pre_src_prepare_cross() {
+ 		"amd64")
+ 			# No need to cross compile for this case.
+ 			;;
+-		"arm" | "arm64")
++		"arm" | "arm64" | "riscv")
+ 			local waf="${T}/waf"
+-			cat<<EOF>"${waf}"
++			local probe_option
++			if [[ ${ARCH} == riscv ]]; then
++				probe_option="--cross-execute=qemu-riscv64 -L ${SYSROOT}"
++			else
++				probe_option="--cross-answers=${BASHRC_FILESDIR}/${ARCH}_waf_config_answers"
++			fi
++			cat <<-EOF >"${waf}"
+ 			#!/bin/sh
+ 			# WAF_BINARY must be set from the ebuild.
+-			exec "${WAF_BINARY}" "\$@" --cross-compile --cross-answers="${BASHRC_FILESDIR}/${ARCH}_waf_config_answers"
++			exec "${WAF_BINARY}" "\$@" --cross-compile "${probe_option}"
+ EOF
+ 
+ 			chmod a+rx "${waf}"
+diff --git a/sys-libs/tdb/tdb.bashrc b/sys-libs/tdb/tdb.bashrc
+index eb9871cabaa2..53ec1f1773e9 100644
+--- a/sys-libs/tdb/tdb.bashrc
++++ b/sys-libs/tdb/tdb.bashrc
+@@ -14,12 +14,18 @@ cros_pre_src_prepare_cross() {
+ 		"amd64")
+ 			# No need to cross compile for this case.
+ 			;;
+-		"arm" | "arm64")
++		"arm" | "arm64" | "riscv")
+ 			local waf="${T}/waf"
+-			cat<<EOF>"${waf}"
++			local probe_option
++			if [[ ${ARCH} == riscv ]]; then
++				probe_option="--cross-execute=qemu-riscv64 -L ${SYSROOT}"
++			else
++				probe_option="--cross-answers=${BASHRC_FILESDIR}/${ARCH}_waf_config_answers"
++			fi
++			cat <<-EOF >"${waf}"
+ 			#!/bin/sh
+ 			# WAF_BINARY must be set from the ebuild.
+-			exec "${WAF_BINARY}" "\$@" --cross-compile --cross-answers="${BASHRC_FILESDIR}/${ARCH}_waf_config_answers"
++			exec "${WAF_BINARY}" "\$@" --cross-compile "${probe_option}"
+ EOF
+ 
+ 			chmod a+rx "${waf}"
+diff --git a/sys-libs/tevent/tevent.bashrc b/sys-libs/tevent/tevent.bashrc
+index 3771716836e3..d99f343e1c4f 100644
+--- a/sys-libs/tevent/tevent.bashrc
++++ b/sys-libs/tevent/tevent.bashrc
+@@ -14,12 +14,18 @@ cros_pre_src_prepare_cross() {
+ 		"amd64")
+ 			# No need to cross compile for this case.
+ 			;;
+-		"arm" | "arm64")
++		"arm" | "arm64" | "riscv")
+ 			local waf="${T}/waf"
+-			cat<<EOF>"${waf}"
++			local probe_option
++			if [[ ${ARCH} == riscv ]]; then
++				probe_option="--cross-execute=qemu-riscv64 -L ${SYSROOT}"
++			else
++				probe_option="--cross-answers=${BASHRC_FILESDIR}/${ARCH}_waf_config_answers"
++			fi
++			cat <<-EOF >"${waf}"
+ 			#!/bin/sh
+ 			# WAF_BINARY must be set from the ebuild.
+-			exec "${WAF_BINARY}" "\$@" --cross-compile --cross-answers="${BASHRC_FILESDIR}/${ARCH}_waf_config_answers"
++			exec "${WAF_BINARY}" "\$@" --cross-compile "${probe_option}"
+ EOF
+ 
+ 			chmod a+rx "${waf}"
+-- 
+2.47.3
+

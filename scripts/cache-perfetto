@@ -1,0 +1,19 @@
+#!/bin/bash
+# The release ebuild pins a different revision than the shallow repo project.
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+src=$root/work/chromiumos/src/third_party/perfetto
+cache=$root/work/sdk/var/cache/trees
+commit=0894477744bf11fa1f08ca81bbceb14cd5385737
+tree=9e201d9a5dea31427d4e7e284f932c5683076247
+mkdir -p "$cache"
+[[ ! -e $cache/$tree.tar.zst ]] || exit 0
+if ! git -C "$src" cat-file -e "$commit^{tree}"; then
+    git -C "$src" fetch --depth=1 --no-tags cros "$commit"
+fi
+[[ $(git -C "$src" rev-parse "$commit^{tree}") == "$tree" ]]
+temp=$(mktemp "$cache/.perfetto.XXXXXXXX")
+trap 'rm -f "$temp"' EXIT
+git -C "$src" archive "$commit" | zstd -q -T2 > "$temp"
+chmod 0644 "$temp"
+mv -T "$temp" "$cache/$tree.tar.zst"

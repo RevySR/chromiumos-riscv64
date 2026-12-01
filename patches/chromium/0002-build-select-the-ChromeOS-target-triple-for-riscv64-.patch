@@ -1,0 +1,34 @@
+From af8330d03a7755e23b0f8854687087470096e817 Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Tue, 1 Dec 2026 21:13:35 +0800
+Subject: [PATCH] build: select the ChromeOS target triple for riscv64 devices
+
+---
+ build/config/compiler_cpu_abi.gn | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/build/config/compiler_cpu_abi.gn b/build/config/compiler_cpu_abi.gn
+index ae62bab587e7..f09f60284a8e 100644
+--- a/build/config/compiler_cpu_abi.gn
++++ b/build/config/compiler_cpu_abi.gn
+@@ -33,6 +33,8 @@ if (is_chromeos_device && is_chromeos) {
+     cros_target = "--target=armv7a-cros-linux-gnueabihf"
+   } else if (current_cpu == "arm64") {
+     cros_target = "--target=aarch64-cros-linux-gnu"
++  } else if (current_cpu == "riscv64") {
++    cros_target = "--target=riscv64-cros-linux-gnu"
+   } else {
+     assert(false, "add support for $current_cpu here")
+   }
+@@ -341,7 +343,7 @@ if ((is_posix && !is_apple) || is_fuchsia) {
+       cpu_abi_ldflags += [ "-m64" ]
+     }
+   } else if (current_cpu == "riscv64") {
+-    if (is_clang && !is_android) {
++    if (is_clang && !is_android && !is_chromeos_device) {
+       cpu_abi_cflags += [ "--target=riscv64-linux-gnu" ]
+       cpu_abi_ldflags += [ "--target=riscv64-linux-gnu" ]
+     }
+-- 
+2.47.3
+

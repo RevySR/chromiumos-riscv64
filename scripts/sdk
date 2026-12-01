@@ -1,0 +1,51 @@
+#!/bin/bash
+# Run inside the SDK with no host root privileges.
+set -euo pipefail
+if (( EUID == 0 )); then
+    echo "Run this command as your regular host user." >&2
+    exit 1
+fi
+root=$(cd "$(dirname "$0")/.." && pwd)
+work=$root/work
+sdk=$work/sdk
+cros=/mnt/host/source
+if [[ ! -f $sdk/etc/cros_chroot_version ]]; then
+    echo "Run scripts/prepare-sdk first." >&2
+    exit 1
+fi
+browser_mounts=()
+if [[ -d $work/chromium/src ]]; then
+    icu_cache=$sdk/var/cache/chromeos-chrome/chrome-src/src/out_icu_riscv64-qemu
+    mkdir -p "$work/chromium/src/c_icu" "$icu_cache"
+    browser_mounts=(--ro-bind "$work/chromium" /mnt/chromium
+                    --bind "$icu_cache" /mnt/chromium/src/c_icu)
+fi
+network=(--unshare-net)
+if [[ ${1:-} == --network ]]; then
+    network=(--ro-bind /etc/resolv.conf /etc/resolv.conf)
+    shift
+fi
+if (( $# == 0 )); then set -- /bin/bash; fi
+
+# Empty mount points are not tracked by git in the upstream checkout.
+mkdir -p "$work/chromiumos/src/overlays/overlay-riscv64-qemu" \
+    "$work/chromiumos/src/third_party/kernel/v6.12/chromeos/config/chromeos/riscv"
+
+# Keep /build and intermediate Portage state in the local SDK. Nothing in
+# the checkout, the outer Git repository or the host home is writable here.
+exec unshare --user --map-auto --map-root-user bwrap \
+    --new-session --die-with-parent --unshare-pid --unshare-ipc --unshare-uts --hostname localhost "${network[@]}" \
+    --bind "$sdk" / --ro-bind "$work/chromiumos" "$cros" \
+    "${browser_mounts[@]}" \
+    --ro-bind "$root/image" /mnt/port-image \
+    --ro-bind "$root/toolchain" /mnt/port-toolchain \
+    --ro-bind "$root/overlays/overlay-riscv64-qemu" "$cros/src/overlays/overlay-riscv64-qemu" \
+    --ro-bind "$root/kernel/riscv" "$cros/src/third_party/kernel/v6.12/chromeos/config/chromeos/riscv" \
+    --dev /dev --proc /proc --perms 1777 --tmpfs /tmp --tmpfs /run --perms 1777 --tmpfs /dev/shm --chdir / \
+    --cap-drop ALL --cap-add CAP_CHOWN --cap-add CAP_DAC_OVERRIDE --cap-add CAP_FOWNER --cap-add CAP_FSETID \
+    --cap-add CAP_SETUID --cap-add CAP_SETGID --cap-add CAP_SETFCAP \
+    --clearenv --setenv PATH "$cros/chromite/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
+    --setenv CROS_CACHEDIR /var/cache/chromeos-cache \
+    --setenv CROSTC_USER_ACKNOWLEDGES_THAT_RISCV_IS_EXPERIMENTAL 1 \
+    --setenv PORTAGE_USERNAME portage --setenv PORTAGE_GRPNAME portage \
+    --setenv CROS_WORKON_SRCROOT "$cros" --setenv TERM "${TERM:-dumb}" -- "$@"

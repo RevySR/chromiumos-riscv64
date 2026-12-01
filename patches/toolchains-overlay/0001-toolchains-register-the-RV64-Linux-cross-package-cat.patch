@@ -1,0 +1,35 @@
+From 879c1a12657b8c4b21fc97ee9e201dd02c7b87a2 Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Tue, 1 Dec 2026 21:49:39 +0800
+Subject: [PATCH] toolchains: register the RV64 Linux cross package category
+
+Change-Id: I2a6cf98b228397f7d1d6a4904674def8506ac7af
+---
+ cross-riscv64-cros-linux-gnu | 1 +
+ profiles/categories          | 1 +
+ 2 files changed, 2 insertions(+)
+ create mode 120000 cross-riscv64-cros-linux-gnu
+
+diff --git a/cross-riscv64-cros-linux-gnu b/cross-riscv64-cros-linux-gnu
+new file mode 120000
+index 000000000000..af44f313963a
+--- /dev/null
++++ b/cross-riscv64-cros-linux-gnu
+@@ -0,0 +1 @@
++cross-x86_64-cros-linux-gnu
+\ No newline at end of file
+diff --git a/profiles/categories b/profiles/categories
+index f5be9579f1ef..ce230de23229 100644
+--- a/profiles/categories
++++ b/profiles/categories
+@@ -8,6 +8,7 @@ cross-armv7a-cros-linux-gnueabihf-bootstrap
+ cross-armv7m-cros-eabi
+ cross-i686-cros-linux-gnu
+ cross-i686-cros-linux-gnu-bootstrap
++cross-riscv64-cros-linux-gnu
+ cross-x86_64-cros-linux-gnu
+ cross-x86_64-cros-linux-gnu-bootstrap
+ cross-x86_64-cros-linux-gnux32
+-- 
+2.47.3
+

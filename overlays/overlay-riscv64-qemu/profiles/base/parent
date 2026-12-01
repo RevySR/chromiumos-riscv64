@@ -1,0 +1,7 @@
+chromiumos:base
+chromiumos:default/linux
+portage-stable:features/multilib
+portage-stable:arch/base
+chromiumos:releases/10.0
+chromiumos:targets/chromeos
+chromiumos:features/llvm

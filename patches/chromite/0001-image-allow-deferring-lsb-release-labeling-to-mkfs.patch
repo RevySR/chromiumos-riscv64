@@ -1,0 +1,68 @@
+From 92ee4d2c2756917d3f20a07ef08dec7f19f958a2 Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Tue, 1 Dec 2026 21:13:34 +0800
+Subject: [PATCH] image: allow deferring lsb-release labeling to mkfs
+
+A user namespace cannot set security.selinux on the host filesystem. Keep the default write and label behavior. Provide an option for offline filesystem builders that apply the file contexts at image creation.
+
+Change-Id: Ied01c665b4d79282d7f375e7e772a8c7a6d9e3d1
+---
+ lib/image_lib.py                | 5 ++++-
+ scripts/cros_set_lsb_release.py | 9 ++++++++-
+ 2 files changed, 12 insertions(+), 2 deletions(-)
+
+diff --git a/lib/image_lib.py b/lib/image_lib.py
+index c276a2970631..d7e0c225f39f 100644
+--- a/lib/image_lib.py
++++ b/lib/image_lib.py
+@@ -581,12 +581,13 @@ class LoopbackPartitions:
+             self.close()
+ 
+ 
+-def WriteLsbRelease(sysroot, fields) -> None:
++def WriteLsbRelease(sysroot, fields, *, defer_selinux_label=False) -> None:
+     """Writes out the /etc/lsb-release file into the given sysroot.
+ 
+     Args:
+         sysroot: The sysroot to write the lsb-release file to.
+         fields: A dictionary of all the fields and values to write.
++        defer_selinux_label: The filesystem builder will apply file contexts.
+     """
+     content = "\n".join("%s=%s" % (k, v) for k, v in fields.items()) + "\n"
+ 
+@@ -602,6 +603,8 @@ def WriteLsbRelease(sysroot, fields) -> None:
+         content = osutils.ReadFile(path) + content
+ 
+     osutils.WriteFile(path, content, mode="w", makedirs=True, sudo=True)
++    if defer_selinux_label:
++        return
+     cros_build_lib.sudo_run(
+         [
+             "setfattr",
+diff --git a/scripts/cros_set_lsb_release.py b/scripts/cros_set_lsb_release.py
+index 8c00cf902c92..8b3977fd2297 100644
+--- a/scripts/cros_set_lsb_release.py
++++ b/scripts/cros_set_lsb_release.py
+@@ -122,6 +122,11 @@ def _ParseArguments(argv):
+         help="Android SDK version of ARC.",
+     )
+ 
++    parser.add_argument(
++        "--defer-selinux-label",
++        action="store_true",
++        help="Apply the SELinux label later when generating the filesystem.",
++    )
+     opts = parser.parse_args(argv)
+ 
+     # If the auserver or devserver isn't specified or is set to blank, set it
+@@ -252,4 +257,6 @@ def main(argv) -> None:
+     if opts.unibuild:
+         fields[LSB_KEY_UNIBUILD] = "1"
+ 
+-    image_lib.WriteLsbRelease(opts.sysroot, fields)
++    image_lib.WriteLsbRelease(
++        opts.sysroot, fields, defer_selinux_label=opts.defer_selinux_label
++    )
+-- 
+2.47.3
+

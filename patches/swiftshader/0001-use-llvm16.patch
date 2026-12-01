@@ -1,0 +1,42 @@
+From bea72feae3cf98eafd793719150c3ec57a133b8e Mon Sep 17 00:00:00 2001
+From: Levi Zim <rsworktech@outlook.com>
+Date: Sun, 28 Jan 2024 09:08:09 +0800
+Subject: [PATCH] Default to use llvm16
+
+Fuchsia would still use llvm10 due to missing third_party/llvm-16.0/configs/fuchsia
+
+Additional changes to llvm16 code are made to fix warnings.
+
+Fix the following error when compiling chromium targeting riscv64 using llvm 10
+
+../../third_party/swiftshader/src/Reactor/LLVMJIT.cpp:796:83: error: no member named 'Create' in 'llvm::jitlink::InProcessMemoryManager'
+  796 |             , objectLayer(session, llvm::cantFail(llvm::jitlink::InProcessMemoryManager::Create()))
+      |                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+1 error generated
+
+Change-Id: I5aa2b77ee80cabb7ebe1641dcedea35a57b4933d
+Reviewed-on: https://swiftshader-review.googlesource.com/c/SwiftShader/+/75929
+Reviewed-by: Geoff Lang <geofflang@google.com>
+Commit-Queue: Geoff Lang <geofflang@google.com>
+Tested-by: Geoff Lang <geofflang@google.com>
+Reviewed-by: Shahbaz Youssefi <syoussefi@google.com>
+Kokoro-Result: kokoro <noreply+kokoro@google.com>
+---
+
+diff --git a/src/Reactor/BUILD.gn b/src/Reactor/BUILD.gn
+index 67dfeb0..c2e894a 100644
+--- a/src/Reactor/BUILD.gn
++++ b/src/Reactor/BUILD.gn
+@@ -307,7 +307,11 @@
+ 
+ if (supports_llvm) {
+   swiftshader_source_set("swiftshader_llvm_reactor") {
+-    llvm_dir = "../../third_party/llvm-10.0"
++    if (target_os != "fuchsia") {
++        llvm_dir = "../../third_party/llvm-16.0"
++    } else {
++        llvm_dir = "../../third_party/llvm-10.0"
++    }
+ 
+     deps = [
+       ":swiftshader_reactor_base",

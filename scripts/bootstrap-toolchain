@@ -1,0 +1,66 @@
+#!/bin/bash
+# Seed the empty board with Debian's cross libc and GCC runtime. Compile
+# ChromiumOS packages with the R158 SDK Clang and Portage after this step.
+set -euo pipefail
+if (( EUID == 0 )); then
+    echo "Run this command as your regular host user." >&2
+    exit 1
+fi
+root=$(cd "$(dirname "$0")/.." && pwd)
+sdk=$root/work/sdk
+board=$sdk/build/riscv64-qemu
+triple=riscv64-cros-linux-gnu
+runtime=/usr/riscv64-linux-gnu
+gccdir=$(dirname "$(riscv64-linux-gnu-gcc -print-libgcc-file-name)")
+version=$(riscv64-linux-gnu-gcc -dumpversion)
+[[ -f $board/etc/make.conf.board_setup && -f $runtime/lib/libc.so.6 ]]
+mkdir -p "$sdk/opt/riscv64-bootstrap/gcc" "$board/usr/include" "$board/usr/lib64" "$board/lib"
+if [[ ! -f $sdk/opt/riscv64-bootstrap/.seeded ]]; then
+    cp -a --no-preserve=ownership "$runtime/include/." "$board/usr/include/"
+    cp -a --no-preserve=ownership "$runtime/lib/." "$board/usr/lib64/"
+    cp "$gccdir"/crt*.o "$gccdir"/libgcc* "$gccdir"/libatomic.a "$sdk/opt/riscv64-bootstrap/gcc/"
+    ln -sf libstdc++.so.6 "$board/usr/lib64/libstdc++.so"
+    ln -sf libatomic.so.1 "$board/usr/lib64/libatomic.so"
+    ln -sf ../usr/lib64/ld-linux-riscv64-lp64d.so.1 "$board/lib/ld-linux-riscv64-lp64d.so.1"
+    sed -i 's|/usr/riscv64-linux-gnu/lib/|/usr/lib64/|g' "$board/usr/lib64/libc.so"
+    printf '%s\n' "$version" > "$sdk/opt/riscv64-bootstrap/cxx-version"
+    touch "$sdk/opt/riscv64-bootstrap/.seeded"
+fi
+# The Debian bootstrap loader searches multiarch paths. Point them at the
+# library directories used by Portage when target tools run during builds.
+mkdir -p "$board/usr/lib" "$board/lib64"
+for dir in "$board/lib" "$board/usr/lib"; do
+    if [[ ! -e $sdk/opt/riscv64-bootstrap/.native-drivers && ! -e $dir/riscv64-linux-gnu ]]; then
+        ln -s ../lib64 "$dir/riscv64-linux-gnu"
+    fi
+done
+# dump_constants is linked statically for execution under QEMU user mode.
+install -m 0644 "$gccdir/libstdc++.a" "$sdk/opt/riscv64-bootstrap/gcc/"
+if [[ ! -x $sdk/usr/bin/qemu-riscv64 ]]; then
+    qemu=$(command -v qemu-riscv64)
+    if readelf -l "$qemu" | grep -q INTERP; then
+        echo "The SDK bootstrap needs a static qemu-riscv64." >&2
+        exit 1
+    fi
+    install -m 0755 "$qemu" "$sdk/usr/local/bin/qemu-riscv64"
+fi
+if [[ ! -e $sdk/opt/riscv64-bootstrap/.native-drivers ]]; then
+    install -m 0755 "$root/toolchain/clang" "$sdk/usr/local/bin/$triple-clang"
+    ln -sf "$triple-clang" "$sdk/usr/local/bin/$triple-clang++"
+fi
+for tool in ar nm objcopy objdump ranlib readelf size strings strip; do
+    ln -sf "/usr/bin/llvm-$tool" "$sdk/usr/local/bin/$triple-$tool"
+done
+# Keep the release's target linker policy, including version-script
+# handling. The upstream wrapper locates ld.lld alongside itself.
+if [[ ! -e $sdk/usr/bin/$triple-ld.lld ]]; then
+    install -m 0755 "$root/work/chromiumos/src/third_party/chromiumos-overlay/sys-devel/binutils/files/ldwrapper_lld.hardened" \
+        "$sdk/usr/bin/$triple-ld.lld"
+fi
+ln -sf "/usr/bin/$triple-ld.lld" "$sdk/usr/local/bin/$triple-ld.lld"
+ln -sf "/usr/bin/$triple-ld.lld" "$sdk/usr/local/bin/$triple-ld"
+ln -sf /usr/bin/cross-pkg-config "$sdk/usr/local/bin/$triple-pkg-config"
+# Libtool asks the compiler to locate an executable named "ld" even when
+# -fuse-ld=lld is set. Return the same linker used for actual target links.
+mkdir -p "$sdk/opt/riscv64-bootstrap/bin"
+ln -sf "/usr/bin/$triple-ld.lld" "$sdk/opt/riscv64-bootstrap/bin/ld"

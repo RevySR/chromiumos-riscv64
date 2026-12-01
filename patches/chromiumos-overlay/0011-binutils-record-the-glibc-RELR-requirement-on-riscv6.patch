@@ -1,0 +1,33 @@
+From 37b4eb234fd033d83ad84cdfd9c5673b35657f4d Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Tue, 1 Dec 2026 22:04:55 +0800
+Subject: [PATCH] binutils: record the glibc RELR requirement on riscv64
+
+Use the GNU pack-relative-relocs option for the riscv64 Linux target. Otherwise the bootstrap dynamic loader rejects linked binaries that contain DT_RELR without GLIBC_ABI_DT_RELR.
+
+Change-Id: Ib67ee641e47b70e3db75ce1111c827a9742f65c5
+---
+ sys-devel/binutils/files/ldwrapper_lld.hardened | 10 +++++++++-
+ 1 file changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/sys-devel/binutils/files/ldwrapper_lld.hardened b/sys-devel/binutils/files/ldwrapper_lld.hardened
+index 7763e47f42e1..4750ceb05ea7 100755
+--- a/sys-devel/binutils/files/ldwrapper_lld.hardened
++++ b/sys-devel/binutils/files/ldwrapper_lld.hardened
+@@ -7,4 +7,12 @@
+ # Enable smallpie, now, relro and hash-style=gnu to match gold wrapper.
+ # Enable norosegment to match gold wrapper, for symbolization. b/140622025
+ # Pass --undefined-version (b/263147806).
+-exec "$(dirname "$(readlink -f "$0")")"/ld.lld --pack-dyn-relocs=relr -z now -z relro --no-rosegment --undefined-version --hash-style=gnu -z nostart-stop-gc "$@"
++linker=$(readlink -f "$0")
++case ${linker##*/} in
++    riscv64-cros-linux-gnu-ld.lld)
++        # Emit the glibc version requirement along with DT_RELR.
++        set -- -z pack-relative-relocs "$@"
++        ;;
++    *) set -- --pack-dyn-relocs=relr "$@" ;;
++esac
++exec "${linker%/*}/ld.lld" -z now -z relro --no-rosegment --undefined-version --hash-style=gnu -z nostart-stop-gc "$@"
+-- 
+2.47.3
+

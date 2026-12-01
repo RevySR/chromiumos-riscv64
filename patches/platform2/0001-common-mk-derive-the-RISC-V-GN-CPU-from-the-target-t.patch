@@ -1,0 +1,34 @@
+From 32442ad81c4d86fd9a02f7782d66538df0c3d717 Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Tue, 1 Dec 2026 20:59:59 +0800
+Subject: [PATCH] common-mk: derive the RISC-V GN CPU from the target triple
+
+Change-Id: Ie75cf82bdfac22a52a559e48f4f44f9d5dec50ff
+---
+ common-mk/platform2.py | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/common-mk/platform2.py b/common-mk/platform2.py
+index 086469f99cdb..dc394e9323cb 100755
+--- a/common-mk/platform2.py
++++ b/common-mk/platform2.py
+@@ -396,6 +396,7 @@ class Platform2:
+ 
+         env = {
+             "ARCH": board_env.get("ARCH"),
++            "CHOST": board_env.get("CHOST"),
+         }
+         for var, tool in tool_names.items():
+             env["%s_target" % var] = (
+@@ -506,6 +507,8 @@ class Platform2:
+         }
+         target_cpu = buildenv.get("ARCH")
+         target_cpu = arch_to_target_cpu.get(target_cpu, target_cpu)
++        if target_cpu == "riscv":
++            target_cpu = buildenv["CHOST"].split("-", 1)[0]
+         assert target_cpu, "$ARCH is missing from the env"
+ 
+         gn_args = {
+-- 
+2.47.3
+
