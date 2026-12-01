@@ -1,0 +1,37 @@
+From 4d461ab541ecfa7bd3df5b31ba953c2fe5d0e89c Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Wed, 2 Dec 2026 00:00:25 +0800
+Subject: [PATCH] go: select the RV64 device compiler for cross builds
+
+Map the RV64 ChromeOS triple to GOARCH=riscv64 and depend on the packaged cross driver in cros-go. Without a matching driver tc-getGO falls back to the host tool, producing amd64 device executables.
+
+Change-Id: Ib98aa6b2d032ef9a4c58df8ac9442b2f7e58c1dd
+---
+ dev-lang/go/go-1.27.3.ebuild | 1 +
+ eclass/cros-go.eclass        | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/dev-lang/go/go-1.27.3.ebuild b/dev-lang/go/go-1.27.3.ebuild
+index 444b449c163e..22787d47da21 100644
+--- a/dev-lang/go/go-1.27.3.ebuild
++++ b/dev-lang/go/go-1.27.3.ebuild
+@@ -68,6 +68,7 @@ get_goarch() {
+ 		x86) echo "386" ;;
+ 		arm) echo "arm" ;;
+ 		arm64) echo "arm64" ;;
++		riscv) [[ $1 == riscv64-* ]] && echo "riscv64" ;;
+ 	esac
+ }
+ 
+diff --git a/eclass/cros-go.eclass b/eclass/cros-go.eclass
+index 367caa657dbe..3a48b9995284 100644
+--- a/eclass/cros-go.eclass
++++ b/eclass/cros-go.eclass
+@@ -192,6 +192,7 @@ BDEPEND="
+ 		arm? ( cross-armv7a-cros-linux-gnueabihf/go )
+ 		arm64? ( cross-aarch64-cros-linux-gnu/go )
+ 		amd64? ( cross-x86_64-cros-linux-gnu/go )
++		riscv? ( cross-riscv64-cros-linux-gnu/go )
+ 	)
+ "
+ 

@@ -1,0 +1,24 @@
+From a0b5d25937e22e97ef5667c5831dfc72bbbd33c0 Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Wed, 2 Dec 2026 00:22:20 +0800
+Subject: [PATCH] printscanmgr: select the RV64 seccomp policy
+
+Resolve syscall names against the device ABI. The calls and filters used here are shared with arm64, so select the reviewed existing policy source.
+---
+ seccomp/BUILD.gn | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/seccomp/BUILD.gn b/seccomp/BUILD.gn
+index d6348f1377e4..affdfdbedabd 100644
+--- a/seccomp/BUILD.gn
++++ b/seccomp/BUILD.gn
+@@ -6,6 +6,9 @@ import("//common-mk/install_seccomp_policy.gni")
+ 
+ install_seccomp_policy("seccomp_policy") {
+   _arch = getenv("ARCH")
++  if (current_cpu == "riscv64") {
++    _arch = "arm64"
++  }
+   sources = [ "${_arch}/printscanmgr-seccomp.policy" ]
+   install_path = "seccomp_policy"
+ }

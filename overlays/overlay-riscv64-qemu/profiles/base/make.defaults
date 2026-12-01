@@ -17,6 +17,10 @@ USE="${USE} -video_capture_use_gpu_memory_buffer"
 USE="${USE} -arc-camera3 -camera_diagnostics"
 # The emulated board has no factory component qualification data.
 USE="${USE} -racc -rmad -diagnostics -diagnostics-minidiag tty_console_ttyS0"
+# Use the release VM implementation for encrypted state and cryptohome.
+USE="${USE} -tpm tpm2 tpm2_simulator tpm2_simulator_manufacturer vtpm_proxy"
+# New boards on Linux 6.12 use fscrypt v2 policies for user directories.
+USE="${USE} direncription_allow_v2"
 # The native ML service dependencies ship binaries for ARM and x86.
 USE="${USE} -ml_service -ondevice_grammar -ondevice_handwriting -ondevice_text_suggestions -ondevice_speech"
 

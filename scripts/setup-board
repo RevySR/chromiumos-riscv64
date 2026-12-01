@@ -3,6 +3,7 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 "$root/scripts/apply-patches" os
 "$root/scripts/prepare-sdk"
+"$root/scripts/sdk" --network emerge --oneshot --update '>=dev-util/pahole-1.27-r3'
 "$root/scripts/sdk" setup_board --board=riscv64-qemu --no-update-chroot \
     --skip-board-pkg-init --no-usepkg
 "$root/scripts/bootstrap-toolchain"

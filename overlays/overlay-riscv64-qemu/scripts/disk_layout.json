@@ -1,0 +1,12 @@
+{
+  "parent": "disk_layout_v3.json",
+  "layouts": {
+    "common": [
+      {
+        "num": 3,
+        "fs_format": "erofs",
+        "fs_options": { "erofs": "-zlz4" }
+      }
+    ]
+  }
+}

@@ -1,0 +1,126 @@
+From 8bce84d89c4742835942f2201717e4520890c612 Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Wed, 2 Dec 2026 00:22:57 +0800
+Subject: [PATCH] services: select shared RV64 policies for USB and debug
+ helpers
+
+Install the existing symbolic filters for mtpd, usb_bouncer and debugd on RV64. Preserve the runtime filenames and argument filters. Each of these policies compiles against the RISC-V board syscall table.
+---
+ chromeos-base/debugd/debugd-0.0.1-r4052.ebuild           | 8 ++++++--
+ chromeos-base/debugd/debugd-9999.ebuild                  | 8 ++++++--
+ chromeos-base/mtpd/mtpd-0.0.1-r1339.ebuild               | 6 +++++-
+ chromeos-base/mtpd/mtpd-9999.ebuild                      | 6 +++++-
+ chromeos-base/usb_bouncer/usb_bouncer-0.0.1-r1041.ebuild | 6 +++++-
+ chromeos-base/usb_bouncer/usb_bouncer-9999.ebuild        | 6 +++++-
+ 6 files changed, 32 insertions(+), 8 deletions(-)
+
+diff --git a/chromeos-base/debugd/debugd-0.0.1-r4052.ebuild b/chromeos-base/debugd/debugd-0.0.1-r4052.ebuild
+index e97889850888..f19d5c86b4c4 100644
+--- a/chromeos-base/debugd/debugd-0.0.1-r4052.ebuild
++++ b/chromeos-base/debugd/debugd-0.0.1-r4052.ebuild
+@@ -88,10 +88,14 @@ src_install() {
+ 	local debugd_seccomp_dir="src/helpers/seccomp"
+ 	# Install seccomp policies.
+ 	insinto /usr/share/policy
++	local policy_arch=${ARCH}
++	if [[ ${CHOST} == riscv64-* ]]; then
++		policy_arch=arm64
++	fi
+ 	local policy
+-	for policy in "${debugd_seccomp_dir}"/*-"${ARCH}".policy; do
++	for policy in "${debugd_seccomp_dir}"/*-"${policy_arch}".policy; do
+ 		local policy_basename="${policy##*/}"
+-		local policy_name="${policy_basename/-${ARCH}}"
++		local policy_name="${policy_basename/-${policy_arch}}"
+ 		newins "${policy}" "${policy_name}"
+ 	done
+ 
+diff --git a/chromeos-base/debugd/debugd-9999.ebuild b/chromeos-base/debugd/debugd-9999.ebuild
+index 230656a30563..4680c797eb02 100644
+--- a/chromeos-base/debugd/debugd-9999.ebuild
++++ b/chromeos-base/debugd/debugd-9999.ebuild
+@@ -86,10 +86,14 @@ src_install() {
+ 	local debugd_seccomp_dir="src/helpers/seccomp"
+ 	# Install seccomp policies.
+ 	insinto /usr/share/policy
++	local policy_arch=${ARCH}
++	if [[ ${CHOST} == riscv64-* ]]; then
++		policy_arch=arm64
++	fi
+ 	local policy
+-	for policy in "${debugd_seccomp_dir}"/*-"${ARCH}".policy; do
++	for policy in "${debugd_seccomp_dir}"/*-"${policy_arch}".policy; do
+ 		local policy_basename="${policy##*/}"
+-		local policy_name="${policy_basename/-${ARCH}}"
++		local policy_name="${policy_basename/-${policy_arch}}"
+ 		newins "${policy}" "${policy_name}"
+ 	done
+ 
+diff --git a/chromeos-base/mtpd/mtpd-0.0.1-r1339.ebuild b/chromeos-base/mtpd/mtpd-0.0.1-r1339.ebuild
+index cfb0058e63ad..0bcee5571ed1 100644
+--- a/chromeos-base/mtpd/mtpd-0.0.1-r1339.ebuild
++++ b/chromeos-base/mtpd/mtpd-0.0.1-r1339.ebuild
+@@ -46,7 +46,11 @@ src_install() {
+ 
+ 	# Install seccomp policy file.
+ 	insinto /usr/share/policy
+-	use seccomp && newins "mtpd-seccomp-${ARCH}.policy" mtpd-seccomp.policy
++	local policy_arch=${ARCH}
++	if [[ ${CHOST} == riscv64-* ]]; then
++		policy_arch=arm64
++	fi
++	use seccomp && newins "mtpd-seccomp-${policy_arch}.policy" mtpd-seccomp.policy
+ 
+ 	# Install the init scripts.
+ 	if use systemd; then
+diff --git a/chromeos-base/mtpd/mtpd-9999.ebuild b/chromeos-base/mtpd/mtpd-9999.ebuild
+index b096a6b66f43..97c0f728ae88 100644
+--- a/chromeos-base/mtpd/mtpd-9999.ebuild
++++ b/chromeos-base/mtpd/mtpd-9999.ebuild
+@@ -44,7 +44,11 @@ src_install() {
+ 
+ 	# Install seccomp policy file.
+ 	insinto /usr/share/policy
+-	use seccomp && newins "mtpd-seccomp-${ARCH}.policy" mtpd-seccomp.policy
++	local policy_arch=${ARCH}
++	if [[ ${CHOST} == riscv64-* ]]; then
++		policy_arch=arm64
++	fi
++	use seccomp && newins "mtpd-seccomp-${policy_arch}.policy" mtpd-seccomp.policy
+ 
+ 	# Install the init scripts.
+ 	if use systemd; then
+diff --git a/chromeos-base/usb_bouncer/usb_bouncer-0.0.1-r1041.ebuild b/chromeos-base/usb_bouncer/usb_bouncer-0.0.1-r1041.ebuild
+index 819dbf1bb270..e45bd49f4116 100644
+--- a/chromeos-base/usb_bouncer/usb_bouncer-0.0.1-r1041.ebuild
++++ b/chromeos-base/usb_bouncer/usb_bouncer-0.0.1-r1041.ebuild
+@@ -56,7 +56,11 @@ src_install() {
+ 	doins "${S}/UsbBouncer.conf"
+ 
+ 	insinto /usr/share/policy
+-	newins "${S}/seccomp/usb_bouncer-seccomp-${ARCH}.policy" usb_bouncer-seccomp.policy
++	local policy_arch=${ARCH}
++	if [[ ${CHOST} == riscv64-* ]]; then
++		policy_arch=arm64
++	fi
++	newins "${S}/seccomp/usb_bouncer-seccomp-${policy_arch}.policy" usb_bouncer-seccomp.policy
+ 
+ 	insinto /etc/init
+ 	doins "${S}"/init/usb_bouncer.conf
+diff --git a/chromeos-base/usb_bouncer/usb_bouncer-9999.ebuild b/chromeos-base/usb_bouncer/usb_bouncer-9999.ebuild
+index a04d4b0fa3b3..e7e5ef6b87f3 100644
+--- a/chromeos-base/usb_bouncer/usb_bouncer-9999.ebuild
++++ b/chromeos-base/usb_bouncer/usb_bouncer-9999.ebuild
+@@ -54,7 +54,11 @@ src_install() {
+ 	doins "${S}/UsbBouncer.conf"
+ 
+ 	insinto /usr/share/policy
+-	newins "${S}/seccomp/usb_bouncer-seccomp-${ARCH}.policy" usb_bouncer-seccomp.policy
++	local policy_arch=${ARCH}
++	if [[ ${CHOST} == riscv64-* ]]; then
++		policy_arch=arm64
++	fi
++	newins "${S}/seccomp/usb_bouncer-seccomp-${policy_arch}.policy" usb_bouncer-seccomp.policy
+ 
+ 	insinto /etc/init
+ 	doins "${S}"/init/usb_bouncer.conf

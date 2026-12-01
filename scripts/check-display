@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""Check an atomic modeset on the RV64 guest's virtio GPU."""
+
+import os
+from pathlib import Path
+import re
+import select
+import subprocess
+import sys
+import tempfile
+import time
+
+
+def wait_for_serial(vm, log, marker, deadline):
+    output = bytearray()
+    while marker not in output:
+        wait = deadline - time.monotonic()
+        if wait <= 0 or not select.select([vm.stdout], [], [], wait)[0]:
+            raise RuntimeError(f"Timed out waiting for {marker!r}. See {log.name}")
+        data = os.read(vm.stdout.fileno(), 16384)
+        if not data:
+            raise RuntimeError(f"VM exited before {marker!r}. See {log.name}")
+        log.write(data)
+        log.flush()
+        output.extend(data)
+    return bytes(output)
+
+
+def modeset_command(inventory):
+    crtc_data, _, plane_data = inventory.partition(b"Planes:")
+    if not plane_data:
+        raise RuntimeError("The guest needs modetest from x11-libs/libdrm and a DRM plane")
+    connector = re.search(rb"^(\d+)\s+\d+\s+connected\s", crtc_data, re.M)
+    mode = re.search(rb"^\s*#\d+ (\d+x\d+) [^\n]*type: preferred", crtc_data, re.M)
+    crtc = re.search(rb"CRTCs:\s+id[^\n]*\n(\d+)\s", crtc_data)
+    plane = re.search(rb"^(\d+)\t[^\n]+\n  formats: [^\n]*\bXR24\b", plane_data, re.M)
+    if not all((connector, mode, crtc, plane)):
+        raise RuntimeError("Missing virtio GPU connector, mode, CRTC or XR24 scanout plane")
+    return (b"modetest -a -M virtio_gpu -s %s@%s:%s -P %s@%s:%s@XR24 -F smpte\n" %
+            (connector[1], crtc[1], mode[1], plane[1], crtc[1], mode[1]))
+
+
+def has_color_bars(frame):
+    magic, size, maximum, pixels = frame.read_bytes().split(b"\n", 3)
+    width, height = map(int, size.split())
+    if magic != b"P6" or maximum != b"255" or len(pixels) != width * height * 3:
+        raise ValueError("Invalid QEMU PPM screen dump")
+    # libdrm's SMPTE pattern uses seven bars across the top of the frame.
+    expected = [(192, 192, 192), (192, 192, 0), (0, 192, 192), (0, 192, 0),
+                (192, 0, 192), (192, 0, 0), (0, 0, 192)]
+    for i, rgb in enumerate(expected):
+        pos = (height // 3 * width + (2 * i + 1) * width // 14) * 3
+        if tuple(pixels[pos:pos + 3]) != rgb:
+            return False
+    return True
+
+
+def main():
+    root = Path(__file__).resolve().parents[1]
+    work = root / "work"
+    if len(sys.argv) > 2:
+        sys.exit(f"usage: {sys.argv[0]} [early.img]")
+    disk = Path(sys.argv[1]).resolve() if len(sys.argv) == 2 else work / "sdk/var/lib/riscv64-qemu/early.img"
+    logs = work / "logs"
+    logs.mkdir(parents=True, exist_ok=True)
+    (work / "tmp").mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=work / "tmp") as tmp, (logs / "kms.log").open("wb") as log:
+        frame = Path(tmp) / "scanout.ppm"
+        deadline = time.monotonic() + int(os.environ.get("BOOT_TIMEOUT", "120"))
+        with subprocess.Popen(
+            [root / "scripts/run-qemu", disk], cwd=tmp,
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        ) as vm:
+            try:
+                wait_for_serial(vm, log, b"bash-5.1# ", deadline)
+                vm.stdin.write(b"modetest -M virtio_gpu -c -p; printf '%s%s\\n' DRM- INVENTORY\n")
+                vm.stdin.flush()
+                inventory = wait_for_serial(vm, log, b"DRM-INVENTORY", deadline)
+                vm.stdin.write(modeset_command(inventory))
+                vm.stdin.flush()
+                wait_for_serial(vm, log, b"setting mode ", deadline)
+                # The QEMU monitor shares stdio with the serial console.
+                vm.stdin.write(b"\x01c")
+                vm.stdin.flush()
+                wait_for_serial(vm, log, b"(qemu) ", deadline)
+                screen_deadline = min(deadline, time.monotonic() + 10)
+                while time.monotonic() < screen_deadline:
+                    vm.stdin.write(b"screendump scanout.ppm\n")
+                    vm.stdin.flush()
+                    wait_for_serial(vm, log, b"(qemu) ", deadline)
+                    if has_color_bars(frame):
+                        break
+                    time.sleep(0.2)
+                else:
+                    raise RuntimeError(f"Color bars missing from scanout. See {log.name}")
+                vm.stdin.write(b"\x01c\npoweroff -f\n")
+                vm.stdin.flush()
+                wait_for_serial(vm, log, b"reboot: Power down", deadline)
+                if vm.wait(timeout=max(1, deadline - time.monotonic())):
+                    raise RuntimeError(f"QEMU failed. See {log.name}")
+                frame.replace(logs / "kms.ppm")
+            finally:
+                if vm.poll() is None:
+                    vm.kill()
+    print(f"RV64 atomic modeset and SMPTE scanout passed. See {logs / 'kms.ppm'}")
+
+
+if __name__ == "__main__":
+    main()

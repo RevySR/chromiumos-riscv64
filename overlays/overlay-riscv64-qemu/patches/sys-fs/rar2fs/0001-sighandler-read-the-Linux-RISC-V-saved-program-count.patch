@@ -1,0 +1,57 @@
+From e643046e3e3a67a6dde375f83598a9ca63cfa0dd Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Tue, 1 Dec 2026 23:30:39 +0800
+Subject: [PATCH] sighandler: read the Linux RISC-V saved program counter
+
+---
+ src/sighandler.c | 24 +++++++++---------------
+ 1 file changed, 9 insertions(+), 15 deletions(-)
+
+diff --git a/src/sighandler.c b/src/sighandler.c
+index 886d31ace14f..8cf03b84c36d 100644
+--- a/src/sighandler.c
++++ b/src/sighandler.c
+@@ -58,21 +58,20 @@ static void stack_trace(int sig, siginfo_t *info, void *secret)
+ {
+ #ifdef REG_PC
+         ucontext_t *uc = (ucontext_t *)secret;
++#if defined(__linux__) && defined(__riscv)
++        void *caller = (void *)uc->uc_mcontext.__gregs[REG_PC];
+ #else
+-        /* not used */
+-        (void)secret;  
++        void *caller = (void *)uc->uc_mcontext.gregs[REG_PC];
++#endif
++#else
++        (void)secret;
++        void *caller = __builtin_return_address(0);
+ #endif
+ 
+         /* Do something useful with siginfo_t */
+         char buf[256];
+         snprintf(buf, sizeof(buf), "Got signal %d, faulty address is %p, "
+-                        "from %p", sig, info->si_addr,
+-#ifdef REG_PC
+-        (void*)uc->uc_mcontext.gregs[REG_PC]);
+-#else
+-        /* TODO: need to handle compilers other than GCC */
+-        __builtin_return_address(0));
+-#endif
++                        "from %p", sig, info->si_addr, caller);
+         syslog(LOG_INFO, "%s", buf);
+ 
+         void *trace[30];
+@@ -82,12 +81,7 @@ static void stack_trace(int sig, siginfo_t *info, void *secret)
+ 
+         trace_size = backtrace(trace, 30);
+         /* overwrite sigaction with caller's address */
+-#ifdef REG_PC
+-        trace[1] = (void *) uc->uc_mcontext.gregs[REG_PC];
+-#else
+-        /* TODO: need to handle compilers other than GCC */
+-        trace[1] = __builtin_return_address(0);
+-#endif
++        trace[1] = caller;
+         messages = backtrace_symbols(trace, trace_size);
+         if (messages) {
+                 /* skip first stack frame (points here) */

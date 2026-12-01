@@ -2,6 +2,7 @@
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
+"$root/scripts/apply-patches" kernel
 src=$root/work/chromiumos/src/third_party/kernel/v6.12
 out=$root/work/build/kernel
 mkdir -p "$out" "$root/work/tmp"

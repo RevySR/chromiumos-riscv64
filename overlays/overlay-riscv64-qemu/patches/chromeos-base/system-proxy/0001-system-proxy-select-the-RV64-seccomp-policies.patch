@@ -1,0 +1,24 @@
+From 7b043b6d53b56804dd56ea4f070d3d7ea9b08edf Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Wed, 2 Dec 2026 00:22:21 +0800
+Subject: [PATCH] system-proxy: select the RV64 seccomp policies
+
+Resolve syscall names against the device ABI. The calls and filters used here are shared with arm64, so select the reviewed existing policy source.
+---
+ BUILD.gn | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/BUILD.gn b/BUILD.gn
+index 3471aa1874b1..3bc259666d97 100644
+--- a/BUILD.gn
++++ b/BUILD.gn
+@@ -139,6 +139,9 @@ install_config("install_minijail_conf") {
+ 
+ install_config("install_policy") {
+   _arch = getenv("ARCH")
++  if (current_cpu == "riscv64") {
++    _arch = "arm64"
++  }
+ 
+   # NOSORT
+   sources = [

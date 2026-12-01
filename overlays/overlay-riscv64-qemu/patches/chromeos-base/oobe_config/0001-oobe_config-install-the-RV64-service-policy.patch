@@ -1,0 +1,44 @@
+From e322e878da4c8c4156a8d86407e2d4bb93719ad8 Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Tue, 1 Dec 2026 23:39:41 +0800
+Subject: [PATCH] oobe_config: install the RV64 service policy
+
+---
+ BUILD.gn | 13 +++++++------
+ 1 file changed, 7 insertions(+), 6 deletions(-)
+
+diff --git a/BUILD.gn b/BUILD.gn
+index d735aa2439e4..903f0bf246d2 100644
+--- a/BUILD.gn
++++ b/BUILD.gn
+@@ -178,23 +178,24 @@ install_config("install_minijail_conf") {
+ }
+ 
+ # Install seccomp policy files
++_policy_arch = getenv("ARCH")
++if (current_cpu == "riscv64") {
++  _policy_arch = "arm64"
++}
+ install_config("install_policy_config_restore") {
+-  sources = [ "seccomp_filters/oobe_config_restore-seccomp-" + getenv("ARCH") +
+-              ".policy" ]
++  sources = [ "seccomp_filters/oobe_config_restore-seccomp-${_policy_arch}.policy" ]
+   install_path = "seccomp_policy"
+   outputs = [ "oobe_config_restore-seccomp.policy" ]
+ }
+ 
+ install_config("install_policy_config_save") {
+-  sources = [ "seccomp_filters/oobe_config_save-seccomp-" + getenv("ARCH") +
+-              ".policy" ]
++  sources = [ "seccomp_filters/oobe_config_save-seccomp-${_policy_arch}.policy" ]
+   install_path = "seccomp_policy"
+   outputs = [ "oobe_config_save-seccomp.policy" ]
+ }
+ 
+ install_config("install_policy_rollback_cleanup") {
+-  sources = [ "seccomp_filters/rollback_cleanup-seccomp-" + getenv("ARCH") +
+-              ".policy" ]
++  sources = [ "seccomp_filters/rollback_cleanup-seccomp-${_policy_arch}.policy" ]
+   install_path = "seccomp_policy"
+   outputs = [ "rollback_cleanup-seccomp.policy" ]
+ }

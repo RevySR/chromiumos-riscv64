@@ -1,0 +1,236 @@
+From 4468e1863808fec6a9bd50a326267fa6f61f9603 Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Tue, 1 Dec 2026 23:35:16 +0800
+Subject: [PATCH] seccomp: select RV64 policies for network and USB services
+
+Four services use calls shared with arm64. Resolve symlinks before installing text policies under their runtime names. For Floss use renameat2 with zero flags for the RISC-V renameat ABI.
+
+Change-Id: Ibceb4dc708c5b4b4a1c23495a47916b609f3c486
+---
+ .../conntrack-tools-1.4.7.ebuild              |   2 +-
+ .../files/conntrackd-seccomp-riscv.policy     |   1 +
+ .../files/modemmanager-riscv.policy           |   1 +
+ .../modemmanager-next-1.24.0-r630.ebuild      |   2 +-
+ .../modemmanager-next-9999.ebuild             |   2 +-
+ .../files/seccomp/floss-seccomp-riscv.policy  | 122 ++++++++++++++++++
+ .../files/seccomp/wpa_supplicant-riscv.policy |   1 +
+ .../usbguard-daemon-seccomp-riscv.policy      |   1 +
+ sys-apps/usbguard/usbguard-20210927.ebuild    |   2 +-
+ 9 files changed, 130 insertions(+), 4 deletions(-)
+ create mode 120000 net-firewall/conntrack-tools/files/conntrackd-seccomp-riscv.policy
+ create mode 120000 net-misc/modemmanager-next/files/modemmanager-riscv.policy
+ create mode 100644 net-wireless/floss/files/seccomp/floss-seccomp-riscv.policy
+ create mode 120000 net-wireless/wpa_supplicant-cros/files/seccomp/wpa_supplicant-riscv.policy
+ create mode 120000 sys-apps/usbguard/files/usbguard-daemon-seccomp-riscv.policy
+
+diff --git a/net-firewall/conntrack-tools/conntrack-tools-1.4.7.ebuild b/net-firewall/conntrack-tools/conntrack-tools-1.4.7.ebuild
+index b4dfeb7f8ef7..48b8e11c2100 100644
+--- a/net-firewall/conntrack-tools/conntrack-tools-1.4.7.ebuild
++++ b/net-firewall/conntrack-tools/conntrack-tools-1.4.7.ebuild
+@@ -122,6 +122,6 @@ src_install() {
+ 	doins "${FILESDIR}/conntrackd.conf"
+ 
+ 	insinto /usr/share/policy/
+-	use seccomp && newins "${FILESDIR}/conntrackd-seccomp-${ARCH}.policy" \
++	use seccomp && newins "$(realpath -e "${FILESDIR}/conntrackd-seccomp-${ARCH}.policy")" \
+ 		conntrackd-seccomp.policy
+ }
+diff --git a/net-firewall/conntrack-tools/files/conntrackd-seccomp-riscv.policy b/net-firewall/conntrack-tools/files/conntrackd-seccomp-riscv.policy
+new file mode 120000
+index 000000000000..e4dbdc1184c7
+--- /dev/null
++++ b/net-firewall/conntrack-tools/files/conntrackd-seccomp-riscv.policy
+@@ -0,0 +1 @@
++conntrackd-seccomp-arm64.policy
+\ No newline at end of file
+diff --git a/net-misc/modemmanager-next/files/modemmanager-riscv.policy b/net-misc/modemmanager-next/files/modemmanager-riscv.policy
+new file mode 120000
+index 000000000000..3d571e48f4af
+--- /dev/null
++++ b/net-misc/modemmanager-next/files/modemmanager-riscv.policy
+@@ -0,0 +1 @@
++modemmanager-arm64.policy
+\ No newline at end of file
+diff --git a/net-misc/modemmanager-next/modemmanager-next-1.24.0-r630.ebuild b/net-misc/modemmanager-next/modemmanager-next-1.24.0-r630.ebuild
+index 52ccce10abcb..69713a3bc652 100644
+--- a/net-misc/modemmanager-next/modemmanager-next-1.24.0-r630.ebuild
++++ b/net-misc/modemmanager-next/modemmanager-next-1.24.0-r630.ebuild
+@@ -128,7 +128,7 @@ src_install() {
+ 
+ 	# Seccomp policy file.
+ 	insinto /usr/share/policy
+-	newins "${FILESDIR}/modemmanager-${ARCH}.policy" modemmanager.policy
++	newins "$(realpath -e "${FILESDIR}/modemmanager-${ARCH}.policy")" modemmanager.policy
+ 
+ 	# Install init scripts.
+ 	insinto /etc/init
+diff --git a/net-misc/modemmanager-next/modemmanager-next-9999.ebuild b/net-misc/modemmanager-next/modemmanager-next-9999.ebuild
+index 527504ad5380..3630b23106a7 100644
+--- a/net-misc/modemmanager-next/modemmanager-next-9999.ebuild
++++ b/net-misc/modemmanager-next/modemmanager-next-9999.ebuild
+@@ -126,7 +126,7 @@ src_install() {
+ 
+ 	# Seccomp policy file.
+ 	insinto /usr/share/policy
+-	newins "${FILESDIR}/modemmanager-${ARCH}.policy" modemmanager.policy
++	newins "$(realpath -e "${FILESDIR}/modemmanager-${ARCH}.policy")" modemmanager.policy
+ 
+ 	# Install init scripts.
+ 	insinto /etc/init
+diff --git a/net-wireless/floss/files/seccomp/floss-seccomp-riscv.policy b/net-wireless/floss/files/seccomp/floss-seccomp-riscv.policy
+new file mode 100644
+index 000000000000..02bb2c046003
+--- /dev/null
++++ b/net-wireless/floss/files/seccomp/floss-seccomp-riscv.policy
+@@ -0,0 +1,122 @@
++# Copyright 2023 The ChromiumOS Authors
++# Use of this source code is governed by a BSD-style license that can be
++# found in the LICENSE file.
++
++# rseq should be first due to frequency and purpose to decrease nptl latency
++rseq: 1
++
++accept: 1
++bind: 1
++brk: 1
++clock_getres: 1
++clock_gettime: 1
++clock_nanosleep: 1
++# clone is used to fork a process
++clone: 1
++clone3: 1
++close: 1
++connect: 1
++epoll_create1: 1
++epoll_ctl: 1
++epoll_pwait: 1
++eventfd2: 1
++exit: 1
++exit_group: 1
++faccessat2: 1
++faccessat: 1
++fchmod: 1
++fchmodat: 1
++fchown: 1
++fchownat: 1
++fcntl: 1
++flock: 1
++fstat: 1
++fstatfs: 1
++fsync: 1
++futex: 1
++getcpu: 1
++getdents64: 1
++getegid: 1
++geteuid: 1
++getgid: 1
++getpid: 1
++getrandom: 1
++getresgid: 1
++getresuid: 1
++getrlimit: 1
++getrusage: 1
++getsockname: 1
++gettid: 1
++gettimeofday: 1
++getuid: 1
++# kill is used to force a restart as part of fault tolerance
++kill: 1
++linkat: 1
++listen: 1
++lseek: 1
++madvise: 1
++munmap: 1
++nanosleep: 1
++newfstatat: 1
++openat: 1
++ppoll: 1
++prlimit64: 1
++process_vm_readv: 1
++pselect6: 1
++read: 1
++readlinkat: 1
++recvfrom: 1
++recvmsg: 1
++renameat2: arg4 == 0
++restart_syscall: 1
++rt_sigaction: 1
++rt_sigprocmask: 1
++rt_sigreturn: 1
++rt_sigtimedwait: 1
++sched_get_priority_max: 1
++sched_get_priority_min: 1
++sched_getaffinity: 1
++sched_getattr: 1
++sched_getparam: 1
++sched_getscheduler: 1
++sched_setattr: 1
++sched_setscheduler: 1
++sched_yield: 1
++sendmsg: 1
++sendto: 1
++set_robust_list: 1
++setpriority: 1
++setrlimit: 1
++setsockopt: 1
++shutdown: 1
++sigaltstack: 1
++socketpair: 1
++statfs: 1
++statx: 1
++sysinfo: 1
++tgkill: 1
++timer_create: 1
++timer_delete: 1
++timer_gettime: 1
++timer_settime: 1
++timerfd_create: 1
++timerfd_settime: 1
++uname: 1
++unlinkat: 1
++write: 1
++writev: 1
++
++mmap: arg2 in ~PROT_EXEC || arg2 in ~PROT_WRITE
++
++mprotect: arg2 in ~PROT_EXEC
++
++# socket is necessary for communication with BT device and audio server
++socket: arg0 == AF_UNIX || arg0 == AF_BLUETOOTH || arg0 == AF_LOCAL
++
++# prctl is used to rename threads
++prctl: arg0 == PR_SET_NAME || arg0 == PR_GET_NAME
++
++# ioctl:
++# TUNSETIFF: 0x400454ca
++# Type 'U' commands: 0x....55..
++ioctl: arg1 == 0x400454ca || arg1 in 0xffff55ff && arg1 & 0x00005500 || arg1 == FIONREAD || arg1 == SIOCGIFHWADDR || arg1 == SIOCSIFHWADDR || arg1 == SIOCSIFFLAGS
+diff --git a/net-wireless/wpa_supplicant-cros/files/seccomp/wpa_supplicant-riscv.policy b/net-wireless/wpa_supplicant-cros/files/seccomp/wpa_supplicant-riscv.policy
+new file mode 120000
+index 000000000000..0e24c7145a9c
+--- /dev/null
++++ b/net-wireless/wpa_supplicant-cros/files/seccomp/wpa_supplicant-riscv.policy
+@@ -0,0 +1 @@
++wpa_supplicant-arm64.policy
+\ No newline at end of file
+diff --git a/sys-apps/usbguard/files/usbguard-daemon-seccomp-riscv.policy b/sys-apps/usbguard/files/usbguard-daemon-seccomp-riscv.policy
+new file mode 120000
+index 000000000000..60569f79dc48
+--- /dev/null
++++ b/sys-apps/usbguard/files/usbguard-daemon-seccomp-riscv.policy
+@@ -0,0 +1 @@
++usbguard-daemon-seccomp-arm64.policy
+\ No newline at end of file
+diff --git a/sys-apps/usbguard/usbguard-20210927.ebuild b/sys-apps/usbguard/usbguard-20210927.ebuild
+index 11046d3a4ed9..09c567281918 100644
+--- a/sys-apps/usbguard/usbguard-20210927.ebuild
++++ b/sys-apps/usbguard/usbguard-20210927.ebuild
+@@ -82,7 +82,7 @@ src_install() {
+ 	doins "${FILESDIR}/99-rules.conf"
+ 
+ 	insinto /usr/share/policy
+-	newins "${FILESDIR}/usbguard-daemon-seccomp-${ARCH}.policy" usbguard-daemon-seccomp.policy
++	newins "$(realpath -e "${FILESDIR}/usbguard-daemon-seccomp-${ARCH}.policy")" usbguard-daemon-seccomp.policy
+ 
+ 	insinto /etc/init
+ 	doins "${FILESDIR}"/usbguard.conf

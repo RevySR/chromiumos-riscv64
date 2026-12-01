@@ -1,0 +1,27 @@
+From deaff0a9f8528b1a4001f6a9260159f070877650 Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Wed, 2 Dec 2026 00:22:22 +0800
+Subject: [PATCH] iioservice: select the RV64 seccomp policy
+
+Resolve syscall names against the device ABI. The calls and filters used here are shared with arm64, so select the reviewed existing policy source.
+---
+ BUILD.gn | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/BUILD.gn b/BUILD.gn
+index cbfe7106c585..9cb1122e2b44 100644
+--- a/BUILD.gn
++++ b/BUILD.gn
+@@ -87,7 +87,11 @@ install_config("install_policy") {
+ 
+ if (use.seccomp) {
+   install_config("install_seccomp_policy") {
+-    sources = [ "seccomp/iioservice-" + getenv("ARCH") + ".policy" ]
++    _arch = getenv("ARCH")
++    if (current_cpu == "riscv64") {
++      _arch = "arm64"
++    }
++    sources = [ "seccomp/iioservice-${_arch}.policy" ]
+     install_path = "seccomp_policy"
+     outputs = [ "iioservice-seccomp.policy" ]
+   }

@@ -1,0 +1,125 @@
+From 9cadae5f6607990ba649cec93fc85bce506f52f5 Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Wed, 2 Dec 2026 00:59:08 +0800
+Subject: [PATCH] pahole: encode per-CPU variable sizes from DWARF
+
+Keep each DATASEC entry bounded by the underlying C variable rather than an encompassing Clang ELF aggregate. This complements the DWARF location fix when multiple symbols share the same address.
+---
+ .../pahole-1.27-r3-dwarf-percpu-vars.patch    | 91 +++++++++++++++++++
+ ...e-1.27-r2.ebuild => pahole-1.27-r3.ebuild} |  1 +
+ 2 files changed, 92 insertions(+)
+ create mode 100644 dev-util/pahole/files/pahole-1.27-r3-dwarf-percpu-vars.patch
+ rename dev-util/pahole/{pahole-1.27-r2.ebuild => pahole-1.27-r3.ebuild} (97%)
+
+diff --git a/dev-util/pahole/files/pahole-1.27-r3-dwarf-percpu-vars.patch b/dev-util/pahole/files/pahole-1.27-r3-dwarf-percpu-vars.patch
+new file mode 100644
+index 000000000000..60e39a5e4580
+--- /dev/null
++++ b/dev-util/pahole/files/pahole-1.27-r3-dwarf-percpu-vars.patch
+@@ -0,0 +1,91 @@
++From 0ce09a6543ae016bd01e692bee0ddb0fe4c41963 Mon Sep 17 00:00:00 2001
++From: Stephen Brennan <stephen.s.brennan@oracle.com>
++Date: Wed, 2 Dec 2026 00:59:07 +0800
++Subject: [PATCH] btf_encoder: use DWARF names and sizes for per-CPU variables
++
++Backport the variable naming and sizing part of upstream 47dcb534e25313b2992b5d26125cdc2c99359391. Clang creates an ELF aggregate alias for merged globals. If the ELF table contains both the alias and a real variable at the same address, the original encoder can emit the entire aggregate as one variable, overlapping its neighbours.
++
++Retain the 1.27 ELF address index and the special zero-address checks. After following DWARF specifications, derive the BTF variable name and the size of its DATASEC entry from the variable itself.
++
++Link: https://git.kernel.org/pub/scm/devel/pahole/pahole.git/commit/?id=47dcb534e25313b2992b5d26125cdc2c99359391
++
++Backported-by: Han Gao <rabenda.cn@gmail.com>
++---
++ btf_encoder.c | 22 ++++++++++++++++------
++ 1 file changed, 16 insertions(+), 6 deletions(-)
++
++diff --git a/btf_encoder.c b/btf_encoder.c
++index c2df2bc7a374..7a7308193970 100644
++--- a/btf_encoder.c
+++++ b/btf_encoder.c
++@@ -68,7 +68,6 @@ struct elf_function {
++ struct var_info {
++ 	uint64_t    addr;
++ 	const char *name;
++-	uint32_t    sz;
++ };
++ 
++ /*
++@@ -1774,7 +1773,7 @@ static int percpu_var_cmp(const void *_a, const void *_b)
++ 	return a->addr < b->addr ? -1 : 1;
++ }
++ 
++-static bool btf_encoder__percpu_var_exists(struct btf_encoder *encoder, uint64_t addr, uint32_t *sz, const char **name)
+++static bool btf_encoder__percpu_var_exists(struct btf_encoder *encoder, uint64_t addr, const char **name)
++ {
++ 	struct var_info key = { .addr = addr };
++ 	const struct var_info *p = bsearch(&key, encoder->percpu.vars, encoder->percpu.var_cnt,
++@@ -1782,7 +1781,6 @@ static bool btf_encoder__percpu_var_exists(struct btf_encoder *encoder, uint64_t
++ 	if (!p)
++ 		return false;
++ 
++-	*sz = p->sz;
++ 	*name = p->name;
++ 	return true;
++ }
++@@ -1837,7 +1835,6 @@ static int btf_encoder__collect_percpu_var(struct btf_encoder *encoder, GElf_Sym
++ 		encoder->percpu.vars = new;
++ 	}
++ 	encoder->percpu.vars[encoder->percpu.var_cnt].addr = addr;
++-	encoder->percpu.vars[encoder->percpu.var_cnt].sz = size;
++ 	encoder->percpu.vars[encoder->percpu.var_cnt].name = sym_name;
++ 	encoder->percpu.var_cnt++;
++ 
++@@ -1931,7 +1928,7 @@ static int btf_encoder__encode_cu_variables(struct btf_encoder *encoder)
++ 			continue;
++ 		addr -= encoder->percpu.base_addr;
++ 
++-		if (!btf_encoder__percpu_var_exists(encoder, addr, &size, &name))
+++		if (!btf_encoder__percpu_var_exists(encoder, addr, &name))
++ 			continue; /* not a per-CPU variable */
++ 
++ 		/* A lot of "special" DWARF variables (e.g, __UNIQUE_ID___xxx)
++@@ -1959,6 +1956,18 @@ static int btf_encoder__encode_cu_variables(struct btf_encoder *encoder)
++ 		if (var->spec)
++ 			var = var->spec;
++ 
+++		/* A merged ELF symbol can represent several DWARF variables. */
+++		name = variable__name(var);
+++		if (!name)
+++			continue;
+++		if (!btf_name_valid(name)) {
+++			dump_invalid_symbol("Found invalid variable name when encoding btf",
+++					    name, encoder->verbose, encoder->force);
+++			if (encoder->force)
+++				continue;
+++			return -1;
+++		}
+++
++ 		if (var->ip.tag.type == 0) {
++ 			fprintf(stderr, "error: found variable '%s' in CU '%s' that has void type\n",
++ 				name, cu->name);
++@@ -1969,7 +1978,8 @@ static int btf_encoder__encode_cu_variables(struct btf_encoder *encoder)
++ 		}
++ 
++ 		tag = cu__type(cu, var->ip.tag.type);
++-		if (tag__size(tag, cu) == 0) {
+++		size = tag__size(tag, cu);
+++		if (size == 0) {
++ 			if (encoder->verbose)
++ 				fprintf(stderr, "Ignoring zero-sized per-CPU variable '%s'...\n", dwarf_name ?: "<missing name>");
++ 			continue;
+diff --git a/dev-util/pahole/pahole-1.27-r2.ebuild b/dev-util/pahole/pahole-1.27-r3.ebuild
+similarity index 97%
+rename from dev-util/pahole/pahole-1.27-r2.ebuild
+rename to dev-util/pahole/pahole-1.27-r3.ebuild
+index 9b78eb8fd9c1..690073b4d783 100644
+--- a/dev-util/pahole/pahole-1.27-r2.ebuild
++++ b/dev-util/pahole/pahole-1.27-r3.ebuild
+@@ -48,6 +48,7 @@ PATCHES=(
+ 	"${FILESDIR}/${PN}-1.10-python-import.patch"
+ 	"${FILESDIR}/${PN}-1.27-r1-fix-clang-btf-generation-bug.patch"
+ 	"${FILESDIR}/${PN}-1.27-r2-dwarf-location-offset.patch"
++	"${FILESDIR}/${PN}-1.27-r3-dwarf-percpu-vars.patch"
+ )
+ 
+ src_unpack() {

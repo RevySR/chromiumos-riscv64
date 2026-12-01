@@ -11,10 +11,14 @@ trap 'rm -rf "$tmp"' EXIT
 cd "$tmp"
 rootfs=$tmp/rootfs
 mkdir -p "$rootfs"/{etc/init,dev,proc,sys,tmp,run,var,root,mnt/stateful_partition}
+board_tools=()
+for path in /usr/bin/crossystem /usr/bin/modetest; do
+    if [[ -x $sysroot$path ]]; then board_tools+=("$path"); fi
+done
 lddtree --root="$sysroot" --copy-to-tree="$rootfs" --libdir=/lib64 \
     /sbin/init /sbin/initctl /bin/busybox /bin/dash /bin/bash /bin/mount /usr/bin/rootdev \
     /usr/bin/crosid \
-    /usr/bin/dbus-daemon /usr/bin/dbus-uuidgen /usr/bin/dbus-send
+    /usr/bin/dbus-daemon /usr/bin/dbus-uuidgen /usr/bin/dbus-send "${board_tools[@]}"
 install -Dm755 "$sysroot/usr/sbin/cros_config_setup" "$rootfs/usr/sbin/cros_config_setup"
 # The ABI interpreter is /lib/ld-linux-riscv64-lp64d.so.1. ChromiumOS
 # glibc searches /lib64, while the initial bootstrap loader searches /lib.
@@ -43,6 +47,9 @@ cp /mnt/port-image/early-jobs/*.conf "$rootfs/etc/init/"
 install -Dm755 "$sysroot/usr/share/udhcpc/default.script" "$rootfs/usr/share/udhcpc/default.script"
 ln -s /run/resolv.conf "$rootfs/etc/resolv.conf"
 ln -s /proc/mounts "$rootfs/etc/mtab"
+if [[ -f $sysroot/etc/lsb-release ]]; then
+    install -m644 "$sysroot/etc/lsb-release" "$rootfs/etc/lsb-release"
+fi
 . "$source/src/third_party/chromiumos-overlay/chromeos/config/chromeos_version.sh"
 cros_set_lsb_release --defer-selinux-label --board="$board" --sysroot="$rootfs" --unibuild \
     --version_string="$CHROMEOS_VERSION_STRING" --chrome_milestone="$CHROME_BRANCH" \

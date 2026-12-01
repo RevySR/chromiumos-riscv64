@@ -1,0 +1,22 @@
+From ce8d5be9ec8aa747ef6b8c23428c7b88f8a6ca8c Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Wed, 2 Dec 2026 00:43:40 +0800
+Subject: [PATCH] common-mk: map RV64 to the libbpf RISC-V register ABI
+
+Compile BPF with the architecture selector recognized by bpf_tracing.h. The object itself still targets the BPF VM.
+---
+ common-mk/generate-ebpf.py | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/common-mk/generate-ebpf.py b/common-mk/generate-ebpf.py
+index 29df24f715b9..ffe21bbe11dc 100755
+--- a/common-mk/generate-ebpf.py
++++ b/common-mk/generate-ebpf.py
+@@ -37,6 +37,7 @@ _ARCH_TO_DEFINE = {
+     "ppc": "__TARGET_ARCH_powerpc",
+     "ppc64": "__TARGET_ARCH_powerpc",
+     "ppc64-linux": "__TARGET_ARCH_powerpc",
++    "riscv64": "__TARGET_ARCH_riscv",
+     "x86": "__TARGET_ARCH_x86",
+     "x86-linux": "__TARGET_ARCH_x86",
+ }

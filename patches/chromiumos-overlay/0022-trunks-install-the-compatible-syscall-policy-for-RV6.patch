@@ -1,0 +1,45 @@
+From 3b4729bd4e640b4e1d90cf5a2e4f19c824aba4eb Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Tue, 1 Dec 2026 23:40:35 +0800
+Subject: [PATCH] trunks: install the compatible syscall policy for RV64
+
+Change-Id: I32048acaeedfe7f28827c8282721f50cc4499717
+---
+ chromeos-base/trunks/trunks-0.0.1-r3943.ebuild | 6 +++++-
+ chromeos-base/trunks/trunks-9999.ebuild        | 6 +++++-
+ 2 files changed, 10 insertions(+), 2 deletions(-)
+
+diff --git a/chromeos-base/trunks/trunks-0.0.1-r3943.ebuild b/chromeos-base/trunks/trunks-0.0.1-r3943.ebuild
+index 6cfde3ffcc30..a424d1fa9f47 100644
+--- a/chromeos-base/trunks/trunks-0.0.1-r3943.ebuild
++++ b/chromeos-base/trunks/trunks-0.0.1-r3943.ebuild
+@@ -106,7 +106,11 @@ src_install() {
+ 	dolib.a "${OUT}"/libtrunksd_lib.a
+ 
+ 	insinto /usr/share/policy
+-	newins "trunksd-seccomp-${ARCH}.policy" trunksd-seccomp.policy
++	local policy_arch=${ARCH}
++	if [[ ${CHOST} == riscv64-* ]]; then
++		policy_arch=arm64
++	fi
++	newins "trunksd-seccomp-${policy_arch}.policy" trunksd-seccomp.policy
+ 
+ 	insinto /usr/include/trunks
+ 	doins ./*.h
+diff --git a/chromeos-base/trunks/trunks-9999.ebuild b/chromeos-base/trunks/trunks-9999.ebuild
+index 598d1dba5d6b..4b720a7f5a51 100644
+--- a/chromeos-base/trunks/trunks-9999.ebuild
++++ b/chromeos-base/trunks/trunks-9999.ebuild
+@@ -104,7 +104,11 @@ src_install() {
+ 	dolib.a "${OUT}"/libtrunksd_lib.a
+ 
+ 	insinto /usr/share/policy
+-	newins "trunksd-seccomp-${ARCH}.policy" trunksd-seccomp.policy
++	local policy_arch=${ARCH}
++	if [[ ${CHOST} == riscv64-* ]]; then
++		policy_arch=arm64
++	fi
++	newins "trunksd-seccomp-${policy_arch}.policy" trunksd-seccomp.policy
+ 
+ 	insinto /usr/include/trunks
+ 	doins ./*.h

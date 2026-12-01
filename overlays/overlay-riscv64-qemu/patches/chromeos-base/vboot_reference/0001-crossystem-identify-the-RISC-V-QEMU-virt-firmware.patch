@@ -1,0 +1,58 @@
+From bda693fc152d1150a3594239dbce26ea69004693 Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Tue, 1 Dec 2026 23:26:45 +0800
+Subject: [PATCH] crossystem: identify the RISC-V QEMU virt firmware
+
+The QEMU virt device tree names the machine and contains no ChromeOS firmware node when booted with OpenSBI. Report nonchrome for that case so the common inside_vm property works. Keep firmware state and NV access unavailable on this boot path.
+
+Change-Id: I456f788feabe7ae9e31721f877e4221a7aace13a
+---
+ host/arch/stub/lib/crossystem_arch.c | 28 ++++++++++++++++++++++++++++
+ 1 file changed, 28 insertions(+)
+
+diff --git a/vboot_reference/host/arch/stub/lib/crossystem_arch.c b/vboot_reference/host/arch/stub/lib/crossystem_arch.c
+index 104d8512a156..2d0a01dd3e22 100644
+--- a/vboot_reference/host/arch/stub/lib/crossystem_arch.c
++++ b/vboot_reference/host/arch/stub/lib/crossystem_arch.c
+@@ -3,6 +3,14 @@
+  * found in the LICENSE file.
+  */
+ 
++#if defined(__riscv) && defined(__linux__)
++#include <errno.h>
++#include <stdio.h>
++#include <string.h>
++#include <strings.h>
++#include <unistd.h>
++#endif
++
+ #include "crossystem_arch.h"
+ #include "crossystem.h"
+ #include "crossystem_vbnv.h"
+@@ -39,6 +47,26 @@ int VbGetArchPropertyInt(const char *name)
+ const char* VbGetArchPropertyString(const char* name, char* dest,
+ 				    size_t size)
+ {
++#if defined(__riscv) && defined(__linux__)
++	if (!strcasecmp(name, "arch"))
++		return StrCopy(dest, "riscv", size);
++
++	if (!strcasecmp(name, "mainfw_type") &&
++	    access("/proc/device-tree/firmware/chromeos", F_OK) == -1 &&
++	    errno == ENOENT) {
++		/* QEMU virt boots OpenSBI without ChromeOS firmware data. */
++		static const char qemu_model[] = "riscv-virtio,qemu";
++		char model[sizeof(qemu_model)];
++		FILE *file = fopen("/proc/device-tree/model", "rb");
++		if (file) {
++			size_t bytes = fread(model, 1, sizeof(model), file);
++			fclose(file);
++			if (bytes == sizeof(model) &&
++			    !memcmp(model, qemu_model, sizeof(model)))
++				return StrCopy(dest, "nonchrome", size);
++		}
++	}
++#endif
+ 	return NULL;
+ }
+ 

@@ -1,0 +1,32 @@
+From 8258a3d227932d77576cfd4dfad71e169e19f424 Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Wed, 2 Dec 2026 00:55:10 +0800
+Subject: [PATCH] platform: keep RV64 and host GN tool environments separate
+
+Pass tool values only to the helper subprocess. tc-export in a tc-env_build function call promotes temporary host tools to exported variables, so subsequent device builds continue to use host tools and cannot resolve sysroot packages. Set ARCH from CBUILD for the host helper.
+---
+ eclass/platform.eclass | 11 +++++++++--
+ 1 file changed, 9 insertions(+), 2 deletions(-)
+
+diff --git a/eclass/platform.eclass b/eclass/platform.eclass
+index f3b47c3826af..bccc31ec9269 100644
+--- a/eclass/platform.eclass
++++ b/eclass/platform.eclass
+@@ -196,8 +196,15 @@ platform() {
+ 	# determine the GN CPU. Supply the full CPU name to that process.
+ 	local -a tool_env=()
+ 	if [[ ${ARCH} == riscv && ${CHOST} == riscv64-* ]]; then
+-		tc-export AR CC CXX PKG_CONFIG
+-		tool_env=( env ARCH=riscv64 )
++		local helper_arch=riscv64
++		if has --host "${cmd[@]}"; then
++			helper_arch=$(tc-arch "${CBUILD}")
++		fi
++		# Export to the child only. An export inside tc-env_build can
++		# otherwise leak its host tool selection into the device build.
++		tool_env=( env ARCH="${helper_arch}"
++			AR="$(tc-getAR)" CC="$(tc-getCC)" CXX="$(tc-getCXX)"
++			PKG_CONFIG="$(tc-getPKG_CONFIG)" )
+ 	fi
+ 
+ 	suppress_python311_leak_detection

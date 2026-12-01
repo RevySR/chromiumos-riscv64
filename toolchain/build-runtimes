@@ -43,3 +43,6 @@ for dir in /build/riscv64-qemu/{lib,usr/lib}; do
     fi
 done
 touch /opt/riscv64-bootstrap/.native-drivers
+
+# Device Go packages must use the cross wrapper from the release ebuild.
+emerge --oneshot --noreplace "cross-$triple/go"

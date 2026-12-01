@@ -1,0 +1,23 @@
+From 6a16e71bae6f11d503fb37f30928bff6d1107c5c Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Tue, 1 Dec 2026 23:42:00 +0800
+Subject: [PATCH] seccomp: identify the RV64 Linux syscall ABI
+
+Change-Id: I57b7f9b3902942d06505c98b4f9723f9396510cb
+---
+ src/seccomp.c | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/src/seccomp.c b/src/seccomp.c
+index ae134f167b21..351ec6b81d36 100644
+--- a/src/seccomp.c
++++ b/src/seccomp.c
+@@ -50,6 +50,8 @@
+ #  define SECCOMP_AUDIT_ARCH AUDIT_ARCH_ARM
+ #elif defined(__aarch64__)
+ #  define SECCOMP_AUDIT_ARCH AUDIT_ARCH_AARCH64
++#elif defined(__riscv) && __riscv_xlen == 64
++#  define SECCOMP_AUDIT_ARCH AUDIT_ARCH_RISCV64
+ #elif defined(__mips__)
+ #  if defined(__mips64)
+ #    if defined(__MIPSEB__)

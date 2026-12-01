@@ -1,0 +1,27 @@
+From f00ef55013acaf3a641956dad6bcaa4dfee2b05e Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Wed, 2 Dec 2026 00:22:21 +0800
+Subject: [PATCH] patchpanel: select the RV64 seccomp policy
+
+Resolve syscall names against the device ABI. The calls and filters used here are shared with arm64, so select the reviewed existing policy source.
+---
+ BUILD.gn | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/BUILD.gn b/BUILD.gn
+index 5f82d7da506f..3c8f7ff3d6aa 100644
+--- a/BUILD.gn
++++ b/BUILD.gn
+@@ -55,7 +55,11 @@ install_config("install_init_config") {
+ 
+ # Install the seccomp config.
+ install_seccomp_policy("install_seccomp_policy") {
+-  sources = [ "seccomp/" + getenv("ARCH") + "/iptables-seccomp.policy" ]
++  _arch = getenv("ARCH")
++  if (current_cpu == "riscv64") {
++    _arch = "arm64"
++  }
++  sources = [ "seccomp/${_arch}/iptables-seccomp.policy" ]
+   install_path = "seccomp_policy"
+   install_compiled_bpf = true
+ }

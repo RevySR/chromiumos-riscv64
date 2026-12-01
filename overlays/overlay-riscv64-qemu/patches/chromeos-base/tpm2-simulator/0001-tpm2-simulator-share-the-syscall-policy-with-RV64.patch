@@ -1,0 +1,28 @@
+From 83e73237d839f0962928e8675886dc63bd6f428b Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Tue, 1 Dec 2026 23:22:54 +0800
+Subject: [PATCH] tpm2-simulator: share the syscall policy with RV64
+
+The filter uses calls available on both Linux asm-generic LP64 ABIs. Compile the symbolic names with the RV64 board constants at runtime.
+---
+ BUILD.gn | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/BUILD.gn b/BUILD.gn
+index f8fad12029c0..7c394f8af0dc 100644
+--- a/BUILD.gn
++++ b/BUILD.gn
+@@ -128,7 +128,12 @@ install_config("install_init_scripts") {
+ 
+ # Install seccomp policy for cryptohome-proxy
+ install_config("install_seccomp_policy") {
+-  sources = [ "seccomp/tpm2-simulator-" + getenv("ARCH") + ".policy" ]
++  policy_arch = getenv("ARCH")
++  if (current_cpu == "riscv64") {
++    # Both 64-bit targets implement the syscalls used by this filter.
++    policy_arch = "arm64"
++  }
++  sources = [ "seccomp/tpm2-simulator-" + policy_arch + ".policy" ]
+   install_path = "seccomp_policy"
+   outputs = [ "tpm2-simulator.policy" ]
+ }

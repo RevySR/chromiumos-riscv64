@@ -28,8 +28,33 @@ test "$(cat /proc/1/comm)" = init
 test "$(crosid -f CONFIG_INDEX)" = 0
 test "$(cat /run/chromeos-config/v1/name)" = riscv64-qemu
 test "$(rootdev)" = /dev/vda3
+test -s /usr/sbin/partition_vars.json
+test -s /usr/sbin/write_gpt.sh
+/bin/busybox grep -Eq '^(/dev/root|/dev/vda3) / erofs ro[, ]' /proc/mounts
+/bin/busybox grep -Eq '^/dev/vda1 /mnt/stateful_partition ext4 rw[, ]' /proc/mounts
 test "$(cat /sys/fs/selinux/enforce)" = 1
+if ! test -r /sys/kernel/security/lsm; then
+    mount -n -t securityfs -o nodev,noexec,nosuid securityfs /sys/kernel/security
+fi
+/bin/busybox grep -Eq '(^|,)chromiumos(,|$)' /sys/kernel/security/lsm
+policies=/sys/kernel/security/chromiumos/inode_security_policies
+testdir=/mnt/stateful_partition/lsm-check
+mkdir -p "$testdir"
+echo rv64-ok > "$testdir/value"
+/bin/busybox ln -s value "$testdir/link"
+test "$(cat "$testdir/link")" = rv64-ok
+printf '%s' "$testdir" > "$policies/block_symlink"
+if cat "$testdir/link" >/dev/null 2>&1; then exit 1; fi
+test "$(cat "$testdir/value")" = rv64-ok
 test -c /dev/dri/card0
+test -c /dev/vtpmx
+if test -x /usr/bin/crossystem; then
+    test "$(crossystem arch)" = riscv
+    test "$(crossystem mainfw_type)" = nonchrome
+    test "$(crossystem inside_vm)" = 1
+    crossystem arch mainfw_type inside_vm
+    echo
+fi
 /sbin/initctl status qemu-dbus
 dbus-send --system --print-reply --dest=org.freedesktop.DBus / org.freedesktop.DBus.ListNames
 echo rv64-ok > /mnt/stateful_partition/storage-check

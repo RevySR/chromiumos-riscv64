@@ -18,5 +18,5 @@ if [[ ${1:-} == browser-deps ]]; then
 fi
 # Allow the ebuild to use the exact binaries built against this sysroot.
 export PORT_CHROME_BINARY_DIR=/mnt/chromium/src/out/riscv64-ash
-if (( $# == 0 )); then set -- virtual/target-os; fi
+if (( $# == 0 )); then set -- --deep --changed-use virtual/target-os; fi
 exec emerge-riscv64-qemu --oneshot --jobs="${PACKAGE_JOBS:-3}" "$@"

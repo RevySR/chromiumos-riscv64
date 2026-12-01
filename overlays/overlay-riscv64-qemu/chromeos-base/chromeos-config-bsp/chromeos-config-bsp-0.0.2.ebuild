@@ -1,6 +1,6 @@
 EAPI=7
 
-inherit cros-unibuild
+inherit appid cros-unibuild
 
 DESCRIPTION="Model configuration for the QEMU RISC-V virt board"
 S="${WORKDIR}"
@@ -10,4 +10,5 @@ KEYWORDS="-* riscv"
 
 src_install() {
 	install_model_files
+	doappid "{BA7CFB7C-44C3-5E8F-8D1F-5A809C96E573}" REFERENCE
 }

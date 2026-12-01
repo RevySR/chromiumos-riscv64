@@ -31,6 +31,8 @@ cmp "$rootfs/lib/ld-linux-riscv64-lp64d.so.1" "$BOARD_ROOT/lib/ld-linux-riscv64-
 INSTALL_MASK=$(PYTHONPATH="$GCLIENT_ROOT" python3 -c \
     'from chromite.lib.image_lib import GetBuildImageEnvvars
 print(GetBuildImageEnvvars(set(), "riscv64-qemu")["INSTALL_MASK"])')
+# Mesa runs this SDK executable when configuring the cross build.
+INSTALL_MASK+=$'\n/usr/lib/llvm/bin/llvm-config-host'
 export INSTALL_MASK
 EMERGE_BOARD_CMD=emerge-$BOARD
 root_cros_vdb_strip_prefix=$rootfs
@@ -44,10 +46,17 @@ setup_etc_shadow "$rootfs"
 cros_set_lsb_release --defer-selinux-label --board="$BOARD" --sysroot="$rootfs" --unibuild \
     --version_string="$CHROMEOS_VERSION_STRING" --chrome_milestone="$CHROME_BRANCH" \
     --build_number="$CHROMEOS_BUILD" --branch_number="$CHROMEOS_BRANCH" --patch_number="$CHROMEOS_PATCH"
+cros_generate_os_release --root="$rootfs" --version="$CHROME_BRANCH" --build_id="$CHROMEOS_VERSION_STRING"
 
 test -x "$rootfs/sbin/chromeos_startup"
 test -x "$rootfs/sbin/session_manager"
 test -f "$rootfs/opt/google/chrome/chrome"
+# Some Go ebuilds skip Portage's ELF architecture check.
+scanelf -RByF '%M %a %o %F' "$rootfs"/{bin,sbin,lib64,usr/bin,usr/sbin,usr/lib,usr/lib64,usr/libexec,opt/google/chrome} |
+    awk '($3 == "ET_EXEC" || $3 == "ET_DYN") && ($1 != "ELFCLASS64" || $2 != "EM_RISCV") {
+        print "Unexpected device ELF:", $0 > "/dev/stderr"
+        bad = 1
+    } END { exit bad }'
 mkdir -p "$rootfs/opt/google/chrome/resources"
 "$GCLIENT_ROOT/chromite/licensing/licenses" --board="$BOARD" \
     --os-version="$CHROMEOS_VERSION_STRING" --milestone-version="$CHROME_BRANCH" \
@@ -59,4 +68,5 @@ mv -T "$rootfs/var" "$state/var_overlay"
 mv -T "$rootfs/usr/local" "$state/dev_image"
 mkdir -p "$rootfs"/{var,usr/local,mnt/stateful_partition}
 setup_symlinks_on_root . /var "$state"
+build_dlc --sysroot="$BOARD_ROOT" --rootfs="$rootfs" --stateful="$state" --board="$BOARD" --factory-install
 /mnt/port-image/write-disk "$rootfs" "$state" "$out/base.img"

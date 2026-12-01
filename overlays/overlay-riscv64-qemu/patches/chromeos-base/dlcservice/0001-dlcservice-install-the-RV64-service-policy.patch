@@ -1,0 +1,26 @@
+From 5ee94b3d9af85d92c1bb362fda650b52cf17a8f8 Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Tue, 1 Dec 2026 23:39:41 +0800
+Subject: [PATCH] dlcservice: install the RV64 service policy
+
+---
+ BUILD.gn | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/BUILD.gn b/BUILD.gn
+index 20bf57013972..4165a67099d0 100644
+--- a/BUILD.gn
++++ b/BUILD.gn
+@@ -95,7 +95,11 @@ install_config("install_utils_header") {
+ }
+ 
+ install_config("install_seccomp_policy") {
+-  sources = [ "seccomp/dlcservice-seccomp-" + getenv("ARCH") + ".policy" ]
++  _arch = getenv("ARCH")
++  if (current_cpu == "riscv64") {
++    _arch = "arm64"
++  }
++  sources = [ "seccomp/dlcservice-seccomp-${_arch}.policy" ]
+ 
+   # NOSORT
+   outputs = [ "dlcservice-seccomp.policy" ]

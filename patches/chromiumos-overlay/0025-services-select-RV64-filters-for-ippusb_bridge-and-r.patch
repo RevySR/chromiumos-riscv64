@@ -1,0 +1,83 @@
+From 369c38d96e113675122a255ade82d7484842666e Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Wed, 2 Dec 2026 00:24:39 +0800
+Subject: [PATCH] services: select RV64 filters for ippusb_bridge and resourced
+
+Both use symbolic syscalls and argument restrictions compatible with the RV64 Linux ABI. Keep compiling resourced with the board constants and install the reviewed source under the existing ippusb_bridge runtime name.
+---
+ chromeos-base/ippusb_bridge/ippusb_bridge-0.4.0-r120.ebuild | 6 +++++-
+ chromeos-base/ippusb_bridge/ippusb_bridge-9999.ebuild       | 6 +++++-
+ chromeos-base/resourced/resourced-0.1.0-r347.ebuild         | 6 +++++-
+ chromeos-base/resourced/resourced-9999.ebuild               | 6 +++++-
+ 4 files changed, 20 insertions(+), 4 deletions(-)
+
+diff --git a/chromeos-base/ippusb_bridge/ippusb_bridge-0.4.0-r120.ebuild b/chromeos-base/ippusb_bridge/ippusb_bridge-0.4.0-r120.ebuild
+index 3d619c39fcb3..14179dfb3ad8 100644
+--- a/chromeos-base/ippusb_bridge/ippusb_bridge-0.4.0-r120.ebuild
++++ b/chromeos-base/ippusb_bridge/ippusb_bridge-0.4.0-r120.ebuild
+@@ -61,7 +61,11 @@ src_install() {
+ 
+ 	# Install policy files.
+ 	insinto /usr/share/policy
+-	newins "seccomp/ippusb-bridge-seccomp-${ARCH}.policy" \
++	local policy_arch=${ARCH}
++	if [[ ${CHOST} == riscv64-* ]]; then
++		policy_arch=arm64
++	fi
++	newins "seccomp/ippusb-bridge-seccomp-${policy_arch}.policy" \
+ 		ippusb-bridge-seccomp.policy
+ 
+ 	udev_dorules udev/*.rules
+diff --git a/chromeos-base/ippusb_bridge/ippusb_bridge-9999.ebuild b/chromeos-base/ippusb_bridge/ippusb_bridge-9999.ebuild
+index ba5a39dfd509..800f77564fb8 100644
+--- a/chromeos-base/ippusb_bridge/ippusb_bridge-9999.ebuild
++++ b/chromeos-base/ippusb_bridge/ippusb_bridge-9999.ebuild
+@@ -59,7 +59,11 @@ src_install() {
+ 
+ 	# Install policy files.
+ 	insinto /usr/share/policy
+-	newins "seccomp/ippusb-bridge-seccomp-${ARCH}.policy" \
++	local policy_arch=${ARCH}
++	if [[ ${CHOST} == riscv64-* ]]; then
++		policy_arch=arm64
++	fi
++	newins "seccomp/ippusb-bridge-seccomp-${policy_arch}.policy" \
+ 		ippusb-bridge-seccomp.policy
+ 
+ 	udev_dorules udev/*.rules
+diff --git a/chromeos-base/resourced/resourced-0.1.0-r347.ebuild b/chromeos-base/resourced/resourced-0.1.0-r347.ebuild
+index 7fd964ae819d..54866462c7ff 100644
+--- a/chromeos-base/resourced/resourced-0.1.0-r347.ebuild
++++ b/chromeos-base/resourced/resourced-0.1.0-r347.ebuild
+@@ -88,8 +88,12 @@ src_install() {
+ 
+ 	# seccomp policy file.
+ 	insinto /usr/share/policy
++	local policy_arch=${ARCH}
++	if [[ ${CHOST} == riscv64-* ]]; then
++		policy_arch=arm64
++	fi
+ 	if use seccomp; then
+-		local policy="seccomp/resourced-seccomp-${ARCH}.policy"
++		local policy="seccomp/resourced-seccomp-${policy_arch}.policy"
+ 		local policy_out="${ED}/usr/share/policy/resourced-seccomp.policy.bpf"
+ 		dodir /usr/share/policy
+ 		compile_seccomp_policy \
+diff --git a/chromeos-base/resourced/resourced-9999.ebuild b/chromeos-base/resourced/resourced-9999.ebuild
+index a593657b027b..4cc3af654457 100644
+--- a/chromeos-base/resourced/resourced-9999.ebuild
++++ b/chromeos-base/resourced/resourced-9999.ebuild
+@@ -86,8 +86,12 @@ src_install() {
+ 
+ 	# seccomp policy file.
+ 	insinto /usr/share/policy
++	local policy_arch=${ARCH}
++	if [[ ${CHOST} == riscv64-* ]]; then
++		policy_arch=arm64
++	fi
+ 	if use seccomp; then
+-		local policy="seccomp/resourced-seccomp-${ARCH}.policy"
++		local policy="seccomp/resourced-seccomp-${policy_arch}.policy"
+ 		local policy_out="${ED}/usr/share/policy/resourced-seccomp.policy.bpf"
+ 		dodir /usr/share/policy
+ 		compile_seccomp_policy \

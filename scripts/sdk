@@ -46,6 +46,7 @@ exec unshare --user --map-auto --map-root-user bwrap \
     --cap-add CAP_SETUID --cap-add CAP_SETGID --cap-add CAP_SETFCAP \
     --clearenv --setenv PATH "$cros/chromite/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
     --setenv CROS_CACHEDIR /var/cache/chromeos-cache \
+    --setenv COMPILER_WRAPPER_FORCE_CCACHE 0 \
     --setenv CROSTC_USER_ACKNOWLEDGES_THAT_RISCV_IS_EXPERIMENTAL 1 \
     --setenv PORTAGE_USERNAME portage --setenv PORTAGE_GRPNAME portage \
     --setenv CROS_WORKON_SRCROOT "$cros" --setenv TERM "${TERM:-dumb}" -- "$@"

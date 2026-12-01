@@ -1,0 +1,27 @@
+From 8bbfa4c14f02d9f13d884b1bd98fe0b51a533e74 Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Wed, 2 Dec 2026 00:22:19 +0800
+Subject: [PATCH] rgbkbd: select the RV64 seccomp policy
+
+Resolve syscall names against the device ABI. The calls and filters used here are shared with arm64, so select the reviewed existing policy source.
+---
+ BUILD.gn | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/BUILD.gn b/BUILD.gn
+index d41c96a3182e..8a5d458588d2 100644
+--- a/BUILD.gn
++++ b/BUILD.gn
+@@ -97,7 +97,11 @@ install_config("install_minijail_config") {
+ 
+ # Install seccomp policy file.
+ install_config("install_seccomp_policy") {
+-  sources = [ "seccomp_filters/rgbkbd-seccomp-" + getenv("ARCH") + ".policy" ]
++  _arch = getenv("ARCH")
++  if (current_cpu == "riscv64") {
++    _arch = "arm64"
++  }
++  sources = [ "seccomp_filters/rgbkbd-seccomp-${_arch}.policy" ]
+   install_path = "seccomp_policy"
+   outputs = [ "rgbkbd-seccomp.policy" ]
+ }

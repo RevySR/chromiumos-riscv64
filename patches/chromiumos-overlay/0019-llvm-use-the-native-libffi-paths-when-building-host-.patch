@@ -1,0 +1,41 @@
+From 8f7da8726b95bc1300a0a922622fa7d15d5b3252 Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Tue, 1 Dec 2026 23:34:39 +0800
+Subject: [PATCH] llvm: use the native libffi paths when building host tools
+
+The cross sysroot and SDK can install different libffi header layouts. Query the build-machine pkg-config for TableGen and llvm-config.
+
+Change-Id: I549733d4b8ef21d6c5384d24480b710c5c2c551e
+---
+ sys-devel/llvm/llvm-12.0.1.ebuild | 11 ++++++++++-
+ 1 file changed, 10 insertions(+), 1 deletion(-)
+
+diff --git a/sys-devel/llvm/llvm-12.0.1.ebuild b/sys-devel/llvm/llvm-12.0.1.ebuild
+index c16aacbba7e7..c9f1430dc49a 100644
+--- a/sys-devel/llvm/llvm-12.0.1.ebuild
++++ b/sys-devel/llvm/llvm-12.0.1.ebuild
+@@ -60,7 +60,7 @@ BDEPEND="
+ 		dev-python/recommonmark[${PYTHON_USEDEP}]
+ 		dev-python/sphinx[${PYTHON_USEDEP}]
+ 	') )
+-	libffi? ( virtual/pkgconfig )
++	libffi? ( dev-libs/libffi virtual/pkgconfig )
+ 	${PYTHON_DEPS}"
+ # Note: Gentoo supports multiple SLOTs of llvm, but we don't currently for the board.
+ # Force older versions to be removed first.
+@@ -118,6 +118,15 @@ build_host_tools() {
+ 	local CFLAGS=''
+ 	local CXXFLAGS=''
+ 	local LDFLAGS=''
++	# The target libffi can use a different version and header layout.
++	# Look up the SDK copy when configuring tools that run on the host.
++	if use libffi; then
++		local pc host_include host_lib
++		pc=$(tc-getBUILD_PKG_CONFIG)
++		host_include=$("${pc}" --variable=includedir libffi) || die
++		host_lib=$("${pc}" --variable=libdir libffi) || die
++		set -- "$@" -DFFI_INCLUDE_DIR="${host_include}" -DFFI_LIBRARY_DIR="${host_lib}"
++	fi
+ 	mkdir -p "${HOST_DIR}" || die
+ 	cd "${HOST_DIR}" || die
+ 	cmake "${@}" -G "Unix Makefiles" "${S}" || die

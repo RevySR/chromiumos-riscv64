@@ -1,0 +1,25 @@
+From b6549fa1851b4cce41e9e05c1899750b0b94d0ca Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Wed, 2 Dec 2026 00:40:29 +0800
+Subject: [PATCH] security: chromiumos: allow the LSM on 64-bit RISC-V
+
+The mount and inode policy hooks use the generic LSM and VFS interfaces. Make the module available on RV64 so ChromeOS startup can install its stateful inode policies on this architecture.
+
+Change-Id: I261a3b5c25694986bb5fbaf3edc103f34a9f0c88
+---
+ security/chromiumos/Kconfig | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/security/chromiumos/Kconfig b/security/chromiumos/Kconfig
+index 28ff66f7ba08..a3803568b925 100644
+--- a/security/chromiumos/Kconfig
++++ b/security/chromiumos/Kconfig
+@@ -1,7 +1,7 @@
+ config SECURITY_CHROMIUMOS
+ 	bool "Chromium OS Security Module"
+ 	depends on SECURITY
+-	depends on X86_64 || ARM64
++	depends on X86_64 || ARM64 || (RISCV && 64BIT)
+ 	help
+ 	  The purpose of the Chromium OS security module is to reduce attacking
+ 	  surface by preventing access to general purpose access modes not

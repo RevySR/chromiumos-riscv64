@@ -1,0 +1,27 @@
+From 2703c2eac28fc57180025dd9b497d37cb8d3eb8f Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Wed, 2 Dec 2026 00:22:22 +0800
+Subject: [PATCH] dns-proxy: select the RV64 seccomp policy
+
+Resolve syscall names against the device ABI. The calls and filters used here are shared with arm64, so select the reviewed existing policy source.
+---
+ BUILD.gn | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/BUILD.gn b/BUILD.gn
+index 8712c82b62f5..c643b22c665a 100644
+--- a/BUILD.gn
++++ b/BUILD.gn
+@@ -89,7 +89,11 @@ install_config("install_init_config") {
+ }
+ 
+ install_config("install_seccomp_policy") {
+-  sources = [ "seccomp/dns-proxy-seccomp-" + getenv("ARCH") + ".policy" ]
++  _arch = getenv("ARCH")
++  if (current_cpu == "riscv64") {
++    _arch = "arm64"
++  }
++  sources = [ "seccomp/dns-proxy-seccomp-${_arch}.policy" ]
+   install_path = "seccomp_policy"
+   outputs = [ "dns-proxy-seccomp.policy" ]
+ }

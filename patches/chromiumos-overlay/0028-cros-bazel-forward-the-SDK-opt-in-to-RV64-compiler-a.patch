@@ -1,0 +1,25 @@
+From a01e60d23607668c984d335b56037add5f3c8c35 Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Wed, 2 Dec 2026 00:34:38 +0800
+Subject: [PATCH] cros-bazel: forward the SDK opt-in to RV64 compiler actions
+
+Bazel clears the ambient environment before invoking the device Clang. Pass through the experimental RISC-V acknowledgement supplied by the caller without setting a default value.
+---
+ eclass/cros-bazel.eclass | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/eclass/cros-bazel.eclass b/eclass/cros-bazel.eclass
+index bda77b66707c..911f74a8d8d4 100644
+--- a/eclass/cros-bazel.eclass
++++ b/eclass/cros-bazel.eclass
+@@ -785,6 +785,10 @@ bazel_setup_crosstool() {
+ 	build --define=PREFIX="${PORTAGE_CONFIGROOT}/usr"
+ 	EOF
+ 
++	if [[ ${target_cpu_str} == riscv64 ]]; then
++		# Let the device driver see the experimental target opt-in set by the caller.
++		cros-bazel-add-rc "build --action_env CROSTC_USER_ACKNOWLEDGES_THAT_RISCV_IS_EXPERIMENTAL"
++	fi
+ }
+ 
+ # @FUNCTION: cros-bazel-add-rc

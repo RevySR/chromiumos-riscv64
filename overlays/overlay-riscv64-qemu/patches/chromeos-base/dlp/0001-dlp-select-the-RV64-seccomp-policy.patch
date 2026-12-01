@@ -1,0 +1,24 @@
+From 44a3dc96cdb08c8636c22a7233f716134632b7b8 Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Wed, 2 Dec 2026 00:22:21 +0800
+Subject: [PATCH] dlp: select the RV64 seccomp policy
+
+Resolve syscall names against the device ABI. The calls and filters used here are shared with arm64, so select the reviewed existing policy source.
+---
+ BUILD.gn | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/BUILD.gn b/BUILD.gn
+index 50f3a517f527..5c586411d67c 100644
+--- a/BUILD.gn
++++ b/BUILD.gn
+@@ -112,6 +112,9 @@ install_config("install_init") {
+ 
+ install_config("install_seccomp_policy") {
+   _arch = getenv("ARCH")
++  if (current_cpu == "riscv64") {
++    _arch = "arm64"
++  }
+ 
+   sources = [ "seccomp_policy/dlp-seccomp-${_arch}.policy" ]
+   install_path = "seccomp_policy"

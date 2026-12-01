@@ -1,0 +1,39 @@
+From d58c20028ccfe4b6c393502a84afeae87413022e Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Wed, 2 Dec 2026 00:27:48 +0800
+Subject: [PATCH] tensorflow: use the RV64 CPU for Bazel cross builds
+
+Select the riscv64 target already supplied by the ChromeOS Bazel toolchain. Use the same name for target output directories.
+---
+ sci-libs/tensorflow/tensorflow-2.21.0-r215.ebuild | 3 +++
+ sci-libs/tensorflow/tensorflow-9999.ebuild        | 3 +++
+ 2 files changed, 6 insertions(+)
+
+diff --git a/sci-libs/tensorflow/tensorflow-2.21.0-r215.ebuild b/sci-libs/tensorflow/tensorflow-2.21.0-r215.ebuild
+index d8b15ba8a2a9..94fba8d0714e 100644
+--- a/sci-libs/tensorflow/tensorflow-2.21.0-r215.ebuild
++++ b/sci-libs/tensorflow/tensorflow-2.21.0-r215.ebuild
+@@ -143,6 +143,9 @@ get-cpu-str() {
+ 	amd64) echo "k8";;
+ 	arm) echo "armv7a";;
+ 	arm64) echo "aarch64";;
++	riscv)
++		[[ $1 == riscv64-* ]] || die "Unsupported RISC-V target: $1"
++		echo "riscv64";;
+ 	*) die "Unsupported architecture '${arch}'."
+ 	esac
+ }
+diff --git a/sci-libs/tensorflow/tensorflow-9999.ebuild b/sci-libs/tensorflow/tensorflow-9999.ebuild
+index 7c5fa0ebe86f..cd1bf0d773ee 100644
+--- a/sci-libs/tensorflow/tensorflow-9999.ebuild
++++ b/sci-libs/tensorflow/tensorflow-9999.ebuild
+@@ -141,6 +141,9 @@ get-cpu-str() {
+ 	amd64) echo "k8";;
+ 	arm) echo "armv7a";;
+ 	arm64) echo "aarch64";;
++	riscv)
++		[[ $1 == riscv64-* ]] || die "Unsupported RISC-V target: $1"
++		echo "riscv64";;
+ 	*) die "Unsupported architecture '${arch}'."
+ 	esac
+ }

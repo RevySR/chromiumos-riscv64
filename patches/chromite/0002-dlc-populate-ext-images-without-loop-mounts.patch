@@ -1,0 +1,154 @@
+From 31fa2b835a4adcce0fe5b10b0b41ed0a08f97bb9 Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Wed, 2 Dec 2026 00:14:44 +0800
+Subject: [PATCH] dlc: populate ext images without loop mounts
+
+Prepare the complete DLC tree before formatting the image. Use mke2fs to copy its files, owners and modes directly into ext2 or ext4, preserving the subsequent filesystem check, shrink and verity stages.
+
+Change-Id: I5ca9faa9628fb1840b4cfe8844b505f92ae6d261
+---
+ lib/dlc_lib.py          | 45 +++++++++++---------------------------
+ lib/dlc_lib_unittest.py | 48 ++++++++++++++++-------------------------
+ 2 files changed, 30 insertions(+), 63 deletions(-)
+
+diff --git a/lib/dlc_lib.py b/lib/dlc_lib.py
+index 8dadd74822b7..d596a632fc0c 100644
+--- a/lib/dlc_lib.py
++++ b/lib/dlc_lib.py
+@@ -841,45 +841,24 @@ class DlcGenerator:
+         if ext_type not in (EXT2_TYPE, EXT4_TYPE):
+             raise Error("Unsupported ext type given: %s" % ext_type)
+ 
+-        with osutils.TempDir(prefix="dlc_") as temp_dir:
+-            mount_point = os.path.join(temp_dir, "mount_point")
++        with osutils.TempDir(prefix="dlc_", sudo_rm=True) as temp_dir:
++            image_root = os.path.join(temp_dir, "image-root")
+             preallocated_bytes = (
+                 self.ebuild_params.pre_allocated_blocks * self._BLOCK_SIZE
+             )
+-            # Create a raw image file.
+             osutils.AllocateFile(
+                 self.dest_image, preallocated_bytes, makedirs=True
+             )
+-            if ext_type == EXT2_TYPE:
+-                cros_build_lib.run(
+-                    [
+-                        "/sbin/mkfs.ext2",
+-                        "-b",
+-                        str(self._BLOCK_SIZE),
+-                        self.dest_image,
+-                    ],
+-                    capture_output=True,
+-                )
+-            elif ext_type == EXT4_TYPE:
+-                cros_build_lib.run(
+-                    [
+-                        "/sbin/mkfs.ext4",
+-                        "-b",
+-                        str(self._BLOCK_SIZE),
+-                        "-O",
+-                        "^has_journal",
+-                        self.dest_image,
+-                    ],
+-                    capture_output=True,
+-                )
+-            osutils.SafeMakedirs(mount_point)
+-            with osutils.MountDirContext(
+-                self.dest_image,
+-                mount_point,
+-                fs_type=ext_type,
+-                mount_opts=("loop", "rw"),
+-            ):
+-                self.SetupDlcImageFiles(mount_point, sudo=True)
++            # Populate the tree with the same owners and modes used by the DLC.
++            # mke2fs can copy it directly into the image without a loop mount.
++            self.SetupDlcImageFiles(image_root, sudo=True)
++            mkfs = [f"/sbin/mkfs.{ext_type}", "-b", str(self._BLOCK_SIZE)]
++            if ext_type == EXT4_TYPE:
++                mkfs.extend(["-O", "^has_journal"])
++            cros_build_lib.sudo_run(
++                [*mkfs, "-d", image_root, self.dest_image],
++                capture_output=True,
++            )
+ 
+             # Shrink to minimum size.
+             cros_build_lib.run(
+diff --git a/lib/dlc_lib_unittest.py b/lib/dlc_lib_unittest.py
+index 9f8b1222c099..788ed5aa51c2 100644
+--- a/lib/dlc_lib_unittest.py
++++ b/lib/dlc_lib_unittest.py
+@@ -575,13 +575,16 @@ class DlcGeneratorTest(
+ 
+     def testCreateExt2Image(self) -> None:
+         """Test CreateExtImage to create ext2 DLC."""
+-        mount_mock = self.PatchObject(
+-            osutils, "MountDirContext", side_effect=osutils.MountDirContext
+-        )
+-        umount_mock = self.PatchObject(osutils, "UmountDir")
+-
+         self.GetDlcGenerator().CreateExtImage(dlc_lib.EXT2_TYPE)
+-        self.assertCommandContains(["/sbin/mkfs.ext2", "-b", "4096"])
++        self.assertCommandContains(
++            [
++                "/sbin/mkfs.ext2",
++                "-b",
++                "4096",
++                "-d",
++                partial_mock.HasString("image-root"),
++            ]
++        )
+         self.assertCommandContains(["/sbin/e2fsck", "-y", "-f"])
+         self.assertCommandContains(["/sbin/resize2fs", "-M"])
+         self.assertCommandContains(
+@@ -592,26 +595,20 @@ class DlcGeneratorTest(
+                 partial_mock.HasString("root"),
+             ]
+         )
+-        mount_mock.assert_called_once_with(
+-            mock.ANY,
+-            partial_mock.HasString("mount_point"),
+-            fs_type=dlc_lib.EXT2_TYPE,
+-            mount_opts=("loop", "rw"),
+-        )
+-        umount_mock.assert_called_once_with(
+-            partial_mock.HasString("mount_point")
+-        )
+ 
+     def testCreateExt4Image(self) -> None:
+         """Test CreateExtImage to create ext4 DLC."""
+-        mount_mock = self.PatchObject(
+-            osutils, "MountDirContext", side_effect=osutils.MountDirContext
+-        )
+-        umount_mock = self.PatchObject(osutils, "UmountDir")
+-
+         self.GetDlcGenerator().CreateExtImage(dlc_lib.EXT4_TYPE)
+         self.assertCommandContains(
+-            ["/sbin/mkfs.ext4", "-b", "4096", "-O", "^has_journal"]
++            [
++                "/sbin/mkfs.ext4",
++                "-b",
++                "4096",
++                "-O",
++                "^has_journal",
++                "-d",
++                partial_mock.HasString("image-root"),
++            ]
+         )
+         self.assertCommandContains(["/sbin/e2fsck", "-y", "-f"])
+         self.assertCommandContains(["/sbin/resize2fs", "-M"])
+@@ -623,15 +620,6 @@ class DlcGeneratorTest(
+                 partial_mock.HasString("root"),
+             ]
+         )
+-        mount_mock.assert_called_once_with(
+-            mock.ANY,
+-            partial_mock.HasString("mount_point"),
+-            fs_type=dlc_lib.EXT4_TYPE,
+-            mount_opts=("loop", "rw"),
+-        )
+-        umount_mock.assert_called_once_with(
+-            partial_mock.HasString("mount_point")
+-        )
+ 
+     def testCreateSquashfsImage(self) -> None:
+         """Verify creating squashfs commands are run with correct parameters."""

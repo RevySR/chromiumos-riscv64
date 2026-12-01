@@ -1,0 +1,95 @@
+From 5429f1196fc22205d48e805f70e4b5fe889531fb Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Tue, 1 Dec 2026 23:40:35 +0800
+Subject: [PATCH] linux-headers: export the RISC-V BPF perf-event register type
+
+Backport Linux eb9928bed003 so libbpf can include linux/bpf_perf_event.h on RV64. Keep the release media and other downstream UAPI changes.
+
+Change-Id: Ife9831fdeccf85861b1da4d0ec520f703231bc7c
+---
+ ...5-UPSTREAM-riscv-bpf-perf-event-uapi.patch | 50 +++++++++++++++++++
+ .../linux-headers-5.4-r101.ebuild             |  1 +
+ .../linux-headers/linux-headers-9999.ebuild   |  1 +
+ 3 files changed, 52 insertions(+)
+ create mode 100644 sys-kernel/linux-headers/files/0015-UPSTREAM-riscv-bpf-perf-event-uapi.patch
+
+diff --git a/sys-kernel/linux-headers/files/0015-UPSTREAM-riscv-bpf-perf-event-uapi.patch b/sys-kernel/linux-headers/files/0015-UPSTREAM-riscv-bpf-perf-event-uapi.patch
+new file mode 100644
+index 000000000000..aba1b374faab
+--- /dev/null
++++ b/sys-kernel/linux-headers/files/0015-UPSTREAM-riscv-bpf-perf-event-uapi.patch
+@@ -0,0 +1,50 @@
++From eb9928bed003dd61a443d0ba51ae066429fbe735 Mon Sep 17 00:00:00 2001
++From: =?UTF-8?q?Bj=C3=B6rn=20T=C3=B6pel?= <bjorn.topel@gmail.com>
++Date: Mon, 16 Dec 2019 10:13:42 +0100
++Subject: [PATCH] riscv, bpf: Add missing uapi header for
++ BPF_PROG_TYPE_PERF_EVENT programs
++MIME-Version: 1.0
++Content-Type: text/plain; charset=UTF-8
++Content-Transfer-Encoding: 8bit
++
++Add missing uapi header the BPF_PROG_TYPE_PERF_EVENT programs by
++exporting struct user_regs_struct instead of struct pt_regs which is
++in-kernel only.
++
++Signed-off-by: Björn Töpel <bjorn.topel@gmail.com>
++Signed-off-by: Daniel Borkmann <daniel@iogearbox.net>
++Link: https://lore.kernel.org/bpf/20191216091343.23260-9-bjorn.topel@gmail.com
++---
++ arch/riscv/include/uapi/asm/bpf_perf_event.h | 9 +++++++++
++ tools/include/uapi/asm/bpf_perf_event.h      | 2 ++
++ 2 files changed, 11 insertions(+)
++ create mode 100644 arch/riscv/include/uapi/asm/bpf_perf_event.h
++
++diff --git a/arch/riscv/include/uapi/asm/bpf_perf_event.h b/arch/riscv/include/uapi/asm/bpf_perf_event.h
++new file mode 100644
++index 00000000000000..6cb1c2823288b2
++--- /dev/null
+++++ b/arch/riscv/include/uapi/asm/bpf_perf_event.h
++@@ -0,0 +1,9 @@
+++/* SPDX-License-Identifier: GPL-2.0 WITH Linux-syscall-note */
+++#ifndef _UAPI__ASM_BPF_PERF_EVENT_H__
+++#define _UAPI__ASM_BPF_PERF_EVENT_H__
+++
+++#include <asm/ptrace.h>
+++
+++typedef struct user_regs_struct bpf_user_pt_regs_t;
+++
+++#endif /* _UAPI__ASM_BPF_PERF_EVENT_H__ */
++diff --git a/tools/include/uapi/asm/bpf_perf_event.h b/tools/include/uapi/asm/bpf_perf_event.h
++index 13a58531e6fa84..39acc149d84320 100644
++--- a/tools/include/uapi/asm/bpf_perf_event.h
+++++ b/tools/include/uapi/asm/bpf_perf_event.h
++@@ -2,6 +2,8 @@
++ #include "../../arch/arm64/include/uapi/asm/bpf_perf_event.h"
++ #elif defined(__s390__)
++ #include "../../arch/s390/include/uapi/asm/bpf_perf_event.h"
+++#elif defined(__riscv)
+++#include "../../arch/riscv/include/uapi/asm/bpf_perf_event.h"
++ #else
++ #include <uapi/asm-generic/bpf_perf_event.h>
++ #endif
+diff --git a/sys-kernel/linux-headers/linux-headers-5.4-r101.ebuild b/sys-kernel/linux-headers/linux-headers-5.4-r101.ebuild
+index 8aae082d4cad..afb7bbcacb3a 100644
+--- a/sys-kernel/linux-headers/linux-headers-5.4-r101.ebuild
++++ b/sys-kernel/linux-headers/linux-headers-5.4-r101.ebuild
+@@ -66,6 +66,7 @@ PATCHES+=(
+ 	# Above patches are from before and up to v6.1
+ 	"${FILESDIR}/0013-BACKPORT-mseal-wire-up-mseal-syscall.patch"
+ 	"${FILESDIR}/0014-BACKPORT-riscv-export-hwprobe-uapi.patch"
++	"${FILESDIR}/0015-UPSTREAM-riscv-bpf-perf-event-uapi.patch"
+ 	# Above patches are from before and up to v6.12
+ 
+ 	# The following patches were never merged upstream
+diff --git a/sys-kernel/linux-headers/linux-headers-9999.ebuild b/sys-kernel/linux-headers/linux-headers-9999.ebuild
+index ff19518d4a0b..d38925f952b4 100644
+--- a/sys-kernel/linux-headers/linux-headers-9999.ebuild
++++ b/sys-kernel/linux-headers/linux-headers-9999.ebuild
+@@ -64,6 +64,7 @@ PATCHES+=(
+ 	# Above patches are from before and up to v6.1
+ 	"${FILESDIR}/0013-BACKPORT-mseal-wire-up-mseal-syscall.patch"
+ 	"${FILESDIR}/0014-BACKPORT-riscv-export-hwprobe-uapi.patch"
++	"${FILESDIR}/0015-UPSTREAM-riscv-bpf-perf-event-uapi.patch"
+ 	# Above patches are from before and up to v6.12
+ 
+ 	# The following patches were never merged upstream
