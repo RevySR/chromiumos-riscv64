@@ -1,0 +1,23 @@
+From 712cab49f178c7dc396848dde05436e924f284c5 Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Wed, 2 Dec 2026 00:56:31 +0800
+Subject: [PATCH] cras: retain standard RISC-V subnormal arithmetic
+
+The base RISC-V F extension handles subnormal operands according to IEEE 754. It provides no flush-to-zero control. Recognize this architecture explicitly so the optional performance hint builds with warnings treated as errors.
+---
+ adhd/cras/src/dsp/dsp_util.c | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/adhd/cras/src/dsp/dsp_util.c b/adhd/cras/src/dsp/dsp_util.c
+index 8d461d85d82f..c4d4063281dc 100644
+--- a/adhd/cras/src/dsp/dsp_util.c
++++ b/adhd/cras/src/dsp/dsp_util.c
+@@ -620,6 +620,8 @@ void dsp_enable_flush_denormal_to_zero() {
+       "orr    %0, %0, #0x1000000		    \n"
+       "vmsr   fpscr, %0			    \n"
+       : "=r"(cw)::"memory");
++#elif defined(__riscv)
++  // RISC-V has no standard flush-to-zero mode. Keep IEEE subnormal arithmetic.
+ #else
+ #warning "Don't know how to disable denorms. Performance may suffer."
+ #endif

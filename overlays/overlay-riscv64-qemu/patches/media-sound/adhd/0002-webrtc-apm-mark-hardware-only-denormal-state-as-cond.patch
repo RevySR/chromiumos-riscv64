@@ -1,0 +1,26 @@
+From 2bcbfc213bb0c3b93558beb9ea2823a8b97a7cea Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Wed, 2 Dec 2026 01:09:59 +0800
+Subject: [PATCH] webrtc-apm: mark hardware-only denormal state as
+ conditionally used
+
+The implementation is intentionally a no-op on architectures without a hardware flush control. Retain class layout while letting Clang build that path with unused-private-field diagnostics enabled.
+---
+ webrtc-apm/rtc_base/denormal_disabler.h | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/webrtc-apm/rtc_base/denormal_disabler.h b/webrtc-apm/rtc_base/denormal_disabler.h
+index 8c6363acf5d1..e6f7d26b254a 100644
+--- a/webrtc-apm/rtc_base/denormal_disabler.h
++++ b/webrtc-apm/rtc_base/denormal_disabler.h
+@@ -45,8 +45,8 @@ class DenormalDisabler {
+   static bool IsSupported();
+ 
+  private:
+-  const int status_word_;
+-  const bool disabling_activated_;
++  [[maybe_unused]] const int status_word_;
++  [[maybe_unused]] const bool disabling_activated_;
+ };
+ 
+ }  // namespace webrtc

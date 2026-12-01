@@ -1,0 +1,22 @@
+From 0bc64fc559eb17ae3f2a98a88b0150d0d0274c86 Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Wed, 2 Dec 2026 01:39:01 +0800
+Subject: [PATCH] lorgnette: generate D-Bus proxies before building the CLI
+ library
+
+---
+ BUILD.gn | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/BUILD.gn b/BUILD.gn
+index 20ab8932ddbe..5c6a129996e9 100644
+--- a/BUILD.gn
++++ b/BUILD.gn
+@@ -126,6 +126,7 @@ static_library("liblorgnette_cli") {
+   ]
+   configs += [ ":target_defaults" ]
+   deps = [ ":lorgnette-adaptors" ]
++  public_deps = [ ":lorgnette-proxies" ]
+ }
+ 
+ executable("lorgnette_cli") {

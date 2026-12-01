@@ -15,26 +15,42 @@ layout=$source/src/overlays/overlay-riscv64-qemu/scripts/disk_layout.json
 python3 "$source/chromite/scripts/disk_layout_tool.py" write usb "$layout" layout.sh partitions.json
 install -Dm644 layout.sh "$rootfs/usr/sbin/write_gpt.sh"
 install -m644 partitions.json "$rootfs/usr/sbin/partition_vars.json"
-mkfs.erofs -zlz4 --file-contexts="$contexts" rootfs.erofs "$rootfs"
 dd if=/dev/zero of=pmbr bs=440 count=1 status=none
 . ./layout.sh
 write_partition_table disk.bin pmbr
+load_partition_vars
 
-truncate -s "$(( $(cgpt show -i 1 -s disk.bin) * 512 ))" state.ext4
-mkfs.ext4 -q -F -m 0 -L STATE -d "$state" state.ext4
-cc -std=c11 -O2 -Wall -Wextra -Werror /mnt/port-image/label-stateful.c \
-    -o label-stateful -lext2fs -lselinux -lcom_err
-./label-stateful state.ext4 "$state" "$contexts"
-e2fsck -fn state.ext4
+# The release builder mounts OEM here while installing the board packages.
+mkdir -p -m 0755 "$rootfs/mnt/chromeos_metadata_partition" "$rootfs/usr/share/oem"
+mkfs.erofs -zlz4 --file-contexts="$contexts" --exclude-regex='^usr/share/oem/' \
+    rootfs.erofs "$rootfs"
 
-for pair in '3 rootfs.erofs' '1 state.ext4'; do
-    read -r part payload <<< "$pair"
-    sectors=$(cgpt show -i "$part" -s disk.bin)
-    if (( $(stat -c %s "$payload") > sectors * 512 )); then
-        echo "$payload exceeds the size of partition $part." >&2
-        exit 1
+cc -std=c11 -O2 -Wall -Wextra -Werror /mnt/port-image/label-ext4.c \
+    -o label-ext4 -lext2fs -lselinux -lcom_err
+make_ext4() {
+    local payload=$1 bytes=$2 label=$3 source_dir=$4 mountpoint=$5
+    truncate -s "$bytes" "$payload"
+    mkfs.ext4 -q -F -b 4096 -E lazy_itable_init=0 -e remount-ro -m 0 \
+        -L "$label" -d "$source_dir" "$payload"
+    ./label-ext4 "$payload" "$mountpoint" "$contexts"
+    e2fsck -fn "$payload"
+}
+make_ext4 state.ext4 "$DATA_SIZE_STATE" STATE "$state" /mnt/stateful_partition
+make_ext4 oem.ext4 "$DATA_SIZE_OEM" OEM "$rootfs/usr/share/oem" /usr/share/oem
+truncate -s "$DATA_SIZE_EFI_SYSTEM" esp.fat
+mkfs.vfat -I -n EFI-SYSTEM esp.fat
+
+write_partition() {
+    local part=$1 payload=$2 data_size=$3
+    if (( $(stat -c %s "$payload") > data_size )); then
+        echo "$payload exceeds the filesystem size for partition $part." >&2
+        return 1
     fi
     dd if="$payload" of=disk.bin bs=4M oflag=seek_bytes \
         seek="$(( $(cgpt show -i "$part" -b disk.bin) * 512 ))" conv=notrunc,sparse status=none
-done
+}
+write_partition "$PARTITION_NUM_ROOT_A" rootfs.erofs "$DATA_SIZE_ROOT_A"
+write_partition "$PARTITION_NUM_STATE" state.ext4 "$DATA_SIZE_STATE"
+write_partition "$PARTITION_NUM_OEM" oem.ext4 "$DATA_SIZE_OEM"
+write_partition "$PARTITION_NUM_EFI_SYSTEM" esp.fat "$DATA_SIZE_EFI_SYSTEM"
 mv -T disk.bin "$output"

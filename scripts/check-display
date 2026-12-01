@@ -73,7 +73,14 @@ def main():
         ) as vm:
             try:
                 wait_for_serial(vm, log, b"bash-5.1# ", deadline)
-                vm.stdin.write(b"modetest -M virtio_gpu -c -p; printf '%s%s\\n' DRM- INVENTORY\n")
+                # The early console starts while D-Bus is reading its policy
+                # files. Wait for it to finish writing warnings to the UART.
+                vm.stdin.write(
+                    b"until dbus-send --system --print-reply --dest=org.freedesktop.DBus "
+                    b"/ org.freedesktop.DBus.ListNames >/dev/null 2>&1; "
+                    b"do /bin/busybox sleep 0.1; done\n"
+                    b"modetest -M virtio_gpu -c -p; printf '%s%s\\n' DRM- INVENTORY\n"
+                )
                 vm.stdin.flush()
                 inventory = wait_for_serial(vm, log, b"DRM-INVENTORY", deadline)
                 vm.stdin.write(modeset_command(inventory))

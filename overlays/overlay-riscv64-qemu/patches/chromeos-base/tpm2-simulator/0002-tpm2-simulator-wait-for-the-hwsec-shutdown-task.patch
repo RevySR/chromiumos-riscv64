@@ -1,0 +1,27 @@
+From e6a2ecaa359ec99bd77b1b6740f4bfe871f2e5e5 Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Wed, 2 Dec 2026 01:32:42 +0800
+Subject: [PATCH] tpm2-simulator: wait for the hwsec shutdown task
+
+Early poweroff can stop boot-services before trunksd starts. The simulator then holds the boot-services event while waiting for a stopped trunksd event that will never arrive.
+
+Stop as the hwsec shutdown task finishes. Its synchronous signals have drained the hwsec clients, TPM manager and low-level TPM daemons by then. Upstart waits for the simulator to stop before releasing the task.
+---
+ init/tpm2-simulator.conf | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/init/tpm2-simulator.conf b/init/tpm2-simulator.conf
+index e82b7966c654..f6b6fcaf52f5 100644
+--- a/init/tpm2-simulator.conf
++++ b/init/tpm2-simulator.conf
+@@ -5,7 +5,9 @@
+ description     "Chromium OS tpm2-simulator daemon"
+ author          "chromium-os-dev@chromium.org"
+ 
+-stop on stopping boot-services and stopped trunksd
++# All synchronous hwsec shutdown signals, including the one for trunksd,
++# have completed by the time this task stops. trunksd may never have started.
++stop on stopping hwsec-shutdown-signals
+ 
+ # This daemon should very unlikely to be killed by the OOM killer otherwise
+ # the other TPM related daemons(trunksd/chapsd/cryptohomed...) may crash.

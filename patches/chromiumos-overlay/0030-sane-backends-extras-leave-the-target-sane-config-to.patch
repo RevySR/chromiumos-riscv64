@@ -1,0 +1,28 @@
+From 528d232be991b2fde9168aa4be75765d50c97d4b Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Wed, 2 Dec 2026 01:07:47 +0800
+Subject: [PATCH] sane-backends-extras: leave the target sane-config to the
+ main package
+
+Install only the extra scanner backends. Discard the generated native and CHOST-prefixed config scripts from the extras staging directory so they retain a single owning package on RV64.
+---
+ .../sane-backends-extras/sane-backends-extras-1.4.0.ebuild  | 6 ++----
+ 1 file changed, 2 insertions(+), 4 deletions(-)
+
+diff --git a/media-gfx/sane-backends-extras/sane-backends-extras-1.4.0.ebuild b/media-gfx/sane-backends-extras/sane-backends-extras-1.4.0.ebuild
+index d20836bc70e2..6082d7c0bea1 100644
+--- a/media-gfx/sane-backends-extras/sane-backends-extras-1.4.0.ebuild
++++ b/media-gfx/sane-backends-extras/sane-backends-extras-1.4.0.ebuild
+@@ -273,10 +273,8 @@ multilib_src_install_all() {
+ 	for lib in ${shared_lib_names}; do
+ 			rm "${sane_lib_dir}/${lib}"
+ 	done
+-	rm "${ED}/usr/bin/x86_64-cros-linux-gnu-sane-config"
+-	rm "${ED}/usr/bin/armv7a-cros-linux-gnueabihf-sane-config"
+-	rm "${ED}/usr/bin/aarch64-cros-linux-gnu-sane-config"
+-	rm "${ED}/usr/bin/sane-config"
++	# The main sane-backends package owns the native and cross config scripts.
++	rm -f "${ED}/usr/bin/${CHOST}-sane-config" "${ED}/usr/bin/sane-config" || die
+ 	rm "${ED}/usr/include/sane/sane.h"
+ 	rm "${ED}/usr/include/sane/saneopts.h"
+ 

@@ -1,0 +1,50 @@
+From a86f84d83dba0b657818e4cc3a482bef96605f8f Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Wed, 2 Dec 2026 00:28:14 +0800
+Subject: [PATCH] llvm: build the LLVM 15 RISC-V backend for Mesa ORCJIT
+
+Enable the RV64 device target and select native libffi for the host tools. The target build continues to use headers and libraries from the board sysroot.
+
+Change-Id: I62468b477920fd2cd7adbdcad68ae832882a247a
+---
+ sys-devel/llvm/llvm-15.0.7.ebuild | 13 +++++++++++--
+ 1 file changed, 11 insertions(+), 2 deletions(-)
+
+diff --git a/sys-devel/llvm/llvm-15.0.7.ebuild b/sys-devel/llvm/llvm-15.0.7.ebuild
+index b5917412ddb3..496ebc8fae08 100644
+--- a/sys-devel/llvm/llvm-15.0.7.ebuild
++++ b/sys-devel/llvm/llvm-15.0.7.ebuild
+@@ -16,7 +16,7 @@ SRC_URI="https://github.com/llvm/llvm-project/releases/download/llvmorg-${PV/_/-
+ 
+ # Keep in sync with CMakeLists.txt
+ ALL_LLVM_TARGETS=( AArch64 AMDGPU ARM BPF Hexagon Lanai Mips MSP430
+-	NVPTX PowerPC Sparc SystemZ WebAssembly X86 XCore )
++	NVPTX PowerPC RISCV Sparc SystemZ WebAssembly X86 XCore )
+ ALL_LLVM_TARGETS=( "${ALL_LLVM_TARGETS[@]/#/llvm_targets_}" )
+ 
+ # Additional licenses:
+@@ -60,7 +60,7 @@ BDEPEND="
+ 		dev-python/recommonmark[${PYTHON_USEDEP}]
+ 		dev-python/sphinx[${PYTHON_USEDEP}]
+ 	') )
+-	libffi? ( virtual/pkgconfig )
++	libffi? ( dev-libs/libffi virtual/pkgconfig )
+ 	${PYTHON_DEPS}"
+ # Note: Gentoo supports multiple SLOTs of llvm, but we don't currently for the board.
+ # Force older versions to be removed first.
+@@ -118,6 +118,15 @@ build_host_tools() {
+ 	local CFLAGS=''
+ 	local CXXFLAGS=''
+ 	local LDFLAGS=''
++	# The target libffi can use a different version and header layout.
++	# Look up the SDK copy when configuring tools that run on the host.
++	if use libffi; then
++		local pc host_include host_lib
++		pc=$(tc-getBUILD_PKG_CONFIG)
++		host_include=$("${pc}" --variable=includedir libffi) || die
++		host_lib=$("${pc}" --variable=libdir libffi) || die
++		set -- "$@" -DFFI_INCLUDE_DIR="${host_include}" -DFFI_LIBRARY_DIR="${host_lib}"
++	fi
+ 	mkdir -p "${HOST_DIR}" || die
+ 	cd "${HOST_DIR}" || die
+ 	cmake "${@}" -G "Unix Makefiles" "${S}" || die

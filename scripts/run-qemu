@@ -1,8 +1,13 @@
 #!/bin/bash
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
+disk_options=format=raw,snapshot=on
+if [[ ${1:-} == --persistent ]]; then
+    disk_options=format=qcow2
+    shift
+fi
 if (( $# < 1 || $# > 2 )); then
-    echo "usage: $0 DISK.img [additional-kernel-arguments]" >&2
+    echo "usage: $0 [--persistent] DISK [additional-kernel-arguments]" >&2
     exit 2
 fi
 export TMPDIR=$root/work/tmp
@@ -23,6 +28,6 @@ esac
 # QEMU's -drive option treats doubled commas as literal filename characters.
 exec qemu-system-riscv64 -machine virt -cpu rv64 -m "${MEMORY:-4096}" -smp "${CPUS:-4}" \
     -bios default -kernel "$kernel" -append "console=ttyS0 root=/dev/vda3 rootwait ro ${2:-}" \
-    -drive "if=none,id=os,file=${image//,/,,},format=raw,snapshot=on" -device virtio-blk-pci,drive=os \
+    -drive "if=none,id=os,file=${image//,/,,},${disk_options}" -device virtio-blk-pci,drive=os \
     -device virtio-gpu-pci -device virtio-keyboard-pci -device virtio-tablet-pci \
     "${network[@]}" -display "${DISPLAY_BACKEND:-none}" -serial mon:stdio -no-reboot

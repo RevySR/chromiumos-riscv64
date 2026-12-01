@@ -1,0 +1,12 @@
+#!/bin/bash
+# Run inside the SDK after building the board's Khronos headers and Mesa.
+set -euo pipefail
+export SYSROOT=/build/riscv64-qemu
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+src=$(dirname "$0")/check-renderer.c
+riscv64-cros-linux-gnu-clang --sysroot="$SYSROOT" -O2 -Wall -Wextra -Werror \
+    "$src" -o "$tmp/check-renderer" -lEGL -lGLESv2
+cd "$tmp"
+GALLIUM_DRIVER=llvmpipe LP_NUM_THREADS=2 \
+    qemu-riscv64 -L "$SYSROOT" ./check-renderer

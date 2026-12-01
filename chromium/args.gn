@@ -12,6 +12,7 @@ treat_warnings_as_errors = false
 use_remoteexec = false
 use_clang_modules = false
 ozone_auto_platforms = false
+ozone_platform = "gbm"
 ozone_platform_gbm = true
 ozone_platform_headless = true
 system_libdir = "lib64"
