@@ -38,7 +38,14 @@ def main():
                               cwd=scratch, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                               stderr=subprocess.STDOUT, env=env) as vm:
             try:
-                read(vm, log, b"init: Handling login-prompt-visible event", start + timeout)
+                bootlog = read(vm, log, b"init: Handling login-prompt-visible event", start + timeout)
+                if (env.get("GUEST_BOOT") or ("direct" if env.get("KERNEL") else "efi")) == "efi":
+                    uuid = subprocess.check_output(["partx", "-g", "-n", "3", "-o", "UUID", image]).strip()
+                    if not uuid or b"EFI stub: Exiting boot services" not in bootlog or not any(
+                        b"Kernel command line:" in line and b"root=PARTUUID=" + uuid.lower() in line
+                        for line in bootlog.splitlines()
+                    ):
+                        raise RuntimeError("Missing EFI handoff or the image's ROOT-A PARTUUID in the UART log")
                 event = time.monotonic() - start
                 end = time.monotonic() + args.settle
                 while time.monotonic() < end:

@@ -1,0 +1,24 @@
+--- a/OvmfPkg/RiscVVirt/RiscVVirtQemu.dsc
++++ b/OvmfPkg/RiscVVirt/RiscVVirtQemu.dsc
+@@ -417,6 +417,9 @@
+   # NVME Driver
+   #
+   MdeModulePkg/Bus/Pci/NvmExpressDxe/NvmExpressDxe.inf
++  MdeModulePkg/Bus/Pci/SdMmcPciHcDxe/SdMmcPciHcDxe.inf
++  MdeModulePkg/Bus/Sd/SdDxe/SdDxe.inf
++  MdeModulePkg/Bus/Sd/EmmcDxe/EmmcDxe.inf
+ 
+   #
+   # SMBIOS Support
+--- a/OvmfPkg/RiscVVirt/RiscVVirtQemu.fdf
++++ b/OvmfPkg/RiscVVirt/RiscVVirtQemu.fdf
+@@ -163,6 +163,9 @@
+ # NVME Driver
+ #
+ INF  MdeModulePkg/Bus/Pci/NvmExpressDxe/NvmExpressDxe.inf
++INF  MdeModulePkg/Bus/Pci/SdMmcPciHcDxe/SdMmcPciHcDxe.inf
++INF  MdeModulePkg/Bus/Sd/SdDxe/SdDxe.inf
++INF  MdeModulePkg/Bus/Sd/EmmcDxe/EmmcDxe.inf
+ 
+ #
+ # SMBIOS Support

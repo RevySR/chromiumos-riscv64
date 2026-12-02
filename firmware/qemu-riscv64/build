@@ -1,0 +1,51 @@
+#!/bin/bash
+# Build host-side RISC-V QEMU flash images with SD and eMMC drivers.
+set -eo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+root=$(cd "$here/../.." && pwd)
+if (( $# > 1 )); then echo "usage: $0 [OUTPUT_DIRECTORY]" >&2; exit 2; fi
+out=$(realpath -m "${1:-$root/work/efi/qemu-firmware}")
+cache=$root/work/downloads/edk2-riscv64
+mkdir -p "$cache" "$root/work/tmp" "$out"
+tmp=$(mktemp -d "$root/work/tmp/edk2-riscv64.XXXXXXXX")
+trap 'rm -rf "$tmp"' EXIT
+
+while read -r sha file; do
+    if ! echo "$sha  $cache/$file" | sha256sum --check --status; then
+        curl --fail --location --retry 3 --output "$tmp/$file" \
+            "https://deb.debian.org/debian/pool/main/e/edk2/$file"
+        echo "$sha  $tmp/$file" | sha256sum --check
+        mv "$tmp/$file" "$cache/$file"
+    fi
+done <<'SOURCES'
+9e2115e7d75a3930b082216ef3378cca040fde049c86f4547e8ed6da1515ffee  edk2_2025.02-8+deb13u1.dsc
+b63b6053d6d89c74d9291f9e96fde1584be99e6fb9c169ba9511505129d6b049  edk2_2025.02.orig.tar.xz
+e2a7f6fc58640818416a028d6d5e9dfc255697a7cdc60c14566c236df6bd9b08  edk2_2025.02-8+deb13u1.debian.tar.xz
+SOURCES
+dsc=$cache/edk2_2025.02-8+deb13u1.dsc
+gpgv --keyring /usr/share/keyrings/debian-keyring.gpg "$dsc"
+dpkg-source -x "$dsc" "$tmp/edk2"
+cd "$tmp/edk2"
+patch --batch --binary --fuzz=0 -p1 -i "$here/storage-drivers.patch"
+make -C BaseTools -j"${JOBS:-6}"
+export GCC5_RISCV64_PREFIX=riscv64-linux-gnu- PYTHON_COMMAND=/usr/bin/python3
+source edksetup.sh
+build -a RISCV64 -b RELEASE -t GCC5 -n "${JOBS:-6}" \
+    -p OvmfPkg/RiscVVirt/RiscVVirtQemu.dsc -DCC_MEASUREMENT_ENABLE=TRUE \
+    -DNETWORK_HTTP_BOOT_ENABLE=TRUE -DNETWORK_IP6_ENABLE=TRUE -DNETWORK_TLS_ENABLE
+
+for name in RISCV_VIRT_CODE.fd RISCV_VIRT_VARS.fd; do
+    cp "Build/RiscVVirtQemu/RELEASE_GCC5/FV/$name" "$tmp/$name"
+    # QEMU virt has two 32 MiB pflash devices.
+    truncate -s 32M "$tmp/$name"
+    mv -f "$tmp/$name" "$out/$name"
+done
+install -d "$out/licenses"
+install -m 644 License.txt "$out/licenses/EDK2.txt"
+install -m 644 debian/copyright "$out/licenses/Debian-copyright"
+install -m 644 MdePkg/Library/BaseFdtLib/libfdt/BSD-2-Clause "$out/licenses/libfdt-BSD-2-Clause"
+install -m 644 MdeModulePkg/Library/BrotliCustomDecompressLib/brotli/LICENSE "$out/licenses/Brotli.txt"
+install -m 644 CryptoPkg/Library/OpensslLib/openssl/LICENSE.txt "$out/licenses/OpenSSL.txt"
+install -m 644 /usr/share/common-licenses/{Apache-2.0,GPL-2,GPL-3} "$out/licenses/"
+install -m 644 "$here/README.md" "$out/README.md"
+(cd "$out" && sha256sum RISCV_VIRT_CODE.fd RISCV_VIRT_VARS.fd > SHA256SUMS)

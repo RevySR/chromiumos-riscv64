@@ -1,0 +1,82 @@
+#!/bin/bash
+# Create the RV64 ESP using only files and mtools. The caller installs it.
+set -euo pipefail
+if (( $# != 3 )); then
+    echo "usage: $0 GPT_DISK EFI_STUB_KERNEL OUTPUT_FAT" >&2
+    exit 2
+fi
+disk=$(realpath -e "$1")
+kernel=$(realpath -e "$2")
+output=$(realpath -m "$3")
+if [[ $output -ef $disk || $output -ef $kernel ]]; then
+    echo "The ESP output must be separate from its GPT and kernel inputs." >&2
+    exit 1
+fi
+here=$(cd "$(dirname "$0")" && pwd)
+cache=/var/cache/port-efi
+read -r _ package < "$here/efi-loader.sha256"
+if ! (cd "$cache" && sha256sum --check --status "$here/efi-loader.sha256"); then
+    echo "Run scripts/cache-efi-loader to prepare the pinned RV64 loader." >&2
+    exit 1
+fi
+tmp=$(mktemp -d "$(dirname "$output")/.esp.XXXXXXXX")
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+ar p "$cache/$package" data.tar.xz | tar -xJf - \
+    ./usr/lib/systemd/boot/efi/systemd-bootriscv64.efi \
+    ./usr/share/doc/systemd-boot-efi/copyright
+loader=usr/lib/systemd/boot/efi/systemd-bootriscv64.efi
+# file(1) identifies the dual-format kernel as a Linux Image. Check its
+# PE signature, RV64 machine, PE32+ magic and EFI application subsystem.
+python3 - "$kernel" "$loader" <<'PY'
+from pathlib import Path
+import struct
+import sys
+
+for name in sys.argv[1:]:
+    with Path(name).open("rb") as f:
+        dos = f.read(64)
+        if len(dos) != 64 or dos[:2] != b"MZ":
+            sys.exit(f"{name}: missing EFI stub")
+        f.seek(struct.unpack_from("<I", dos, 60)[0])
+        pe = f.read(94)
+        if (len(pe) < 94 or pe[:6] != b"PE\0\0\x64\x50" or
+                struct.unpack_from("<H", pe, 24)[0] != 0x20b or
+                struct.unpack_from("<H", pe, 92)[0] != 10):
+            sys.exit(f"{name}: expected a RISC-V 64-bit EFI application")
+PY
+if [[ $(cgpt show -i 3 -l "$disk") != ROOT-A || $(cgpt show -i 12 -l "$disk") != EFI-SYSTEM ||
+      $(cgpt show -i 12 -t "$disk") != C12A7328-F81F-11D2-BA4B-00A0C93EC93B ]]; then
+    echo "Expected the R158 GPT with ROOT-A at partition 3 and an ESP at partition 12." >&2
+    exit 1
+fi
+root_uuid=$(cgpt show -i 3 -u "$disk")
+if [[ ! $root_uuid =~ ^[0-9A-Fa-f]{8}-([0-9A-Fa-f]{4}-){3}[0-9A-Fa-f]{12}$ ||
+      $root_uuid == 00000000-0000-0000-0000-000000000000 ]]; then
+    echo "ROOT-A requires a unique GPT partition GUID." >&2
+    exit 1
+fi
+sectors=$(cgpt show -i 12 -s "$disk")
+truncate -s "$((sectors * 512))" esp.fat
+mkfs.vfat -F 32 -I -n EFI-SYSTEM esp.fat
+cat > loader.conf <<'CONF'
+default chromiumos.conf
+timeout 0
+auto-entries no
+auto-firmware no
+CONF
+cat > chromiumos.conf <<CONF
+title ChromiumOS
+linux /EFI/ChromiumOS/linux.efi
+options root=PARTUUID=${root_uuid,,} rootwait ro
+CONF
+mmd -i esp.fat ::/EFI ::/EFI/BOOT ::/EFI/ChromiumOS ::/loader ::/loader/entries
+mcopy -i esp.fat "$loader" ::/EFI/BOOT/BOOTRISCV64.EFI
+mcopy -i esp.fat "$kernel" ::/EFI/ChromiumOS/linux.efi
+mcopy -i esp.fat usr/share/doc/systemd-boot-efi/copyright ::/EFI/ChromiumOS/systemd-copyright.txt
+mcopy -i esp.fat /mnt/host/source/src/third_party/portage-stable/licenses/LGPL-2.1 \
+    ::/EFI/ChromiumOS/LGPL-2.1.txt
+mcopy -i esp.fat loader.conf ::/loader/
+mcopy -i esp.fat chromiumos.conf ::/loader/entries/
+fsck.vfat -n esp.fat
+mv -T esp.fat "$output"

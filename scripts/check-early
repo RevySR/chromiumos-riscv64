@@ -16,8 +16,6 @@ def main():
     if len(sys.argv) > 2:
         sys.exit(f"usage: {sys.argv[0]} [early.img]")
     env = os.environ.copy()
-    if not (root / "work/sdk/build/riscv64-qemu/boot/vmlinuz").is_file():
-        env.setdefault("KERNEL", str(output / "kernel/arch/riscv/boot/Image"))
     logfile = root / "work/logs/early-check.log"
     logfile.parent.mkdir(parents=True, exist_ok=True)
     command = b"""(
@@ -27,11 +25,16 @@ test "$(cat /proc/1/comm)" = init
 /sbin/init --version
 test "$(crosid -f CONFIG_INDEX)" = 0
 test "$(cat /run/chromeos-config/v1/name)" = riscv64-qemu
-test "$(rootdev)" = /dev/vda3
+root_part=$(rootdev)
+state_part=$(rootdev /mnt/stateful_partition)
+test "$(cat "/sys/class/block/${root_part##*/}/partition")" = 3
+test "$(cat "/sys/class/block/${state_part##*/}/partition")" = 1
+test "$(rootdev -d)" = "$(rootdev -d /mnt/stateful_partition)"
+printf 'ROOT=%s STATE=%s\\n' "$root_part" "$state_part"
 test -s /usr/sbin/partition_vars.json
 test -s /usr/sbin/write_gpt.sh
-/bin/busybox grep -Eq '^(/dev/root|/dev/vda3) / erofs ro,([^ ]*,)?seclabel([, ]|$)' /proc/mounts
-/bin/busybox grep -Eq '^/dev/vda1 /mnt/stateful_partition ext4 rw[, ]' /proc/mounts
+/bin/busybox grep -Eq "^(/dev/root|$root_part) / erofs ro,([^ ]*,)?seclabel([, ]|$)" /proc/mounts
+/bin/busybox grep -Eq "^$state_part /mnt/stateful_partition ext4 rw[, ]" /proc/mounts
 test "$(cat /sys/fs/selinux/enforce)" = 1
 test "$(/bin/busybox tr -d '\\000' </proc/1/attr/current)" = u:r:cros_init:s0
 if ! test -r /sys/kernel/security/lsm; then

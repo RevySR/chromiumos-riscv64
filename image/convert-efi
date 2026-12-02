@@ -1,0 +1,22 @@
+#!/bin/bash
+# Add an ESP to a copy of an existing ChromiumOS disk. Keep the input intact.
+set -euo pipefail
+if (( $# != 3 )); then
+    echo "usage: $0 INPUT_RAW EFI_STUB_KERNEL NEW_RAW" >&2
+    exit 2
+fi
+input=$(realpath -e "$1")
+kernel=$(realpath -e "$2")
+output=$(realpath -m "$3")
+[[ -f $input && ! -e $output && ! -L $3 ]] || { echo "Expected a regular input and a new output path." >&2; exit 1; }
+here=$(cd "$(dirname "$0")" && pwd)
+mkdir -p "$(dirname "$output")"
+tmp=$(mktemp -d "$(dirname "$output")/.efi-disk.XXXXXXXX")
+trap 'rm -rf "$tmp"' EXIT
+"$here/build-esp" "$input" "$kernel" "$tmp/esp.fat"
+cp --reflink=auto --sparse=always "$input" "$tmp/disk.bin"
+start=$(cgpt show -i 12 -b "$input")
+dd if="$tmp/esp.fat" of="$tmp/disk.bin" bs=4M oflag=seek_bytes \
+    seek="$((start * 512))" conv=notrunc status=none
+# Publish only a complete image and refuse to replace an existing image.
+ln -T "$tmp/disk.bin" "$output"

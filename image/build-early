@@ -5,12 +5,17 @@ board=riscv64-qemu
 sysroot=/build/$board
 source=/mnt/host/source
 out=/var/lib/$board
-case $#:${1:-} in
-    0:) image=early.img ;;
-    1:--check-libraries) image=early-libraries.img ;;
-    *) echo "usage: $0 [--check-libraries]" >&2; exit 2 ;;
-esac
-mkdir -p "$out"
+image=early.img
+if [[ ${1:-} == --check-libraries ]]; then
+    image=early-libraries.img
+    shift
+fi
+if (( $# > 1 )) || [[ ${1:-} == -* ]]; then
+    echo "usage: $0 [--check-libraries] [OUTPUT_IMAGE]" >&2
+    exit 2
+fi
+output=$(realpath -m "${1:-$out/$image}")
+mkdir -p "$out" "$(dirname "$output")"
 tmp=$(mktemp -d "$out/build.XXXXXXXX")
 trap 'rm -rf "$tmp"' EXIT
 cd "$tmp"
@@ -71,4 +76,8 @@ cros_set_lsb_release --defer-selinux-label --board="$board" --sysroot="$rootfs" 
     --build_number="$CHROMEOS_BUILD" --branch_number="$CHROMEOS_BRANCH" --patch_number="$CHROMEOS_PATCH"
 
 mkdir "$tmp/state"
-/mnt/port-image/write-disk "$rootfs" "$tmp/state" "$out/$image"
+kernel=$sysroot/boot/vmlinuz
+if [[ ! -f $kernel ]]; then
+    kernel=$out/kernel/arch/riscv/boot/Image
+fi
+/mnt/port-image/write-disk "$rootfs" "$tmp/state" "$output" "$kernel"
