@@ -18,9 +18,10 @@ HOMEPAGE="https://mesa3d.org/"
 LICENSE="MIT SGI-B-2.0"
 SLOT="0"
 KEYWORDS="-* riscv"
-IUSE="egl gbm gles2 llvm video_cards_iris video_cards_llvmpipe video_cards_nouveau
+IUSE="egl gbm gles2 llvm vaapi video_cards_iris video_cards_llvmpipe video_cards_nouveau
 	video_cards_r600 video_cards_radeonsi video_cards_virgl"
 REQUIRED_USE="
+	vaapi? ( || ( video_cards_nouveau video_cards_r600 video_cards_radeonsi video_cards_virgl ) )
 	video_cards_llvmpipe? ( llvm )
 	video_cards_r600? ( llvm )
 	video_cards_radeonsi? ( llvm )
@@ -33,6 +34,7 @@ RDEPEND="
 	sys-libs/zlib
 	virtual/libudev:=
 	>=x11-libs/libdrm-2.4.110
+	vaapi? ( >=x11-libs/libva-2.0.0:= )
 	video_cards_r600? ( x11-libs/libdrm[video_cards_radeon] )
 	video_cards_radeonsi? (
 		>=x11-libs/libdrm-2.4.121[video_cards_amdgpu,video_cards_radeon]
@@ -89,6 +91,10 @@ src_configure() {
 	use video_cards_r600 && drivers+=( r600 )
 	use video_cards_radeonsi && drivers+=( radeonsi )
 	use video_cards_virgl && drivers+=( virgl )
+	if use vaapi; then
+		# libva's ChromeOS DRM loader uses this directory.
+		emesonargs+=( -Dva-libs-path="$(get_libdir)/va/drivers" -Dvideo-codecs=all )
+	fi
 	use video_cards_iris && emesonargs+=( -Dintel-clc=system )
 	if use llvm; then
 		export LLVM_CONFIG=${SYSROOT}/usr/lib/llvm/bin/llvm-config-host
@@ -108,7 +114,7 @@ src_configure() {
 		-Dglvnd=disabled
 		-Dglx=disabled
 		-Dplatforms=
-		-Dgallium-va=disabled
+		$(meson_feature vaapi gallium-va)
 		-Dgallium-vdpau=disabled
 		-Dgallium-xa=disabled
 		-Dvulkan-drivers=

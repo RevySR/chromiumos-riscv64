@@ -1,0 +1,56 @@
+Subject: [PATCH] minigbm: allocate linear PCI video buffers with P010 layout
+
+The RV64 AMD KMS backend can allocate linear NV12 and P010 surfaces
+with the same stride and chroma offset alignment as the native AMD
+allocator. Linux aligns the byte pitch to 256. Pad the luma height to
+16 rows before placing chroma. Keep scanout and protected content
+outside these format combinations.
+
+Expose linear P010 for textures and CPU staging on the Xe fallback.
+The native Xe backend uses tiled P010 for hardware video operations.
+
+--- a/dumb_driver.c
++++ b/dumb_driver.c
+@@ -5,6 +5,7 @@
+  */
+ 
+ #include <errno.h>
++#include <string.h>
+ 
+ #include "drv_helpers.h"
+ #include "drv_priv.h"
+@@ -42,6 +43,15 @@
+ 
+ 	drv_add_combinations(drv, texture_only_formats, ARRAY_SIZE(texture_only_formats),
+ 			     &LINEAR_METADATA, BO_USE_TEXTURE_MASK);
++
++	/* Native Xe uses tiled P010 for its media engines. A linear P010
++	 * buffer can still be used as a texture or CPU staging surface. */
++	if (!strcmp(drv_get_name(drv), "xe"))
++		drv_add_combination(drv, DRM_FORMAT_P010, &LINEAR_METADATA, BO_USE_TEXTURE_MASK);
++	else if (!strcmp(drv_get_name(drv), "amdgpu"))
++		drv_add_combination(drv, DRM_FORMAT_P010, &LINEAR_METADATA,
++				    BO_USE_TEXTURE_MASK | BO_USE_HW_VIDEO_DECODER |
++					BO_USE_HW_VIDEO_ENCODER);
+ 
+ 	drv_modify_combination(drv, DRM_FORMAT_R8, &LINEAR_METADATA,
+ 			       BO_USE_HW_VIDEO_ENCODER | BO_USE_HW_VIDEO_DECODER |
+--- a/drv_helpers.c
++++ b/drv_helpers.c
+@@ -353,6 +353,16 @@
+ 	uint32_t aligned_width, aligned_height;
+ 	struct drm_mode_create_dumb create_dumb = { 0 };
+ 
++	/* Match the native AMD media layout for both implicit and explicit
++	 * linear allocations. The kernel aligns the byte pitch to 256. */
++	if ((format == DRM_FORMAT_NV12 || format == DRM_FORMAT_P010) &&
++	    !strcmp(drv_get_name(bo->drv), "amdgpu")) {
++		uint64_t luma_rows = ALIGN((uint64_t)height, 16);
++		if (luma_rows + luma_rows / 2 > UINT32_MAX - (MESA_LLVMPIPE_TILE_SIZE - 1))
++			return -EINVAL;
++		height = luma_rows;
++	}
++
+ 	aligned_width = width;
+ 	aligned_height = height;
+ 	switch (format) {

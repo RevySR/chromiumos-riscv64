@@ -1,0 +1,97 @@
+From 14bcfd99d001a427aac63e0a0cddbf78a4e5463a Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Wed, 2 Dec 2026 20:43:09 +0800
+Subject: [PATCH] media: expose dual video backends and VA encoder features on
+ ChromeOS
+
+The VA-API and V4L2 factories select a shared backend at runtime.
+Expose the existing selector on ChromeOS, where a generic image can
+use either API. The VA encoder features also apply to discrete GPUs
+on non-x86 hosts. Keep VSync MJPEG tied to its x86 consumer.
+---
+ media/base/media_switches.cc |  8 +++++---
+ media/base/media_switches.h  | 13 ++++++++-----
+ 2 files changed, 13 insertions(+), 8 deletions(-)
+
+diff --git a/media/base/media_switches.cc b/media/base/media_switches.cc
+index cba69f6e2c40..ae8ca0562ac5 100644
+--- a/media/base/media_switches.cc
++++ b/media/base/media_switches.cc
+@@ -1481,6 +1481,8 @@ BASE_FEATURE(kShowForceRespectUiGainsToggle, base::FEATURE_ENABLED_BY_DEFAULT);
+ #endif  // BUILDFLAG(IS_CHROMEOS)
+ 
+ #if BUILDFLAG(IS_CHROMEOS) || BUILDFLAG(IS_LINUX)
++BASE_FEATURE(kPreferV4L2VideoAcceleration, base::FEATURE_DISABLED_BY_DEFAULT);
++
+ // Reduces the number of buffers needed in the output video frame pool to
+ // populate the Renderer pipeline for hardware accelerated VideoDecoder in
+ // non-low latency scenarios.
+@@ -1524,8 +1526,6 @@ BASE_FEATURE(kAcceleratedVideoEncodeLinux,
+              "AcceleratedVideoEncoder",
+              base::FEATURE_DISABLED_BY_DEFAULT);
+ 
+-BASE_FEATURE(kPreferV4L2VideoAcceleration, base::FEATURE_DISABLED_BY_DEFAULT);
+-
+ // Enables system audio mirroring using pulseaudio.
+ BASE_FEATURE(kPulseaudioLoopbackForCast, base::FEATURE_DISABLED_BY_DEFAULT);
+ 
+@@ -1795,7 +1795,9 @@ BASE_FEATURE(kEnableArmHwdrm, base::FEATURE_ENABLED_BY_DEFAULT);
+ #if defined(ARCH_CPU_X86_FAMILY) && BUILDFLAG(IS_CHROMEOS)
+ // Enables VSync aligned MJPEG decoding.
+ BASE_FEATURE(kVSyncMjpegDecoding, base::FEATURE_DISABLED_BY_DEFAULT);
++#endif
+ 
++#if BUILDFLAG(IS_CHROMEOS)
+ // Enable AV1 temporal layer encoding with HW encoder on ChromeOS.
+ BASE_FEATURE(kVaapiAV1TemporalLayerHWEncoding,
+              "VaapiAv1TemporalLayerEncoding",
+@@ -1808,7 +1810,7 @@ BASE_FEATURE(kVaapiH264SWBitrateController, base::FEATURE_DISABLED_BY_DEFAULT);
+ // Enable VP9 S-mode encoding with HW encoder for webrtc use case on ChromeOS.
+ BASE_FEATURE(kVaapiVp9SModeHWEncoding, base::FEATURE_ENABLED_BY_DEFAULT);
+ 
+-#endif  // defined(ARCH_CPU_X86_FAMILY) && BUILDFLAG(IS_CHROMEOS)
++#endif  // BUILDFLAG(IS_CHROMEOS)
+ 
+ std::string GetEffectiveAutoplayPolicy(const base::CommandLine& command_line) {
+   // Return the autoplay policy set in the command line, if any.
+diff --git a/media/base/media_switches.h b/media/base/media_switches.h
+index 5115f6983ac7..3b1b51ff2f42 100644
+--- a/media/base/media_switches.h
++++ b/media/base/media_switches.h
+@@ -456,6 +456,10 @@ MEDIA_EXPORT BASE_DECLARE_FEATURE(kShowForceRespectUiGainsToggle);
+ #endif  // BUILDFLAG(IS_CHROMEOS)
+ 
+ #if BUILDFLAG(IS_CHROMEOS) || BUILDFLAG(IS_LINUX)
++// When both VA-API and V4L2 are compiled in, selects the active backend:
++// disabled (default) => VA-API, enabled => V4L2. Toggle via
++// --enable-features=PreferV4L2VideoAcceleration.
++MEDIA_EXPORT BASE_DECLARE_FEATURE(kPreferV4L2VideoAcceleration);
+ MEDIA_EXPORT BASE_DECLARE_FEATURE(kReduceHardwareVideoDecoderBuffers);
+ MEDIA_EXPORT BASE_DECLARE_FEATURE(kUseOutOfProcessVideoEncoding);
+ MEDIA_EXPORT BASE_DECLARE_FEATURE(kV4L2H264TemporalLayerHWEncoding);
+@@ -470,10 +474,6 @@ MEDIA_EXPORT BASE_DECLARE_FEATURE(kFuchsiaMediacodecVideoEncoder);
+ MEDIA_EXPORT BASE_DECLARE_FEATURE(kAcceleratedVideoDecodeLinux);
+ MEDIA_EXPORT BASE_DECLARE_FEATURE(kAcceleratedVideoDecodeLinuxGL);
+ MEDIA_EXPORT BASE_DECLARE_FEATURE(kAcceleratedVideoEncodeLinux);
+-// When both VA-API and V4L2 are compiled in, selects the active backend:
+-// disabled (default) => VA-API, enabled => V4L2. Toggle via
+-// --enable-features=PreferV4L2VideoAcceleration.
+-MEDIA_EXPORT BASE_DECLARE_FEATURE(kPreferV4L2VideoAcceleration);
+ MEDIA_EXPORT BASE_DECLARE_FEATURE(kPulseaudioLoopbackForCast);
+ MEDIA_EXPORT BASE_DECLARE_FEATURE(kPulseaudioLoopbackForScreenShare);
+ MEDIA_EXPORT BASE_DECLARE_FEATURE(kVaapiIgnoreDriverChecks);
+@@ -563,10 +563,13 @@ MEDIA_EXPORT BASE_DECLARE_FEATURE(kEnableArmHwdrm);
+ 
+ #if defined(ARCH_CPU_X86_FAMILY) && BUILDFLAG(IS_CHROMEOS)
+ MEDIA_EXPORT BASE_DECLARE_FEATURE(kVSyncMjpegDecoding);
++#endif
++
++#if BUILDFLAG(IS_CHROMEOS)
+ MEDIA_EXPORT BASE_DECLARE_FEATURE(kVaapiAV1TemporalLayerHWEncoding);
+ MEDIA_EXPORT BASE_DECLARE_FEATURE(kVaapiH264SWBitrateController);
+ MEDIA_EXPORT BASE_DECLARE_FEATURE(kVaapiVp9SModeHWEncoding);
+-#endif  // defined(ARCH_CPU_X86_FAMILY) && BUILDFLAG(IS_CHROMEOS)
++#endif  // BUILDFLAG(IS_CHROMEOS)
+ 
+ // switches::autoplay namespace.
+ MEDIA_EXPORT std::string GetEffectiveAutoplayPolicy(

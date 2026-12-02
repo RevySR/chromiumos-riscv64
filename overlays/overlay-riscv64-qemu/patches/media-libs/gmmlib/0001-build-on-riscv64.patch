@@ -1,0 +1,95 @@
+Subject: [PATCH] gmmlib: use the scalar tile copy on RISC-V
+
+--- a/Source/GmmLib/Utility/CpuSwizzleBlt/CpuSwizzleBlt.c
++++ b/Source/GmmLib/Utility/CpuSwizzleBlt/CpuSwizzleBlt.c
+@@ -373,6 +373,8 @@
+ 
+ #if(_MSC_VER >= 1400)
+     #include <intrin.h>
++#elif defined(__riscv)
++    #define MINIMALIST
+ #elif defined(__ARM_ARCH)
+     #include <sse2neon.h>
+ #elif((defined __clang__) ||(__GNUC__ > 4) || ((__GNUC__ == 4) && (__GNUC_MINOR__ >= 5)))
+@@ -412,7 +414,7 @@
+ 
+ { // ###########################################################################
+ 
+-    char PDepSupported = -1; // AVX2/BMI2 PDEP (Parallel Deposit) Instruction
++    int PDepSupported = -1; // AVX2/BMI2 PDEP (Parallel Deposit) Instruction
+ 
+     int SwizzledOffset; // Return value being computed.
+ 
+@@ -628,36 +630,33 @@
+ 
+         #ifdef MINIMALIST // Simple implementation for functional understanding/testing/etc.
+         {
++            int linearStep = 1, tiledStep = 1, bytesPerElement = 1;
+             #ifdef SUB_ELEMENT_SUPPORT
+-                assert( // No Sub-Element Transfer...
+-                    (pLinearSurface->Element.Size == pLinearSurface->Element.Pitch) &&
+-                    (pSwizzledSurface->Element.Size == pSwizzledSurface->Element.Pitch));
++                if(pLinearSurface->Element.Pitch)
++                {
++                    linearStep = pLinearSurface->Element.Pitch;
++                    tiledStep = pSwizzledSurface->Element.Pitch;
++                    bytesPerElement = pLinearSurface->Element.Size;
++                }
+             #endif
+ 
+             for(y = y0; y < y1; y++)
+             {
+-                for(x = x0; x < x1; x++)
++                int tiledX = x0;
++                for(x = 0; x < CopyWidthBytes; x += linearStep, tiledX += tiledStep)
+                 {
+-                    pSwizzledAddress =
+-                        (char *) pSwizzledSurface->pBase +
+-                        SwizzleOffset(
+-                            pSwizzledSurface->pSwizzle,
+-                            pSwizzledSurface->Pitch,
+-                            x, y, pSwizzledSurface->OffsetZ);
+-
+-                    if(LinearToSwizzled)
++                    for(int i = 0; i < bytesPerElement; i++)
+                     {
+-                        *pSwizzledAddress = *pLinearAddress;
++                        pSwizzledAddress = (char *)pSwizzledSurface->pBase +
++                            SwizzleOffset(pSwizzledSurface->pSwizzle, pSwizzledSurface->Pitch,
++                                          tiledX + i, y, pSwizzledSurface->OffsetZ);
++                        if(LinearToSwizzled)
++                            *pSwizzledAddress = pLinearAddress[x + i];
++                        else
++                            pLinearAddress[x + i] = *pSwizzledAddress;
+                     }
+-                    else
+-                    {
+-                        *pLinearAddress = *pSwizzledAddress;
+-                    }
+-
+-                    pLinearAddress++;
+-                }
+-
+-                pLinearAddress += pLinearSurface->Pitch - CopyWidthBytes;
++                }
++                pLinearAddress += pLinearSurface->Pitch;
+             }
+         }
+         #else // Production/Performance Implementation...
+--- a/Source/GmmLib/Linux.cmake
++++ b/Source/GmmLib/Linux.cmake
+@@ -90,9 +90,14 @@
+     )
+ endif()
+ 
++if (NOT CMAKE_SYSTEM_PROCESSOR MATCHES "^riscv")
+ list (APPEND GMMLIB_COMPILER_FLAGS_COMMON
+     -msse4.1 # SSE4.1 compiler support is required to build
+     -mfpmath=sse
++)
++endif()
++
++list (APPEND GMMLIB_COMPILER_FLAGS_COMMON
+     -finline-functions
+     -fno-short-enums
+     -Wa,--noexecstack

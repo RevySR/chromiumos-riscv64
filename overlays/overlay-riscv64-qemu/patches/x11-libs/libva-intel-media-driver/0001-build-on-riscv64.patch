@@ -1,0 +1,147 @@
+Subject: [PATCH] media: select the existing C copy routines on RISC-V
+
+--- a/media_driver/agnostic/common/cm/cm_mem.h
++++ b/media_driver/agnostic/common/cm/cm_mem.h
+@@ -25,9 +25,11 @@
+ //!
+ #pragma once
+ 
++#ifndef __riscv
+ #include <mmintrin.h>
+ #include <xmmintrin.h>
+ #include <emmintrin.h>
++#endif
+ #include "cm_debug.h"
+ #include "mos_utilities.h"
+ 
+@@ -43,7 +45,9 @@
+     NUM_CPU_INSTRUCTION_LEVELS
+ };
+ 
++#ifndef __riscv
+ typedef __m128              DQWORD;         // 128-bits,   16-bytes
++#endif
+ typedef uint32_t            PREFETCH[8];    //             32-bytes
+ typedef uint32_t            CACHELINE[8];   //             32-bytes
+ typedef uint16_t            DHWORD[32];     // 512-bits,   64-bytes
+@@ -227,6 +231,9 @@
+ \*****************************************************************************/
+ inline CPU_INSTRUCTION_LEVEL GetCpuInstructionLevel( void )
+ {
++#ifdef __riscv
++    return CPU_INSTRUCTION_LEVEL_UNKNOWN;
++#else
+     int cpuInfo[4];
+     memset( cpuInfo, 0, 4*sizeof(int) );
+ 
+@@ -255,6 +262,7 @@
+     }
+ 
+     return cpuInstructionLevel;
++#endif
+ }
+ 
+ /*****************************************************************************\
+--- a/media_driver/linux/common/cm/hal/osservice/cm_mem_os.h
++++ b/media_driver/linux/common/cm/hal/osservice/cm_mem_os.h
+@@ -26,8 +26,10 @@
+ #pragma once
+ 
+ #include <iostream>
++#ifndef __riscv
+ #include "cpuid.h"
+ #include <smmintrin.h>
++#endif
+ 
+ typedef uintptr_t           UINT_PTR;
+ #define __fastcall
+@@ -72,9 +74,14 @@
+ \*****************************************************************************/
+ inline void Prefetch( const void* ptr )
+ {
++#ifdef __riscv
++    __builtin_prefetch(ptr, 0, 0);
++#else
+     __asm__("prefetchnta 0(%0)"::"r"(ptr));
++#endif
+ }
+ 
++#ifndef __riscv
+ inline bool TestSSE4_1( void )
+ {
+     bool success = true;
+@@ -137,4 +144,6 @@
+ #endif  //NO_EXCEPTION_HANDLING
+ }
+ 
++#endif
++
+ void CmFastMemCopyFromWC( void* dst, const void* src, const size_t bytes, CPU_INSTRUCTION_LEVEL cpuInstructionLevel );
+--- a/media_driver/agnostic/common/cm/cm_mem.cpp
++++ b/media_driver/agnostic/common/cm/cm_mem.cpp
+@@ -37,16 +37,24 @@
+ 
+ void CmFastMemCopy( void* dst, const void* src, const size_t bytes )
+ {
++#ifdef __riscv
++    CmFastMemCopy_C(dst, src, bytes);
++#else
+     static const bool is_SSE2_available = (GetCpuInstructionLevel() >= CPU_INSTRUCTION_LEVEL_SSE2);
+     static const t_CmFastMemCopy CmFastMemCopy_impl = CM_FAST_MEM_COPY_CPU_INIT(CmFastMemCopy);
+ 
+     CmFastMemCopy_impl(dst, src, bytes);
++#endif
+ }
+ 
+ void CmFastMemCopyWC( void* dst, const void* src, const size_t bytes )
+ {
++#ifdef __riscv
++    CmFastMemCopyWC_C(dst, src, bytes);
++#else
+     static const bool is_SSE2_available = (GetCpuInstructionLevel() >= CPU_INSTRUCTION_LEVEL_SSE2);
+     static const t_CmFastMemCopyWC CmFastMemCopyWC_impl = CM_FAST_MEM_COPY_CPU_INIT(CmFastMemCopyWC);
+ 
+     CmFastMemCopyWC_impl(dst, src, bytes);
++#endif
+ }
+--- a/media_driver/linux/common/cm/hal/osservice/cm_mem_os.cpp
++++ b/media_driver/linux/common/cm/hal/osservice/cm_mem_os.cpp
+@@ -37,8 +37,12 @@
+ 
+ void CmFastMemCopyFromWC( void* dst, const void* src, const size_t bytes, CPU_INSTRUCTION_LEVEL cpuInstructionLevel )
+ {
++#ifdef __riscv
++    CmFastMemCopyFromWC_C(dst, src, bytes);
++#else
+     static const bool is_SSE4_available = (cpuInstructionLevel >= CPU_INSTRUCTION_LEVEL_SSE4_1);
+     static const t_CmFastMemCopyFromWC CmFastMemCopyFromWC_impl = CM_FAST_MEM_COPY_CPU_INIT(CmFastMemCopyFromWC);
+ 
+     CmFastMemCopyFromWC_impl(dst, src, bytes);
++#endif
+ }
+--- a/media_driver/media_top_cmake.cmake
++++ b/media_driver/media_top_cmake.cmake
+@@ -421,12 +421,21 @@
+     ${VP_PRIVATE_INCLUDE_DIRS_}
+     ${SOFTLET_VP_PRIVATE_INCLUDE_DIRS_})
+ 
++if (CMAKE_SYSTEM_PROCESSOR MATCHES "^riscv")
++    # CM task and codec tables store negative sentinels in plain char.
++    add_compile_options(-fsigned-char)
++endif()
++
+ add_library(${LIB_NAME}_SSE2 OBJECT ${SOURCES_SSE2})
+-target_compile_options(${LIB_NAME}_SSE2 PRIVATE -msse2)
++if (NOT CMAKE_SYSTEM_PROCESSOR MATCHES "^riscv")
++    target_compile_options(${LIB_NAME}_SSE2 PRIVATE -msse2)
++endif()
+ target_include_directories(${LIB_NAME}_SSE2 BEFORE PRIVATE ${SOFTLET_MOS_PREPEND_INCLUDE_DIRS_} ${MOS_PUBLIC_INCLUDE_DIRS_} ${SOFTLET_MOS_PUBLIC_INCLUDE_DIRS_} ${COMMON_PRIVATE_INCLUDE_DIRS_} ${SOFTLET_MHW_PRIVATE_INCLUDE_DIRS_} ${SOFTLET_DDI_PUBLIC_INCLUDE_DIRS_})
+ 
+ add_library(${LIB_NAME}_SSE4 OBJECT ${SOURCES_SSE4})
+-target_compile_options(${LIB_NAME}_SSE4 PRIVATE -msse4.1)
++if (NOT CMAKE_SYSTEM_PROCESSOR MATCHES "^riscv")
++    target_compile_options(${LIB_NAME}_SSE4 PRIVATE -msse4.1)
++endif()
+ target_include_directories(${LIB_NAME}_SSE4 BEFORE PRIVATE ${SOFTLET_MOS_PREPEND_INCLUDE_DIRS_} ${MOS_PUBLIC_INCLUDE_DIRS_} ${SOFTLET_MOS_PUBLIC_INCLUDE_DIRS_} ${COMMON_PRIVATE_INCLUDE_DIRS_} ${SOFTLET_MHW_PRIVATE_INCLUDE_DIRS_} ${SOFTLET_DDI_PUBLIC_INCLUDE_DIRS_})
+ 
+ add_library(${LIB_NAME}_COMMON OBJECT ${COMMON_SOURCES_} ${SOFTLET_DDI_SOURCES_})

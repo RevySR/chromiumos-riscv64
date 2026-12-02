@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: BSD-2-Clause
+ACTION!="add|change", GOTO="rv64_v4l2_codec_end"
+
+SUBSYSTEM=="video4linux", KERNEL=="video[0-9]*", IMPORT{program}="v4l2-codec-id video $devnode"
+SUBSYSTEM=="video4linux", ENV{CROS_V4L2_DECODE}=="1", SYMLINK+="video-dec0 video-dec%n"
+SUBSYSTEM=="video4linux", ENV{CROS_V4L2_ENCODE}=="1", SYMLINK+="video-enc0 video-enc%n"
+
+SUBSYSTEM=="media", KERNEL=="media[0-9]*", IMPORT{program}="v4l2-codec-id media $devnode"
+SUBSYSTEM=="media", ENV{MEDIA_DEVICE_TYPE}=="decoder", SYMLINK+="media-dec0 media-dec%n"
+
+LABEL="rv64_v4l2_codec_end"

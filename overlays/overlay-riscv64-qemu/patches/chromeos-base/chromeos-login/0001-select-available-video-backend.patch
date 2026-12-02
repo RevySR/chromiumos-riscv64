@@ -1,0 +1,37 @@
+Subject: [PATCH] login: select the video accelerator for the RV64 board
+
+Prefer an installed Radeon or Xe VA driver on a render device. Select
+the V4L2 backend on a codec-only system before launching Chrome and
+its sandboxed media processes.
+
+--- a/chromium_command_builder.cc
++++ b/chromium_command_builder.cc
+@@ -536,6 +536,28 @@
+     AddArg("--enable-native-gpu-memory-buffers");
+   }
+ 
++  // The same RV64 image can boot with a PCI GPU or a platform V4L2 codec.
++  // Only consider codec nodes classified by the board's udev rules.
++  if (base::PathExists(GetPath("/dev/video-dec0")) ||
++      base::PathExists(GetPath("/dev/video-enc0"))) {
++    bool has_va_driver = false;
++    base::FileEnumerator nodes(GetPath("/sys/class/drm"), false,
++                               base::FileEnumerator::DIRECTORIES, "renderD*");
++    for (auto node = nodes.Next(); !node.empty(); node = nodes.Next()) {
++      base::FilePath driver;
++      if (base::ReadSymbolicLink(node.Append("device/driver"), &driver)) {
++        const auto name = driver.BaseName().value();
++        if (name == "radeon" || name == "amdgpu" || name == "xe") {
++          has_va_driver = true;
++          break;
++        }
++      }
++    }
++    if (!has_va_driver) {
++      AddFeatureEnableOverride("PreferV4L2VideoAcceleration");
++    }
++  }
++
+   if (UseFlagIsSet("disable_cros_video_decoder")) {
+     AddFeatureDisableOverride("UseChromeOSDirectVideoDecoder");
+   }

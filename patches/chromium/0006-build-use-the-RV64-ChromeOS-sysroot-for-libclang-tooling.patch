@@ -1,0 +1,35 @@
+From 29883502ff3d0012b3cc380fef5788cbc3f06c28 Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Wed, 2 Dec 2026 22:16:07 +0800
+Subject: [PATCH] build: use the RV64 ChromeOS sysroot for libclang tooling
+
+libclang can find a host Debian cross GCC even with a board sysroot.
+This reads host cross libc headers and reports paths relative to a
+host /lib symlink that Ninja cannot normalize. Restrict discovery to
+the same board sysroot as the C/C++ build.
+---
+ build/rust/gni_impl/libclang_args.gni | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+
+diff --git a/build/rust/gni_impl/libclang_args.gni b/build/rust/gni_impl/libclang_args.gni
+index b36c70779c86..53dd1eed79cb 100644
+--- a/build/rust/gni_impl/libclang_args.gni
++++ b/build/rust/gni_impl/libclang_args.gni
+@@ -28,6 +28,17 @@ if (is_win) {
+ # Args that are needed in addition to `{{defines}}`, `{{cflags}}`, etc.
+ _libclang_extra_args = []
+ 
++if (is_chromeos && current_cpu == "riscv64") {
++  import("//build/config/sysroot.gni")
++
++  if (sysroot != "") {
++    # libclang can discover a Debian cross GCC via the host's /lib symlink.
++    # Keep bindings and their depfiles on the same libc as the device build.
++    _libclang_extra_args +=
++        [ "--gcc-toolchain=" + rebase_path(sysroot, root_build_dir) ]
++  }
++}
++
+ # libclang will run the system `clang` to find the "resource dir" which it
+ # places before the directory specified in `-isysroot`.
+ # https://github.com/llvm/llvm-project/blob/699e0bed4bfead826e210025bf33e5a1997c018b/clang/lib/Tooling/Tooling.cpp#L499-L510

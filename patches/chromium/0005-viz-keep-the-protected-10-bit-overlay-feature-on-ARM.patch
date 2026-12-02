@@ -1,0 +1,58 @@
+From e7179eb952a318749530f0237c2f4b497b93a3cd Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Wed, 2 Dec 2026 21:46:35 +0800
+Subject: [PATCH] viz: keep the protected 10-bit overlay feature on ARM
+
+ChromeOS also builds the V4L2 compositor on non-ARM hosts. Share the
+format selection between buffer allocation and scanout, and consult
+the ARM feature only on ARM. Other architectures use the existing
+8-bit protected overlay format.
+---
+ .../viz/service/display/skia_renderer.cc      | 20 +++++++++++--------
+ 1 file changed, 12 insertions(+), 8 deletions(-)
+
+diff --git a/components/viz/service/display/skia_renderer.cc b/components/viz/service/display/skia_renderer.cc
+index 9e11ec530025..11813af7e645 100644
+--- a/components/viz/service/display/skia_renderer.cc
++++ b/components/viz/service/display/skia_renderer.cc
+@@ -460,6 +460,16 @@ bool RenderPassRemainsTransparent(SkBlendMode blendMode) {
+     BUILDFLAG(USE_V4L2_CODEC)
+ constexpr size_t kMaxProtectedContentWidth = 3840;
+ constexpr size_t kMaxProtectedContentHeight = 2160;
++
++SharedImageFormat ProtectedOverlayFormat(bool is_10bit) {
++#if defined(ARCH_CPU_ARM_FAMILY)
++  if (is_10bit &&
++      base::FeatureList::IsEnabled(media::kEnableArmHwdrm10bitOverlays)) {
++    return SinglePlaneFormat::kBGRA_1010102;
++  }
++#endif
++  return SinglePlaneFormat::kBGRA_8888;
++}
+ #endif
+ 
+ }  // namespace
+@@ -1212,10 +1222,7 @@ gpu::Mailbox SkiaRenderer::GetProtectedSharedImage(bool is_10bit) {
+   protected_buffer_queue_->Reshape(
+       gfx::Size(kMaxProtectedContentWidth, kMaxProtectedContentHeight),
+       gfx::ColorSpace::CreateSRGB(), RenderPassAlphaType::kPremul,
+-      (is_10bit &&
+-       base::FeatureList::IsEnabled(media::kEnableArmHwdrm10bitOverlays))
+-          ? SinglePlaneFormat::kBGRA_1010102
+-          : SinglePlaneFormat::kBGRA_8888);
++      ProtectedOverlayFormat(is_10bit));
+ 
+   return protected_buffer_queue_->GetCurrentBuffer();
+ }
+@@ -2936,10 +2943,7 @@ void SkiaRenderer::ScheduleOverlays() {
+           static_cast<float>(overlay.display_rect.height() /
+                              static_cast<float>(kMaxProtectedContentHeight)));
+       overlay.mailbox = detiled_image;
+-      overlay.format = (is_10bit && base::FeatureList::IsEnabled(
+-                                        media::kEnableArmHwdrm10bitOverlays))
+-                           ? SinglePlaneFormat::kBGRA_1010102
+-                           : SinglePlaneFormat::kBGRA_8888;
++      overlay.format = ProtectedOverlayFormat(is_10bit);
+       overlay.transform = gfx::OVERLAY_TRANSFORM_NONE;
+ 
+       continue;

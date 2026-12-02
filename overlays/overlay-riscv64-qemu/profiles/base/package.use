@@ -1,14 +1,18 @@
 # Use LLVM's native RISC-V JIT for llvmpipe and the AMDGPU backend for Radeon.
 sys-devel/llvm:15 llvm_targets_AMDGPU
-media-libs/mesa llvm egl gles2 -gbm video_cards_r600 video_cards_radeonsi video_cards_iris video_cards_nouveau
+media-libs/mesa llvm egl gles2 vaapi -gbm video_cards_r600 video_cards_radeonsi video_cards_iris video_cards_nouveau
 x11-libs/libdrm video_cards_amdgpu video_cards_radeon
 # No microphone is attached to the QEMU bring-up machine.
 media-sound/adhd -cras-ml
 # The base device image ships the browser and its runtime data.
-chromeos-base/chromeos-chrome -autotest -build_tests
+chromeos-base/chromeos-chrome chrome_media hevc_codec vaapi v4l2_codec -autotest -build_tests
 # The PCI GPU firmware package owns the graphics firmware directories.
 sys-kernel/linux-firmware linux_firmware_rtl8125b-2 linux_firmware_ice -video_cards_amdgpu -video_cards_radeon
 # Linux 6.12 enables AMD DCN display support on RISC-V with GCC.
 sys-kernel/chromeos-kernel-6_12 -clang -llvm_ias -lld
 # Select the linear KMS allocators for AMDGPU and Xe on this host.
 media-libs/minigbm video_cards_radeon -video_cards_amdgpu -video_cards_intel
+x11-libs/libva-intel-media-driver video_cards_iHD_g12
+media-libs/libv4l utils
+media-video/ffmpeg encode libdrm v4l vaapi
+media-video/ffmpeg -fftools_aviocat -fftools_cws2fws -fftools_ffescape -fftools_ffeval -fftools_ffhash -fftools_fourcc2pixfmt -fftools_graph2dot -fftools_ismindex -fftools_pktdumper -fftools_qt-faststart -fftools_sidxindex -fftools_trasher
