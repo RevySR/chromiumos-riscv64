@@ -1,5 +1,5 @@
 # Patch paths are relative to overlays/overlay-riscv64-qemu/sys-kernel/chromeos-kernel-6_12/files/patches/.
-# The existing ChromiumOS LSM patch is outside this four-part series.
+# The existing ChromiumOS LSM patch is outside this series.
 # ChromiumOS base c4171a445c06fe4798b6a0e93742f91cd4681b7b.
 # revyos = https://github.com/revyos/linux (revyos/6.12.y at aac93c68f61ff292450967e84171cba98f090a10, based on Linux 6.12.119 e2e4b92c2b2a3ae78423cb343951cb5d2241b405).
 # stable = https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git (v6.12.100..v6.12.120). See stable-riscv-6.12.100-120.tsv for the arch-specific review.
@@ -355,3 +355,4 @@ patch	project	source_commit	change
 04-sophgo/0162-UPSTREAM-riscv-hwprobe-export-bfloat16-ISA-extension.patch	revyos	164d5dec040019903e3e1e495280f912697bc932	same
 04-sophgo/0163-UPSTREAM-perf-vendor-events-riscv-add-T-HEAD-C920V2-.patch	revyos	2ff03258747ad05ebfb67de681603dc7fc76c22b	same
 04-sophgo/0164-irqchip-riscv-imsic-propagate-PCI-MSI-masking-during.patch	local	-	local
+05-pci-gpu/0001-REVYOS-HACK-xe-force-DG1-DG2-ATS-PVC-use-xe-driver.patch	revyos	855736a04dede87cb256c946c23c74cfbdaffd26	same

@@ -1,8 +1,14 @@
-# LLVM supplies llvmpipe for the QEMU virtio GPU.
-media-libs/mesa llvm egl gles2 -gbm
+# Use LLVM's native RISC-V JIT for llvmpipe and the AMDGPU backend for Radeon.
+sys-devel/llvm:15 llvm_targets_AMDGPU
+media-libs/mesa llvm egl gles2 -gbm video_cards_r600 video_cards_radeonsi video_cards_iris video_cards_nouveau
+x11-libs/libdrm video_cards_amdgpu video_cards_radeon
 # No microphone is attached to the QEMU bring-up machine.
 media-sound/adhd -cras-ml
 # The base device image ships the browser and its runtime data.
 chromeos-base/chromeos-chrome -autotest -build_tests
-# Pioneer onboard RTL8125B and the R5 230 supplied with the workstation.
-sys-kernel/linux-firmware linux_firmware_rtl8125b-2 video_cards_radeon
+# The PCI GPU firmware package owns the graphics firmware directories.
+sys-kernel/linux-firmware linux_firmware_rtl8125b-2 linux_firmware_ice -video_cards_amdgpu -video_cards_radeon
+# Linux 6.12 enables AMD DCN display support on RISC-V with GCC.
+sys-kernel/chromeos-kernel-6_12 -clang -llvm_ias -lld
+# Select the linear KMS allocators for AMDGPU and Xe on this host.
+media-libs/minigbm video_cards_radeon -video_cards_amdgpu -video_cards_intel

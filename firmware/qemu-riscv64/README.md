@@ -34,11 +34,13 @@ QEMU 10.0.13 accepts a user-created SD card. With this firmware the card
 stays in the idle state during the identification sequence. Its eMMC
 model cannot be attached to the `virt` machine from the command line.
 
-The launcher sets the PCI SDHCI programming interface to version 3.
-The SD model uses ADMA. For eMMC it advertises SDMA, so Linux sends CMD23
-before multiblock transfers. QEMU 11.1.3 implements automatic CMD12
-but does not dispatch automatic CMD23. With ADMA selected the eMMC card
-can remain in the receiving-data state after a write.
+The launcher uses SDHCI v3 with 64-bit ADMA for both card models.
+With 4 GiB of guest RAM, the QEMU 11.1.3 SDMA controller can stall at
+a 512 KiB boundary when EDK2 reads the r245 EFI kernel. ADMA completes
+that read. QEMU's controller does not dispatch automatic CMD23. For its
+eMMC model the launcher passes `sdhci.debug_quirks2=0x4000` to Linux
+so the guest sends CMD23 explicitly before multiblock transfers.
+Physical boards use their own controller and firmware.
 
 The RISC-V platform and QEMU device documentation describe the firmware
 and card models. [Debian EDK2](https://sources.debian.org/src/edk2/2025.02-8%2Bdeb13u1/),
