@@ -1,0 +1,91 @@
+From 26e1ae58e5c1112ae7ed6069186a2435b3691edb Mon Sep 17 00:00:00 2001
+From: Inochi Amaoto <inochiama@gmail.com>
+Date: Thu, 13 Feb 2025 08:38:45 +0800
+Subject: [PATCH] UPSTREAM: dt-bindings: riscv: add bfloat16 ISA extension
+ description
+
+Add description for the BFloat16 precision Floating-Point ISA extension,
+(Zfbfmin, Zvfbfmin, Zvfbfwma). which was ratified in commit 4dc23d62
+("Added Chapter title to BF16") of the riscv-isa-manual.
+
+Signed-off-by: Inochi Amaoto <inochiama@gmail.com>
+Acked-by: Conor Dooley <conor.dooley@microchip.com>
+Link: https://lore.kernel.org/r/20250213003849.147358-2-inochiama@gmail.com
+Signed-off-by: Alexandre Ghiti <alexghiti@rivosinc.com>
+(cherry picked from commit 35bc1883733c81ff307c9c73bd00191313e651af)
+Signed-off-by: Han Gao <rabenda.cn@gmail.com>
+(cherry picked from commit 91cfb44b33824de94f93df93aef262b633b660bc)
+---
+ .../devicetree/bindings/riscv/extensions.yaml | 45 +++++++++++++++++++
+ 1 file changed, 45 insertions(+)
+
+diff --git a/Documentation/devicetree/bindings/riscv/extensions.yaml b/Documentation/devicetree/bindings/riscv/extensions.yaml
+index f2d4abad6aa39cedd9c07e32ecdd67be84dc9b2e..b68fb2ed3cad6e9af4d9d5d3a91580de8c099ade 100644
+--- a/Documentation/devicetree/bindings/riscv/extensions.yaml
++++ b/Documentation/devicetree/bindings/riscv/extensions.yaml
+@@ -277,6 +277,12 @@ properties:
+             instructions, as ratified in commit 056b6ff ("Zfa is ratified") of
+             riscv-isa-manual.
+ 
++        - const: zfbfmin
++          description:
++            The standard Zfbfmin extension which provides minimal support for
++            16-bit half-precision brain floating-point instructions, as ratified
++            in commit 4dc23d62 ("Added Chapter title to BF16") of riscv-isa-manual.
++
+         - const: zfh
+           description:
+             The standard Zfh extension for 16-bit half-precision binary
+@@ -473,6 +479,18 @@ properties:
+             in commit 6f702a2 ("Vector extensions are now ratified") of
+             riscv-v-spec.
+ 
++        - const: zvfbfmin
++          description:
++            The standard Zvfbfmin extension for minimal support for vectored
++            16-bit half-precision brain floating-point instructions, as ratified
++            in commit 4dc23d62 ("Added Chapter title to BF16") of riscv-isa-manual.
++
++        - const: zvfbfwma
++          description:
++            The standard Zvfbfwma extension for vectored half-precision brain
++            floating-point widening multiply-accumulate instructions, as ratified
++            in commit 4dc23d62 ("Added Chapter title to BF16") of riscv-isa-manual.
++
+         - const: zvfh
+           description:
+             The standard Zvfh extension for vectored half-precision
+@@ -621,6 +639,33 @@ properties:
+         then:
+           contains:
+             const: zca
++      # Zfbfmin depends on F
++      - if:
++          contains:
++            const: zfbfmin
++        then:
++          contains:
++            const: f
++      # Zvfbfmin depends on V or Zve32f
++      - if:
++          contains:
++            const: zvfbfmin
++        then:
++          oneOf:
++            - contains:
++                const: v
++            - contains:
++                const: zve32f
++      # Zvfbfwma depends on Zfbfmin and Zvfbfmin
++      - if:
++          contains:
++            const: zvfbfwma
++        then:
++          allOf:
++            - contains:
++                const: zfbfmin
++            - contains:
++                const: zvfbfmin
+ 
+ allOf:
+   # Zcf extension does not exist on rv64

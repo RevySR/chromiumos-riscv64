@@ -1,0 +1,54 @@
+From cd6d3cde094de6b4e2a84337ee72f45cd6d78a55 Mon Sep 17 00:00:00 2001
+From: Peixin Xie <peixin.xie@linux.spacemit.com>
+Date: Wed, 18 Nov 2026 11:04:33 +0800
+Subject: [PATCH] FROMLIST: riscv: cpu: Fix incorrect cached machine IDs on
+ secondary harts
+
+During early ISA-string parsing, the boot hart stores its mvendorid
+and marchid in riscv_cpuinfo. This happens before setup_per_cpu_areas(),
+which copies the static per-CPU data to each CPU's allocated area.
+
+When riscv_cpuinfo_starting() runs on the other harts, the copied IDs
+are already nonzero, so it skips reading their own IDs. As a result,
+secondary harts can retain the boot hart's IDs.
+
+Read mvendorid and marchid unconditionally on each hart, as already
+done for mimpid.
+
+Fixes: e482eab4d1eb ("riscv: cpufeature: Fix thead vector hwcap removal")
+Cc: stable@vger.kernel.org
+Signed-off-by: Peixin Xie <peixin.xie@linux.spacemit.com>
+Reviewed-by: Troy Mitchell <troy@kernel.org>
+Reviewed-by: GUO Ren (XuanTie) <guoren@kernel.org>
+Link: https://lore.kernel.org/r/20261118-riscv-marchid-fix-v1-1-6d677fcd5461@linux.spacemit.com
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit ffa3af9dcae47c22fdcab89632bb92b781513d29)
+---
+ arch/riscv/kernel/cpu.c | 12 ++++--------
+ 1 file changed, 4 insertions(+), 8 deletions(-)
+
+diff --git a/arch/riscv/kernel/cpu.c b/arch/riscv/kernel/cpu.c
+index 3dbc8cc557dd1d71101959a003ea7195af3c92a0..8e58312e38352f87ab74250e77fc7b30c34523fd 100644
+--- a/arch/riscv/kernel/cpu.c
++++ b/arch/riscv/kernel/cpu.c
+@@ -197,16 +197,12 @@ static int riscv_cpuinfo_starting(unsigned int cpu)
+ 	struct riscv_cpuinfo *ci = this_cpu_ptr(&riscv_cpuinfo);
+ 
+ #if IS_ENABLED(CONFIG_RISCV_SBI)
+-	if (!ci->mvendorid)
+-		ci->mvendorid = sbi_spec_is_0_1() ? 0 : sbi_get_mvendorid();
+-	if (!ci->marchid)
+-		ci->marchid = sbi_spec_is_0_1() ? 0 : sbi_get_marchid();
++	ci->mvendorid = sbi_spec_is_0_1() ? 0 : sbi_get_mvendorid();
++	ci->marchid = sbi_spec_is_0_1() ? 0 : sbi_get_marchid();
+ 	ci->mimpid = sbi_spec_is_0_1() ? 0 : sbi_get_mimpid();
+ #elif IS_ENABLED(CONFIG_RISCV_M_MODE)
+-	if (!ci->mvendorid)
+-		ci->mvendorid = csr_read(CSR_MVENDORID);
+-	if (!ci->marchid)
+-		ci->marchid = csr_read(CSR_MARCHID);
++	ci->mvendorid = csr_read(CSR_MVENDORID);
++	ci->marchid = csr_read(CSR_MARCHID);
+ 	ci->mimpid = csr_read(CSR_MIMPID);
+ #else
+ 	ci->mvendorid = 0;

@@ -1,0 +1,35 @@
+From 4113094c74ac24e548530c3d04b67a17fe777768 Mon Sep 17 00:00:00 2001
+From: Inochi Amaoto <inochiama@gmail.com>
+Date: Thu, 24 Oct 2024 14:21:02 +0800
+Subject: [PATCH] UPSTREAM: dt-bindings: serial: snps-dw-apb-uart: Add Sophgo
+ SG2044 uarts
+
+The UART of SG2044 is modified version of the standard Synopsys
+DesignWare UART. The UART on SG2044 relys on the internal divisor
+and can not set right clock rate for the common bitrates.
+
+Add compatibles string for the Sophgo SG2044 uarts.
+
+Signed-off-by: Inochi Amaoto <inochiama@gmail.com>
+Reviewed-by: Krzysztof Kozlowski <krzysztof.kozlowski@linaro.org>
+Link: https://lore.kernel.org/r/20241024062105.782330-3-inochiama@gmail.com
+Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+(cherry picked from commit a54108ca42eabb54d34674c790d06d07256f570d)
+Signed-off-by: Han Gao <rabenda.cn@gmail.com>
+(cherry picked from commit 1e0249575c7cd420bab3b687f96f2a987f9b5796)
+---
+ Documentation/devicetree/bindings/serial/snps-dw-apb-uart.yaml | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/Documentation/devicetree/bindings/serial/snps-dw-apb-uart.yaml b/Documentation/devicetree/bindings/serial/snps-dw-apb-uart.yaml
+index c104bd8446cf35e0f7e991431d2bdc7fcbeb0029..fc263e6522809cb564b6d3764ad86820f5d7d59b 100644
+--- a/Documentation/devicetree/bindings/serial/snps-dw-apb-uart.yaml
++++ b/Documentation/devicetree/bindings/serial/snps-dw-apb-uart.yaml
+@@ -54,6 +54,7 @@ properties:
+               - rockchip,rk3588-uart
+               - rockchip,rv1108-uart
+               - rockchip,rv1126-uart
++              - sophgo,sg2044-uart
+               - starfive,jh7100-hsuart
+               - starfive,jh7100-uart
+               - starfive,jh7110-uart

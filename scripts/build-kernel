@@ -14,4 +14,4 @@ cat "$src/chromeos/config/chromeos/base.config" \
     "$root/kernel/riscv/common.config" \
     "$root/kernel/riscv/chromiumos-riscv64-qemu.flavour.config" > "$out/.config"
 make -C "$src" O="$out" olddefconfig
-make -C "$src" O="$out" -j"${JOBS:-$(nproc)}" Image
+make -C "$src" O="$out" -j"${JOBS:-$(nproc)}" Image dtbs

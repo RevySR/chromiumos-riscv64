@@ -1,0 +1,24 @@
+From d74365e4204edd7140a5b52149c532055dfb16b7 Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Wed, 2 Dec 2026 16:02:31 +0800
+Subject: [PATCH] pmdomain: thead: select the auxiliary bus for TH1520
+
+The TH1520 power-domain driver creates an auxiliary reboot device. The RevyOS backport omits the GPU power sequencer which originally selected AUXILIARY_BUS. Select it at the point of use so configurations independent of unrelated auxiliary devices link correctly.
+
+Signed-off-by: Han Gao <rabenda.cn@gmail.com>
+---
+ drivers/pmdomain/thead/Kconfig | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/drivers/pmdomain/thead/Kconfig b/drivers/pmdomain/thead/Kconfig
+index 7d52f8374b074167d508a80fd807929c53faef12..580a2ce1508bc469de9292681688fb294a2b0040 100644
+--- a/drivers/pmdomain/thead/Kconfig
++++ b/drivers/pmdomain/thead/Kconfig
+@@ -3,6 +3,7 @@
+ config TH1520_PM_DOMAINS
+ 	tristate "Support TH1520 Power Domains"
+ 	depends on TH1520_AON_PROTOCOL
++	select AUXILIARY_BUS
+ 	select REGMAP_MMIO
+ 	help
+ 	  This driver enables power domain management for the T-HEAD

@@ -1,0 +1,110 @@
+From 11cd16a7cacd91aca12a1a7208a956c184ec0dba Mon Sep 17 00:00:00 2001
+From: Thomas Bonnefille <thomas.bonnefille@bootlin.com>
+Date: Tue, 14 Jul 2026 15:45:12 +0800
+Subject: [PATCH] UPSTREAM: riscv: dts: thead: Add TH1520 I2C nodes
+
+Add nodes for the remaining five I2C controllers on the T-Head TH1520
+RISCV SoC.
+
+Link: https://lore.kernel.org/r/20260714074515.1959352-3-zhengxingda@iscas.ac.cn
+Reviewed-by: Drew Fustini <fustini@kernel.org>
+Signed-off-by: Thomas Bonnefille <thomas.bonnefille@bootlin.com>
+[Icenowy: rebase and reword commit message to exclude I2C1]
+Signed-off-by: Icenowy Zheng <zhengxingda@iscas.ac.cn>
+Signed-off-by: Drew Fustini <fustini@kernel.org>
+(cherry picked from commit b6e4c8fe4cbeb71365e579904fbd4cb6437ff278)
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit 97f045f7a40182811f489dfb6e4628348c41b4e5)
+---
+ arch/riscv/boot/dts/thead/th1520.dtsi | 50 +++++++++++++++++++++++++++
+ 1 file changed, 50 insertions(+)
+
+diff --git a/arch/riscv/boot/dts/thead/th1520.dtsi b/arch/riscv/boot/dts/thead/th1520.dtsi
+index 4c7a4d98cb746b6a083da86858d239269206de1d..f8e1479ac04c37315a2188f96ed2fa25dfda2469 100644
+--- a/arch/riscv/boot/dts/thead/th1520.dtsi
++++ b/arch/riscv/boot/dts/thead/th1520.dtsi
+@@ -401,6 +401,16 @@ uart3: serial@ffe7f04000 {
+ 			status = "disabled";
+ 		};
+ 
++		i2c0: i2c@ffe7f20000 {
++			compatible = "thead,th1520-i2c", "snps,designware-i2c";
++			reg = <0xff 0xe7f20000 0x0 0x4000>;
++			interrupts = <44 IRQ_TYPE_LEVEL_HIGH>;
++			clocks = <&clk CLK_I2C0>;
++			#address-cells = <1>;
++			#size-cells = <0>;
++			status = "disabled";
++		};
++
+ 		i2c1: i2c@ffe7f24000 {
+ 			compatible = "thead,th1520-i2c", "snps,designware-i2c";
+ 			reg = <0xff 0xe7f24000 0x0 0x4000>;
+@@ -411,6 +421,16 @@ i2c1: i2c@ffe7f24000 {
+ 			status = "disabled";
+ 		};
+ 
++		i2c4: i2c@ffe7f28000 {
++			compatible = "thead,th1520-i2c", "snps,designware-i2c";
++			reg = <0xff 0xe7f28000 0x0 0x4000>;
++			interrupts = <48 IRQ_TYPE_LEVEL_HIGH>;
++			clocks = <&clk CLK_I2C4>;
++			#address-cells = <1>;
++			#size-cells = <0>;
++			status = "disabled";
++		};
++
+ 		gpio@ffe7f34000 {
+ 			compatible = "snps,dw-apb-gpio";
+ 			reg = <0xff 0xe7f34000 0x0 0x1000>;
+@@ -509,6 +529,16 @@ padctrl0_apsys: pinctrl@ffec007000 {
+ 			thead,pad-group = <3>;
+ 		};
+ 
++		i2c2: i2c@ffec00c000 {
++			compatible = "thead,th1520-i2c", "snps,designware-i2c";
++			reg = <0xff 0xec00c000 0x0 0x4000>;
++			interrupts = <46 IRQ_TYPE_LEVEL_HIGH>;
++			clocks = <&clk CLK_I2C2>;
++			#address-cells = <1>;
++			#size-cells = <0>;
++			status = "disabled";
++		};
++
+ 		uart2: serial@ffec010000 {
+ 			compatible = "snps,dw-apb-uart";
+ 			reg = <0xff 0xec010000 0x0 0x4000>;
+@@ -520,6 +550,16 @@ uart2: serial@ffec010000 {
+ 			status = "disabled";
+ 		};
+ 
++		i2c3: i2c@ffec014000 {
++			compatible = "thead,th1520-i2c", "snps,designware-i2c";
++			reg = <0xff 0xec014000 0x0 0x4000>;
++			interrupts = <47 IRQ_TYPE_LEVEL_HIGH>;
++			clocks = <&clk CLK_I2C3>;
++			#address-cells = <1>;
++			#size-cells = <0>;
++			status = "disabled";
++		};
++
+ 		pwm: pwm@ffec01c000 {
+ 			compatible = "thead,th1520-pwm";
+ 			reg = <0xff 0xec01c000 0x0 0x4000>;
+@@ -645,6 +685,16 @@ uart5: serial@fff7f0c000 {
+ 			status = "disabled";
+ 		};
+ 
++		i2c5: i2c@fff7f2c000 {
++			compatible = "thead,th1520-i2c", "snps,designware-i2c";
++			reg = <0xff 0xf7f2c000 0x0 0x4000>;
++			interrupts = <49 IRQ_TYPE_LEVEL_HIGH>;
++			clocks = <&clk CLK_I2C5>;
++			#address-cells = <1>;
++			#size-cells = <0>;
++			status = "disabled";
++		};
++
+ 		timer4: timer@ffffc33000 {
+ 			compatible = "snps,dw-apb-timer";
+ 			reg = <0xff 0xffc33000 0x0 0x14>;

@@ -1,0 +1,54 @@
+From 4df6f273a95eeeb8df6661b5d21f39527e4646bd Mon Sep 17 00:00:00 2001
+From: Emil Renner Berthing <emil.renner.berthing@canonical.com>
+Date: Mon, 14 Oct 2024 10:54:24 -0700
+Subject: [PATCH] UPSTREAM: riscv: dts: thead: Add missing GPIO clock-names
+
+The gpio-dwapb looks for clock named "bus" so add clock-names property
+for the gpio controller nodes.
+
+Signed-off-by: Emil Renner Berthing <emil.renner.berthing@canonical.com>
+[dfustini: add two more lines to the commit message]
+Signed-off-by: Drew Fustini <dfustini@tenstorrent.com>
+(cherry picked from commit bcec43a092d080f4a223ab70efe9b3a51af2dd2b)
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit 64f4587048a94bbaf9181f1daa032d32594c6cd0)
+---
+ arch/riscv/boot/dts/thead/th1520.dtsi | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/arch/riscv/boot/dts/thead/th1520.dtsi b/arch/riscv/boot/dts/thead/th1520.dtsi
+index 31725c3a13d719245c5850275af21af18413c910..cd835aea07d2f2bd199a1e29d191a5f2ed96c4b0 100644
+--- a/arch/riscv/boot/dts/thead/th1520.dtsi
++++ b/arch/riscv/boot/dts/thead/th1520.dtsi
+@@ -329,6 +329,7 @@ gpio@ffe7f34000 {
+ 			#address-cells = <1>;
+ 			#size-cells = <0>;
+ 			clocks = <&clk CLK_GPIO2>;
++			clock-names = "bus";
+ 
+ 			gpio2: gpio-controller@0 {
+ 				compatible = "snps,dw-apb-gpio-port";
+@@ -349,6 +350,7 @@ gpio@ffe7f38000 {
+ 			#address-cells = <1>;
+ 			#size-cells = <0>;
+ 			clocks = <&clk CLK_GPIO3>;
++			clock-names = "bus";
+ 
+ 			gpio3: gpio-controller@0 {
+ 				compatible = "snps,dw-apb-gpio-port";
+@@ -376,6 +378,7 @@ gpio@ffec005000 {
+ 			#address-cells = <1>;
+ 			#size-cells = <0>;
+ 			clocks = <&clk CLK_GPIO0>;
++			clock-names = "bus";
+ 
+ 			gpio0: gpio-controller@0 {
+ 				compatible = "snps,dw-apb-gpio-port";
+@@ -396,6 +399,7 @@ gpio@ffec006000 {
+ 			#address-cells = <1>;
+ 			#size-cells = <0>;
+ 			clocks = <&clk CLK_GPIO1>;
++			clock-names = "bus";
+ 
+ 			gpio1: gpio-controller@0 {
+ 				compatible = "snps,dw-apb-gpio-port";

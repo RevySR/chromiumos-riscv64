@@ -1,0 +1,44 @@
+From 6a2f8df54036a02e45b4ab8c7261fe8c24b26f84 Mon Sep 17 00:00:00 2001
+From: Drew Fustini <dfustini@tenstorrent.com>
+Date: Mon, 14 Oct 2024 10:54:25 -0700
+Subject: [PATCH] UPSTREAM: riscv: dts: thead: remove enabled property for spi0
+
+There are currently no nodes that use spi0 so remove the enabled
+property for it in the beaglev ahead and lpi4a dts files. It can be
+re-enabled in the future if any peripherals will use it. The definition
+of spi0 remains in the th1520.dtsi file.
+
+Suggested-by: Emil Renner Berthing <emil.renner.berthing@canonical.com>
+Signed-off-by: Drew Fustini <dfustini@tenstorrent.com>
+(cherry picked from commit 2a3bf75a9408c40403aab39336274c8010b4c815)
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit 5ba6b17f8b3f4340705bcfb4e0d5515a478b91bf)
+---
+ arch/riscv/boot/dts/thead/th1520-beaglev-ahead.dts | 4 ----
+ arch/riscv/boot/dts/thead/th1520-lichee-pi-4a.dts  | 4 ----
+ 2 files changed, 8 deletions(-)
+
+diff --git a/arch/riscv/boot/dts/thead/th1520-beaglev-ahead.dts b/arch/riscv/boot/dts/thead/th1520-beaglev-ahead.dts
+index c0cf9b086f8150b42f6d57448d813cd75b322f50..86feb3df02c81897fe34231f4cd92adb9aa6105e 100644
+--- a/arch/riscv/boot/dts/thead/th1520-beaglev-ahead.dts
++++ b/arch/riscv/boot/dts/thead/th1520-beaglev-ahead.dts
+@@ -150,7 +150,3 @@ &uart0 {
+ 	pinctrl-0 = <&uart0_pins>;
+ 	status = "okay";
+ };
+-
+-&spi0 {
+-	status = "okay";
+-};
+diff --git a/arch/riscv/boot/dts/thead/th1520-lichee-pi-4a.dts b/arch/riscv/boot/dts/thead/th1520-lichee-pi-4a.dts
+index f60b1879192dab63f70858482ccd5007312c6836..4020c727f09e8e2286fdc7fecd79dbd8eba69556 100644
+--- a/arch/riscv/boot/dts/thead/th1520-lichee-pi-4a.dts
++++ b/arch/riscv/boot/dts/thead/th1520-lichee-pi-4a.dts
+@@ -59,7 +59,3 @@ &uart0 {
+ 	pinctrl-0 = <&uart0_pins>;
+ 	status = "okay";
+ };
+-
+-&spi0 {
+-	status = "okay";
+-};

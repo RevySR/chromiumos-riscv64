@@ -1,0 +1,70 @@
+From acc8b0c335bd964d916c84057532a3b168fd8f06 Mon Sep 17 00:00:00 2001
+From: Icenowy Zheng <uwu@icenowy.me>
+Date: Fri, 19 Sep 2025 01:33:23 +0800
+Subject: [PATCH] BACKPORT: pmdomain: thead: create auxiliary device for
+ rebooting
+
+The reboot / power off operations require communication with the AON
+firmware too.
+
+As the driver is already present, create an auxiliary device with name
+"reboot" to match that driver, and pass the AON channel by using
+platform_data.
+
+Signed-off-by: Icenowy Zheng <uwu@icenowy.me>
+Signed-off-by: Ulf Hansson <ulf.hansson@linaro.org>
+(cherry picked from commit 64581f41f4c4aa1845edeee6bb0c8f2a7103d9aa)
+[Han Gao: da3d0b772f6f ("pmdomain: thead: Instantiate GPU power
+ sequencer via auxiliary bus") is not in this tree; add the
+ <linux/auxiliary_bus.h> include and the err_clean_provider unwind label
+ that it introduced.]
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit 80fc1029687012da279be6c6e8e3fbe83b41b070)
+---
+ drivers/pmdomain/thead/th1520-pm-domains.c | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)
+
+diff --git a/drivers/pmdomain/thead/th1520-pm-domains.c b/drivers/pmdomain/thead/th1520-pm-domains.c
+index f702e20306f469aeb0ed15e54bd4f8309f28018c..ca2d8440a674071694545ead28d747cf300a11dd 100644
+--- a/drivers/pmdomain/thead/th1520-pm-domains.c
++++ b/drivers/pmdomain/thead/th1520-pm-domains.c
+@@ -5,6 +5,7 @@
+  * Author: Michal Wilczynski <m.wilczynski@samsung.com>
+  */
+ 
++#include <linux/auxiliary_bus.h>
+ #include <linux/firmware/thead/thead,th1520-aon.h>
+ #include <linux/slab.h>
+ #include <linux/platform_device.h>
+@@ -128,6 +129,16 @@ static void th1520_pd_init_all_off(struct generic_pm_domain **domains,
+ 	}
+ }
+ 
++static int th1520_pd_reboot_init(struct device *dev,
++				 struct th1520_aon_chan *aon_chan)
++{
++	struct auxiliary_device *adev;
++
++	adev = devm_auxiliary_device_create(dev, "reboot", aon_chan);
++
++	return PTR_ERR_OR_ZERO(adev);
++}
++
+ static int th1520_pd_probe(struct platform_device *pdev)
+ {
+ 	struct generic_pm_domain **domains;
+@@ -186,8 +197,14 @@ static int th1520_pd_probe(struct platform_device *pdev)
+ 	if (ret)
+ 		goto err_clean_genpd;
+ 
++	ret = th1520_pd_reboot_init(dev, aon_chan);
++	if (ret)
++		goto err_clean_provider;
++
+ 	return 0;
+ 
++err_clean_provider:
++	of_genpd_del_provider(dev->of_node);
+ err_clean_genpd:
+ 	for (i--; i >= 0; i--)
+ 		pm_genpd_remove(domains[i]);

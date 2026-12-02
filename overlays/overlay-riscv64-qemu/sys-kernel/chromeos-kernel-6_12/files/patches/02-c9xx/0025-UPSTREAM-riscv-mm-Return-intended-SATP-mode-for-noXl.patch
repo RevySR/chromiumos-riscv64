@@ -1,0 +1,57 @@
+From 4fd45d048538e1d60b292ccd473a422168ce9702 Mon Sep 17 00:00:00 2001
+From: Junhui Liu <junhui.liu@pigmoral.tech>
+Date: Tue, 22 Jul 2025 00:53:10 +0800
+Subject: [PATCH] UPSTREAM: riscv: mm: Return intended SATP mode for noXlvl
+ options
+
+Change the return value of match_noXlvl() to return the SATP mode that
+will be used, rather than the mode being disabled. This enables unified
+logic for return value judgement with the function that obtains mmu-type
+from the fdt, avoiding extra conversion. This only changes the naming,
+with no functional impact.
+
+Signed-off-by: Junhui Liu <junhui.liu@pigmoral.tech>
+Reviewed-by: Alexandre Ghiti <alexghiti@rivosinc.com>
+Reviewed-by: Nutty Liu <liujingqi@lanxincomputing.com>
+Link: https://lore.kernel.org/r/20250722-satp-from-fdt-v1-1-5ba22218fa5f@pigmoral.tech
+Signed-off-by: Paul Walmsley <pjw@kernel.org>
+(cherry picked from commit f3243bed39c26ce0f13e6392a634f91d409b2d02)
+Signed-off-by: Han Gao <rabenda.cn@gmail.com>
+(cherry picked from commit 0220f13de03963722f3cf0b8c4047d6260fd73a1)
+---
+ arch/riscv/kernel/pi/cmdline_early.c | 4 ++--
+ arch/riscv/mm/init.c                 | 4 ++--
+ 2 files changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/arch/riscv/kernel/pi/cmdline_early.c b/arch/riscv/kernel/pi/cmdline_early.c
+index fbcdc9e4e14322af0cedd31343aeb9403ba2dd14..389d086a071876dde2fd57ee6f6661e65c38b7c4 100644
+--- a/arch/riscv/kernel/pi/cmdline_early.c
++++ b/arch/riscv/kernel/pi/cmdline_early.c
+@@ -41,9 +41,9 @@ static char *get_early_cmdline(uintptr_t dtb_pa)
+ static u64 match_noXlvl(char *cmdline)
+ {
+ 	if (strstr(cmdline, "no4lvl"))
+-		return SATP_MODE_48;
++		return SATP_MODE_39;
+ 	else if (strstr(cmdline, "no5lvl"))
+-		return SATP_MODE_57;
++		return SATP_MODE_48;
+ 
+ 	return 0;
+ }
+diff --git a/arch/riscv/mm/init.c b/arch/riscv/mm/init.c
+index 8cd8bc9b82cb2992a31dc3d581101023308d7b14..9a09b26229772f2f70495b3ddd931314fa09e47a 100644
+--- a/arch/riscv/mm/init.c
++++ b/arch/riscv/mm/init.c
+@@ -840,9 +840,9 @@ static __init void set_satp_mode(uintptr_t dtb_pa)
+ 	uintptr_t set_satp_mode_pmd = ((unsigned long)set_satp_mode) & PMD_MASK;
+ 	u64 satp_mode_cmdline = __pi_set_satp_mode_from_cmdline(dtb_pa);
+ 
+-	if (satp_mode_cmdline == SATP_MODE_57) {
++	if (satp_mode_cmdline == SATP_MODE_48) {
+ 		disable_pgtable_l5();
+-	} else if (satp_mode_cmdline == SATP_MODE_48) {
++	} else if (satp_mode_cmdline == SATP_MODE_39) {
+ 		disable_pgtable_l5();
+ 		disable_pgtable_l4();
+ 		return;

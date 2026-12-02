@@ -1,0 +1,35 @@
+From 928840e99ffe9a242efb177864b3c65800bcf670 Mon Sep 17 00:00:00 2001
+From: Dan Carpenter <dan.carpenter@linaro.org>
+Date: Fri, 14 Mar 2025 13:10:15 +0300
+Subject: [PATCH] UPSTREAM: spi: sg2044-nor: fix signedness bug in
+ sg2044_spifmc_write()
+
+The "ret" variable needs to be signed for the error handling to work.
+It should be type int, since it only holds zero and negative error
+codes.
+
+Fixes: de16c322eefb ("spi: sophgo: add SG2044 SPI NOR controller driver")
+Signed-off-by: Dan Carpenter <dan.carpenter@linaro.org>
+Reviewed-by: Tudor Ambarus <tudor.ambarus@linaro.org>
+Link: https://patch.msgid.link/4e16e1bf-e5fb-4771-bc92-c5cba9aac473@stanley.mountain
+Signed-off-by: Mark Brown <broonie@kernel.org>
+(cherry picked from commit 16c6cac2463d57d3dc15057937fd7aedacff656e)
+Signed-off-by: Han Gao <rabenda.cn@gmail.com>
+(cherry picked from commit 22cd201b13d5d35faef3cee96a452c29217c241c)
+---
+ drivers/spi/spi-sg2044-nor.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/spi/spi-sg2044-nor.c b/drivers/spi/spi-sg2044-nor.c
+index d3582c84538eae2b0f53fd83509273ca4f5420f5..5e68202b59fcafeca308403cbf1d715ebda2bafa 100644
+--- a/drivers/spi/spi-sg2044-nor.c
++++ b/drivers/spi/spi-sg2044-nor.c
+@@ -216,7 +216,7 @@ static ssize_t sg2044_spifmc_write(struct sg2044_spifmc *spifmc,
+ 	size_t xfer_size;
+ 	const u8 *dout = op->data.buf.out;
+ 	int i, offset;
+-	size_t ret;
++	int ret;
+ 	u32 reg;
+ 
+ 	reg = sg2044_spifmc_init_reg(spifmc);

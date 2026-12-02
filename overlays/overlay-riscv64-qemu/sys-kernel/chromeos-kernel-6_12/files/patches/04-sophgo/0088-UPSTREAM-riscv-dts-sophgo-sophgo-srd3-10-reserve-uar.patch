@@ -1,0 +1,38 @@
+From 943c5effc45c8eaeec221d09c59686f23eceb7e0 Mon Sep 17 00:00:00 2001
+From: Inochi Amaoto <inochiama@gmail.com>
+Date: Thu, 3 Jul 2025 08:40:23 +0800
+Subject: [PATCH] UPSTREAM: riscv: dts: sophgo: sophgo-srd3-10: reserve uart0
+ device
+
+As the uart0 is already occupied by the firmware, reserve it
+to avoid this port is used by mistake.
+
+Tested-by: Han Gao <rabenda.cn@gmail.com>
+Reviewed-by: Chen Wang <wangchen20@iscas.ac.cn>
+Link: https://lore.kernel.org/r/20250703004024.85221-1-inochiama@gmail.com
+Signed-off-by: Inochi Amaoto <inochiama@gmail.com>
+Signed-off-by: Chen Wang <unicorn_wang@outlook.com>
+Signed-off-by: Chen Wang <wangchen20@iscas.ac.cn>
+(cherry picked from commit 46683af1fb70d891d89cb9221b25b92f6b1d5193)
+Signed-off-by: Han Gao <rabenda.cn@gmail.com>
+(cherry picked from commit 292b4dc1deb1fee2c300534cd97308036c06a6e1)
+---
+ arch/riscv/boot/dts/sophgo/sg2044-sophgo-srd3-10.dts | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/arch/riscv/boot/dts/sophgo/sg2044-sophgo-srd3-10.dts b/arch/riscv/boot/dts/sophgo/sg2044-sophgo-srd3-10.dts
+index 1ca5fb707061dcb95064067d5af4257b8075b0af..fed3d9a384a00ccfc91dfa1531f799aa397a5dde 100644
+--- a/arch/riscv/boot/dts/sophgo/sg2044-sophgo-srd3-10.dts
++++ b/arch/riscv/boot/dts/sophgo/sg2044-sophgo-srd3-10.dts
+@@ -109,6 +109,11 @@ &sd {
+ 	status = "okay";
+ };
+ 
++&uart0 {
++	/* for firmware */
++	status = "reserved";
++};
++
+ &uart1 {
+ 	status = "okay";
+ };

@@ -1,0 +1,46 @@
+From 7354916e8ecb162f5ba64c5057e7ab71db2ce7cc Mon Sep 17 00:00:00 2001
+From: Arnd Bergmann <arnd@arndb.de>
+Date: Fri, 14 Mar 2025 16:48:31 +0100
+Subject: [PATCH] UPSTREAM: pmdomain: thead: fix TH1520_AON_PROTOCOL dependency
+
+Kconfig treats the dependency as optional, but the header file only provides
+normal declarations and no empty API stubs:
+
+ld: fs/btrfs/extent_io.o: in function `writepage_delalloc':
+extent_io.c:(.text+0x2b42): undefined reference to `__udivdi3'
+ld: drivers/pmdomain/thead/th1520-pm-domains.o: in function `th1520_pd_power_off':
+th1520-pm-domains.c:(.text+0x57): undefined reference to `th1520_aon_power_update'
+ld: drivers/pmdomain/thead/th1520-pm-domains.o: in function `th1520_pd_power_on':
+th1520-pm-domains.c:(.text+0x8a): undefined reference to `th1520_aon_power_update'
+ld: drivers/pmdomain/thead/th1520-pm-domains.o: in function `th1520_pd_probe':
+th1520-pm-domains.c:(.text+0xb8): undefined reference to `th1520_aon_init'
+ld: th1520-pm-domains.c:(.text+0x1c6): undefined reference to `th1520_aon_power_update'
+
+Since the firmware code can easily be enabled for compile testing, there
+is no need to add stubs either, so just make it a hard dependency.
+
+Fixes: dc9a897dbb03 ("pmdomain: thead: Add power-domain driver for TH1520")
+Signed-off-by: Arnd Bergmann <arnd@arndb.de>
+Reviewed-by: Michal Wilczynski <m.wilczynski@samsung.com>
+Link: https://lore.kernel.org/r/20250314154834.4053416-1-arnd@kernel.org
+Signed-off-by: Ulf Hansson <ulf.hansson@linaro.org>
+(cherry picked from commit 6ec7c4a297baea6be43d0b09d19bde8bbc1fec15)
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit 197873ced15370c80bb0afb3da6b76075427fd8e)
+---
+ drivers/pmdomain/thead/Kconfig | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/pmdomain/thead/Kconfig b/drivers/pmdomain/thead/Kconfig
+index c7a1ac0c61dc161cb3f4ac752584236b0db48cc0..7d52f8374b074167d508a80fd807929c53faef12 100644
+--- a/drivers/pmdomain/thead/Kconfig
++++ b/drivers/pmdomain/thead/Kconfig
+@@ -2,7 +2,7 @@
+ 
+ config TH1520_PM_DOMAINS
+ 	tristate "Support TH1520 Power Domains"
+-	depends on TH1520_AON_PROTOCOL || !TH1520_AON_PROTOCOL
++	depends on TH1520_AON_PROTOCOL
+ 	select REGMAP_MMIO
+ 	help
+ 	  This driver enables power domain management for the T-HEAD

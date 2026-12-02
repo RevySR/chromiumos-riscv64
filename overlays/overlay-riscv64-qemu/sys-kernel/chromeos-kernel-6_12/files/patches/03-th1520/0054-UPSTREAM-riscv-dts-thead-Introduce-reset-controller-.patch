@@ -1,0 +1,37 @@
+From 6d02c2fb9d60258fc1e61cee0452422f578ed04e Mon Sep 17 00:00:00 2001
+From: Michal Wilczynski <m.wilczynski@samsung.com>
+Date: Fri, 25 Apr 2025 11:20:44 -0700
+Subject: [PATCH] UPSTREAM: riscv: dts: thead: Introduce reset controller node
+
+T-HEAD TH1520 SoC requires to put the GPU out of the reset state as part
+of the power-up sequence.
+
+Link: https://lore.kernel.org/linux-riscv/81e53e3a-5873-44c7-9070-5596021daa42@samsung.com/
+Reviewed-by: Drew Fustini <drew@pdp7.com>
+Signed-off-by: Michal Wilczynski <m.wilczynski@samsung.com>
+[drew: remove hunk that included thead,th1520-reset.h]
+Signed-off-by: Drew Fustini <drew@pdp7.com>
+(cherry picked from commit 1b136de08b5feca37ebdb6d28db3c9c6285aba5a)
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit 6dc57a08077a6f327e9569a58da6e2c29d38dc47)
+---
+ arch/riscv/boot/dts/thead/th1520.dtsi | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/arch/riscv/boot/dts/thead/th1520.dtsi b/arch/riscv/boot/dts/thead/th1520.dtsi
+index fa7985e89d45931d1b80e4ee0f2e156a3f8283ee..32ef846d569caa9193069cb5bf3867d7fc4e5fa5 100644
+--- a/arch/riscv/boot/dts/thead/th1520.dtsi
++++ b/arch/riscv/boot/dts/thead/th1520.dtsi
+@@ -497,6 +497,12 @@ clk: clock-controller@ffef010000 {
+ 			#clock-cells = <1>;
+ 		};
+ 
++		rst: reset-controller@ffef528000 {
++			compatible = "thead,th1520-reset";
++			reg = <0xff 0xef528000 0x0 0x4f>;
++			#reset-cells = <1>;
++		};
++
+ 		dmac0: dma-controller@ffefc00000 {
+ 			compatible = "snps,axi-dma-1.01a";
+ 			reg = <0xff 0xefc00000 0x0 0x1000>;

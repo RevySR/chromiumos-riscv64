@@ -1,0 +1,45 @@
+From 5b9994454a1592d2321c044b82550bd61916c5eb Mon Sep 17 00:00:00 2001
+From: Michal Wilczynski <m.wilczynski@samsung.com>
+Date: Mon, 4 Nov 2024 11:07:34 +0100
+Subject: [PATCH] UPSTREAM: riscv: dts: thead: Add mailbox node
+
+Add mailbox device tree node. This work is based on the vendor kernel [1].
+
+Link: https://github.com/revyos/thead-kernel.git [1]
+Signed-off-by: Michal Wilczynski <m.wilczynski@samsung.com>
+Reviewed-by: Drew Fustini <dfustini@tenstorrent.com>
+Signed-off-by: Drew Fustini <dfustini@tenstorrent.com>
+(cherry picked from commit c95c1362e5bcd90c45987828bbef02236d181ffd)
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit 72bf6da4ef2831650a1958ddb04b08d75e17edfb)
+---
+ arch/riscv/boot/dts/thead/th1520.dtsi | 16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)
+
+diff --git a/arch/riscv/boot/dts/thead/th1520.dtsi b/arch/riscv/boot/dts/thead/th1520.dtsi
+index acfe030e803a0016183177601f995f6b4bf4d254..527336417765d8470426f2985e1bc22eeafb31aa 100644
+--- a/arch/riscv/boot/dts/thead/th1520.dtsi
++++ b/arch/riscv/boot/dts/thead/th1520.dtsi
+@@ -599,6 +599,22 @@ timer7: timer@ffffc3303c {
+ 			status = "disabled";
+ 		};
+ 
++		mbox_910t: mailbox@ffffc38000 {
++			compatible = "thead,th1520-mbox";
++			reg = <0xff 0xffc38000 0x0 0x6000>,
++			      <0xff 0xffc40000 0x0 0x6000>,
++			      <0xff 0xffc4c000 0x0 0x2000>,
++			      <0xff 0xffc54000 0x0 0x2000>;
++			reg-names = "local", "remote-icu0", "remote-icu1", "remote-icu2";
++			clocks = <&clk CLK_MBOX0>, <&clk CLK_MBOX1>, <&clk CLK_MBOX2>,
++				 <&clk CLK_MBOX3>;
++			clock-names = "clk-local", "clk-remote-icu0", "clk-remote-icu1",
++				      "clk-remote-icu2";
++			interrupt-parent = <&plic>;
++			interrupts = <28 IRQ_TYPE_LEVEL_HIGH>;
++			#mbox-cells = <1>;
++		};
++
+ 		gpio@fffff41000 {
+ 			compatible = "snps,dw-apb-gpio";
+ 			reg = <0xff 0xfff41000 0x0 0x1000>;

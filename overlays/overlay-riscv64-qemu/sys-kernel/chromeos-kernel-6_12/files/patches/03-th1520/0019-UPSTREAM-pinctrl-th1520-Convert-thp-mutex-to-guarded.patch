@@ -1,0 +1,49 @@
+From c60324048e86cc9cc3f9d32c70a330e9dee44cb0 Mon Sep 17 00:00:00 2001
+From: Drew Fustini <dfustini@tenstorrent.com>
+Date: Tue, 8 Oct 2024 18:16:47 -0700
+Subject: [PATCH] UPSTREAM: pinctrl: th1520: Convert thp->mutex to guarded
+ mutex
+
+Convert th1520_pinctrl_dt_node_to_map() to use guarded mutex for
+thp->mutex.
+
+Suggested-by: Linus Walleij <linus.walleij@linaro.org>
+Signed-off-by: Drew Fustini <dfustini@tenstorrent.com>
+Link: https://lore.kernel.org/20241008-th1520-pinctrl-fixes-v3-2-5b60db446a49@tenstorrent.com
+Signed-off-by: Linus Walleij <linus.walleij@linaro.org>
+(cherry picked from commit f3a3d006a443e3e39f97b4e71a8d134cda417109)
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit ef6ca21cd71b9b09258d88f8a083e5256555586d)
+---
+ drivers/pinctrl/pinctrl-th1520.c | 4 +---
+ 1 file changed, 1 insertion(+), 3 deletions(-)
+
+diff --git a/drivers/pinctrl/pinctrl-th1520.c b/drivers/pinctrl/pinctrl-th1520.c
+index 265a75a78d5a4af1de79a33102beee437c929cd7..7ed3f82b93398d73cae33af1a3906fc615b1e370 100644
+--- a/drivers/pinctrl/pinctrl-th1520.c
++++ b/drivers/pinctrl/pinctrl-th1520.c
+@@ -444,7 +444,7 @@ static int th1520_pinctrl_dt_node_to_map(struct pinctrl_dev *pctldev,
+ 		return -ENOMEM;
+ 
+ 	nmaps = 0;
+-	mutex_lock(&thp->mutex);
++	guard(mutex)(&thp->mutex);
+ 	for_each_available_child_of_node(np, child) {
+ 		unsigned int rollback = nmaps;
+ 		enum th1520_muxtype muxtype;
+@@ -531,7 +531,6 @@ static int th1520_pinctrl_dt_node_to_map(struct pinctrl_dev *pctldev,
+ 
+ 	*maps = map;
+ 	*num_maps = nmaps;
+-	mutex_unlock(&thp->mutex);
+ 	return 0;
+ 
+ free_configs:
+@@ -539,7 +538,6 @@ static int th1520_pinctrl_dt_node_to_map(struct pinctrl_dev *pctldev,
+ put_child:
+ 	of_node_put(child);
+ 	th1520_pinctrl_dt_free_map(pctldev, map, nmaps);
+-	mutex_unlock(&thp->mutex);
+ 	return ret;
+ }
+ 

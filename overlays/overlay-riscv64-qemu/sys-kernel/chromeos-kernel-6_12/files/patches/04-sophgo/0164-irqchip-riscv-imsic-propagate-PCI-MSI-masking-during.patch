@@ -1,0 +1,26 @@
+From 019466fb705236ee0f86805911741b1e4703ae85 Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Wed, 2 Dec 2026 17:06:49 +0800
+Subject: [PATCH] irqchip/riscv-imsic: propagate PCI MSI masking during startup
+
+The backported PCI MSI startup and shutdown callbacks operate on the parent only when requested. On 6.12 the IMSIC still overrides irq_mask and irq_unmask, but the new startup callbacks bypass those overrides. This leaves the interrupt identity masked and prevents an NVMe admin queue from completing initialization.
+
+Declare the same parent mask requirement that upstream sets in fe35ecee8ec8d42b1d24ed70e5b33192294bcef0. Keep the rest of the 6.12 domain initialization intact.
+---
+ drivers/irqchip/irq-riscv-imsic-platform.c | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/irqchip/irq-riscv-imsic-platform.c b/drivers/irqchip/irq-riscv-imsic-platform.c
+index d0c303882ed1b232aef6a86cc97e55f863fa150f..bd55b90ad8ff9bbdb156c76dc8ed4a90d09b6555 100644
+--- a/drivers/irqchip/irq-riscv-imsic-platform.c
++++ b/drivers/irqchip/irq-riscv-imsic-platform.c
+@@ -306,7 +306,8 @@ static const struct msi_parent_ops imsic_msi_parent_ops = {
+ 	.supported_flags	= MSI_GENERIC_FLAGS_MASK |
+ 				  MSI_FLAG_PCI_MSIX,
+ 	.required_flags		= MSI_FLAG_USE_DEF_DOM_OPS |
+-				  MSI_FLAG_USE_DEF_CHIP_OPS,
++				  MSI_FLAG_USE_DEF_CHIP_OPS |
++				  MSI_FLAG_PCI_MSI_MASK_PARENT,
+ 	.bus_select_token	= DOMAIN_BUS_NEXUS,
+ 	.bus_select_mask	= MATCH_PCI_MSI | MATCH_PLATFORM_MSI,
+ 	.init_dev_msi_info	= imsic_init_dev_msi_info,

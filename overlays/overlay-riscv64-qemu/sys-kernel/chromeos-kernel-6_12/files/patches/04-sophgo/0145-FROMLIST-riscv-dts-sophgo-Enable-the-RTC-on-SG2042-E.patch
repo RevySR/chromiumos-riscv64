@@ -1,0 +1,54 @@
+From 812fce3a42026e64ef74f98447f7344c1b32c4d2 Mon Sep 17 00:00:00 2001
+From: Han Gao <gaohan@iscas.ac.cn>
+Date: Sun, 22 Nov 2026 21:33:51 +0800
+Subject: [PATCH] FROMLIST: riscv: dts: sophgo: Enable the RTC on SG2042 EVB v1
+
+The SG2042 EVB v1 has a PT7C4307 RTC at 0x68 on I2C0. Enable I2C0
+and add the RTC node.
+
+Link: https://lore.kernel.org/r/20261122-sg2042-evb-rtc-v1-1-f222c64cc7b9@iscas.ac.cn
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit 5c0576b6a6c51ae7a603171ea043f4b65859901b)
+---
+ arch/riscv/boot/dts/sophgo/sg2042-evb-v1.dts | 21 ++++++++++++++++++++
+ 1 file changed, 21 insertions(+)
+
+diff --git a/arch/riscv/boot/dts/sophgo/sg2042-evb-v1.dts b/arch/riscv/boot/dts/sophgo/sg2042-evb-v1.dts
+index 9f403e564694eae14913f6ab23080a6333df15ae..6ddb16eabc48a51f457449d245d63a3840b2fdef 100644
+--- a/arch/riscv/boot/dts/sophgo/sg2042-evb-v1.dts
++++ b/arch/riscv/boot/dts/sophgo/sg2042-evb-v1.dts
+@@ -136,6 +136,17 @@ &emmc {
+ 	status = "okay";
+ };
+ 
++&i2c0 {
++	pinctrl-0 = <&i2c0_cfg>;
++	pinctrl-names = "default";
++	status = "okay";
++
++	rtc@68 {
++		compatible = "dallas,ds1307";
++		reg = <0x68>;
++	};
++};
++
+ &i2c1 {
+ 	pinctrl-0 = <&i2c1_cfg>;
+ 	pinctrl-names = "default";
+@@ -201,6 +212,16 @@ sdhci-emmc-rst-pwr-pins {
+ 		};
+ 	};
+ 
++	i2c0_cfg: i2c0-cfg {
++		i2c0-pins {
++			pinmux = <PINMUX(PIN_IIC0_SDA, 0)>,
++				 <PINMUX(PIN_IIC0_SCL, 0)>;
++			bias-pull-up;
++			drive-strength-microamp = <26800>;
++			input-schmitt-enable;
++		};
++	};
++
+ 	i2c1_cfg: i2c1-cfg {
+ 		i2c1-pins {
+ 			pinmux = <PINMUX(PIN_IIC1_SDA, 0)>,

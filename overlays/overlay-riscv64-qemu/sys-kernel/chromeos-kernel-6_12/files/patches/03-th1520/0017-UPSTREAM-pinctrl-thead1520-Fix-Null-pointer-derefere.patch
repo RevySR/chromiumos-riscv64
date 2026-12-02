@@ -1,0 +1,33 @@
+From 23945354ca670cff29c441e818db7a158ffd9160 Mon Sep 17 00:00:00 2001
+From: clingfei <clf700383@gmail.com>
+Date: Thu, 3 Oct 2024 10:33:07 +0800
+Subject: [PATCH] UPSTREAM: pinctrl: thead1520: Fix Null pointer dereference
+
+pinmux_generic_get_function may return NULL, and its retval is
+dereferenced without check, which will cause a NULL pointer
+dereference.
+
+Signed-off-by: clingfei <clf700383@gmail.com>
+Reviewed-by: Drew Fustini <dfustini@tenstorrent.com>
+Link: https://lore.kernel.org/20241003023307.2138695-1-clf700383@gmail.com
+Signed-off-by: Linus Walleij <linus.walleij@linaro.org>
+(cherry picked from commit d01240b22abf28ce32660c22458457f9b7f5dc1e)
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit d1e1efbbe2584b26ecc279306505cbfd2f98db9d)
+---
+ drivers/pinctrl/pinctrl-th1520.c | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/drivers/pinctrl/pinctrl-th1520.c b/drivers/pinctrl/pinctrl-th1520.c
+index 1bb78b212fd505cc20ac8186712c887c133921b4..9331f44624809812e80e00b36d102fc698204b0d 100644
+--- a/drivers/pinctrl/pinctrl-th1520.c
++++ b/drivers/pinctrl/pinctrl-th1520.c
+@@ -798,6 +798,8 @@ static int th1520_pinmux_set_mux(struct pinctrl_dev *pctldev,
+ 	struct th1520_pinctrl *thp = pinctrl_dev_get_drvdata(pctldev);
+ 	const struct function_desc *func = pinmux_generic_get_function(pctldev, fsel);
+ 
++	if (!func)
++		return -EINVAL;
+ 	return th1520_pinmux_set(thp, thp->desc.pins[gsel].number,
+ 				 (uintptr_t)thp->desc.pins[gsel].drv_data & TH1520_PAD_MUXDATA,
+ 				 (uintptr_t)func->data);

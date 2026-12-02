@@ -1,0 +1,47 @@
+From 4dfed0e2ef01f93ceeca8809fe6e5ee6086f5df6 Mon Sep 17 00:00:00 2001
+From: Inochi Amaoto <inochiama@gmail.com>
+Date: Mon, 14 Apr 2025 06:34:55 +0800
+Subject: [PATCH] UPSTREAM: dt-bindings: i2c: dw: merge duplicate compatible
+ entry.
+
+Each vendor have an items entry of its own compatible, It is needless
+and some can be merged as it share the same base "snps,designware-i2c"
+compatible.
+
+Merge the duplicate compatible entry into one item entry.
+
+Signed-off-by: Inochi Amaoto <inochiama@gmail.com>
+Reviewed-by: Krzysztof Kozlowski <krzysztof.kozlowski@linaro.org>
+Link: https://lore.kernel.org/r/20250413223507.46480-2-inochiama@gmail.com
+Signed-off-by: Andi Shyti <andi.shyti@kernel.org>
+(cherry picked from commit b6c540d740390ba672a8a98d672ba6252dd11c48)
+Signed-off-by: Han Gao <rabenda.cn@gmail.com>
+(cherry picked from commit b3adfa04741e41fe3c0660777e018abe6df1e918)
+---
+ .../devicetree/bindings/i2c/snps,designware-i2c.yaml  | 11 ++++-------
+ 1 file changed, 4 insertions(+), 7 deletions(-)
+
+diff --git a/Documentation/devicetree/bindings/i2c/snps,designware-i2c.yaml b/Documentation/devicetree/bindings/i2c/snps,designware-i2c.yaml
+index 60035a787e5c066731c02dafed761200afdda124..631934b55bf112aad6b4a8b50130488bbd0a7025 100644
+--- a/Documentation/devicetree/bindings/i2c/snps,designware-i2c.yaml
++++ b/Documentation/devicetree/bindings/i2c/snps,designware-i2c.yaml
+@@ -27,15 +27,12 @@ properties:
+     oneOf:
+       - description: Generic Synopsys DesignWare I2C controller
+         const: snps,designware-i2c
+-      - description: Microsemi Ocelot SoCs I2C controller
+-        items:
+-          - const: mscc,ocelot-i2c
+-          - const: snps,designware-i2c
+       - description: Baikal-T1 SoC System I2C controller
+         const: baikal,bt1-sys-i2c
+-      - description: T-HEAD TH1520 SoCs I2C controller
+-        items:
+-          - const: thead,th1520-i2c
++      - items:
++          - enum:
++              - mscc,ocelot-i2c
++              - thead,th1520-i2c
+           - const: snps,designware-i2c
+ 
+   reg:

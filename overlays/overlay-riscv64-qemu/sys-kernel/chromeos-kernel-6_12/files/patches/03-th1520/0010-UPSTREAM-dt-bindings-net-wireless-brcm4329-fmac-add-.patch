@@ -1,0 +1,43 @@
+From 6895d529e115c55de86e569577a283f98b02a495 Mon Sep 17 00:00:00 2001
+From: Jacobe Zang <jacobe.zang@wesion.com>
+Date: Tue, 10 Sep 2024 11:04:12 +0800
+Subject: [PATCH] UPSTREAM: dt-bindings: net: wireless: brcm4329-fmac: add
+ clock description for AP6275P
+
+Not only AP6275P Wi-Fi device but also all Broadcom wireless devices allow
+external low power clock input. In DTS the clock as an optional choice in
+the absence of an internal clock.
+
+Reviewed-by: Arend van Spriel <arend.vanspriel@broadcom.com>
+Reviewed-by: Krzysztof Kozlowski <krzysztof.kozlowski@linaro.org>
+Signed-off-by: Jacobe Zang <jacobe.zang@wesion.com>
+Reviewed-by: Sebastian Reichel <sebastian.reichel@collabora.com>
+Acked-by: Arend van Spriel <arend.vanspriel@broadcom.com>
+Signed-off-by: Kalle Valo <kvalo@kernel.org>
+Link: https://patch.msgid.link/20240910-wireless-mainline-v14-2-9d80fea5326d@wesion.com
+(cherry picked from commit 7ca3fac195411c43d4455ffe008698551011d3f2)
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit a08711aab229487eceed92a26a1360ae8c2fffe9)
+---
+ .../bindings/net/wireless/brcm,bcm4329-fmac.yaml          | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/Documentation/devicetree/bindings/net/wireless/brcm,bcm4329-fmac.yaml b/Documentation/devicetree/bindings/net/wireless/brcm,bcm4329-fmac.yaml
+index e564f20d8f4157b9fc750d074fd4e83b93962663..d20680568f58042578ddee02b004ca28c8cecda9 100644
+--- a/Documentation/devicetree/bindings/net/wireless/brcm,bcm4329-fmac.yaml
++++ b/Documentation/devicetree/bindings/net/wireless/brcm,bcm4329-fmac.yaml
+@@ -121,6 +121,14 @@ properties:
+       NVRAM. This would normally be filled in by the bootloader from platform
+       configuration data.
+ 
++  clocks:
++    items:
++      - description: External Low Power Clock input (32.768KHz)
++
++  clock-names:
++    items:
++      - const: lpo
++
+ required:
+   - compatible
+   - reg

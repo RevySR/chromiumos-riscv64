@@ -1,0 +1,41 @@
+From 6029bc94d04075667aef8b2831b8d13574b0c51e Mon Sep 17 00:00:00 2001
+From: Emil Renner Berthing <emil.renner.berthing@canonical.com>
+Date: Tue, 14 Jul 2026 15:45:14 +0800
+Subject: [PATCH] UPSTREAM: riscv: dts: thead: Add IO labels for the IO
+ expansion on I2C1
+
+Add labels for GPIOs on the IO expansion chip on the I2C1 bus.
+
+Link: https://lore.kernel.org/r/20260714074515.1959352-5-zhengxingda@iscas.ac.cn
+Reviewed-by: Drew Fustini <fustini@kernel.org>
+Signed-off-by: Emil Renner Berthing <emil.renner.berthing@canonical.com>
+[Icenowy: Splitted off the patch adding all 3 IO expansions]
+Signed-off-by: Icenowy Zheng <zhengxingda@iscas.ac.cn>
+[fustini: align ioexp2 gpio-line-names with schematic]
+Signed-off-by: Drew Fustini <fustini@kernel.org>
+(cherry picked from commit 01ba55917c27161f8480adf17c1bb8c6f6b62a09)
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit 7a2c422731b878f413e409f539046e59e6d487de)
+---
+ arch/riscv/boot/dts/thead/th1520-lichee-pi-4a.dts | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/arch/riscv/boot/dts/thead/th1520-lichee-pi-4a.dts b/arch/riscv/boot/dts/thead/th1520-lichee-pi-4a.dts
+index 710d3f07e64198228268b5dc61874b07cf4cd0e4..7e8d0e6eeb2a65a35e2fa570aece37af14dce9c4 100644
+--- a/arch/riscv/boot/dts/thead/th1520-lichee-pi-4a.dts
++++ b/arch/riscv/boot/dts/thead/th1520-lichee-pi-4a.dts
+@@ -103,6 +103,14 @@ ioexp2: gpio@18 {
+ 		reg = <0x18>;
+ 		gpio-controller;
+ 		#gpio-cells = <2>;
++		gpio-line-names = "",
++				  "cam0_reset",
++				  "cam1_reset",
++				  "cam2_reset",
++				  "wl_host_wake_dev",
++				  "bt_resetn",
++				  "",
++				  "bt_host_wake_dev";
+ 	};
+ };
+ 

@@ -1,0 +1,44 @@
+From 3a1f844e5409da8e8dbd54e628bc54f47c3cd170 Mon Sep 17 00:00:00 2001
+From: Icenowy Zheng <zhengxingda@iscas.ac.cn>
+Date: Thu, 26 Nov 2026 16:26:58 +0800
+Subject: [PATCH] FROMLIST: dt-bindings: usb: vialab,vl817: derive subnodes
+ from usb-hub.yaml
+
+Currently the binding for VL817, a USB hub chip, doesn't allow either
+OF graph ports or attached devices to exist as subnodes.
+
+Change the parent schema to usb-hub.yaml and set unevaluatedProperties
+to false (instead of additionalProperties) to allow subnodes defined in
+the hub schema, including OF graph ports and pattern-matched downstream
+devices.
+
+Signed-off-by: Icenowy Zheng <zhengxingda@iscas.ac.cn>
+Link: https://lore.kernel.org/r/20261126-vl817-uneval-prop-v2-1-9640b58d37db@iscas.ac.cn
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit 0a6e5a254919a661aa0c549a8d197ddead0dbb3a)
+---
+ Documentation/devicetree/bindings/usb/vialab,vl817.yaml | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/Documentation/devicetree/bindings/usb/vialab,vl817.yaml b/Documentation/devicetree/bindings/usb/vialab,vl817.yaml
+index c815010ba9c2e82e1a504ad9cd280ec0366dfc4c..1900444bec31cefe7f9d1db07a511204d2b929ff 100644
+--- a/Documentation/devicetree/bindings/usb/vialab,vl817.yaml
++++ b/Documentation/devicetree/bindings/usb/vialab,vl817.yaml
+@@ -10,7 +10,7 @@ maintainers:
+   - Anand Moon <linux.amoon@gmail.com>
+ 
+ allOf:
+-  - $ref: usb-device.yaml#
++  - $ref: usb-hub.yaml#
+ 
+ properties:
+   compatible:
+@@ -40,7 +40,7 @@ required:
+   - vdd-supply
+   - peer-hub
+ 
+-additionalProperties: false
++unevaluatedProperties: false
+ 
+ examples:
+   - |

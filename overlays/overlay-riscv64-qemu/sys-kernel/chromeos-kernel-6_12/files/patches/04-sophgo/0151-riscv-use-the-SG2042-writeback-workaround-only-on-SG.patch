@@ -1,0 +1,43 @@
+From 8e40910cc469777c9b37e390deaa22ef3c8e6fe1 Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Wed, 2 Dec 2026 15:50:46 +0800
+Subject: [PATCH] riscv: use the SG2042 writeback workaround only on SG2042
+
+The Sophgo SG2042 port uses a clean-and-invalidate operation when DMA writeback is requested. Select the alternate writeback hook once at boot from the root device-tree compatible so other T-Head implementations retain the standard T-Head clean operation.
+
+Adapted-from: 4165aa5a32acb25aa844b83833b0c0da47b455e9
+
+Original-author: Xiaoguang Xing <xiaoguang.xing@sophgo.com>
+---
+ arch/riscv/errata/thead/errata.c | 9 ++++++++-
+ 1 file changed, 8 insertions(+), 1 deletion(-)
+
+diff --git a/arch/riscv/errata/thead/errata.c b/arch/riscv/errata/thead/errata.c
+index 43798d53f522a5dbe96dd22e7dde4a004ba35830..0dc95d9a98b02db8ae95e647515aad1fe44a0cc3 100644
+--- a/arch/riscv/errata/thead/errata.c
++++ b/arch/riscv/errata/thead/errata.c
+@@ -7,6 +7,7 @@
+ #include <linux/kernel.h>
+ #include <linux/memory.h>
+ #include <linux/module.h>
++#include <linux/of.h>
+ #include <linux/string.h>
+ #include <linux/uaccess.h>
+ #include <asm/alternative.h>
+@@ -119,9 +120,15 @@ static bool errata_probe_cmo(unsigned int stage,
+ 		return false;
+ 
+ 	if (stage == RISCV_ALTERNATIVES_BOOT) {
++		struct riscv_nonstd_cache_ops ops = thead_errata_cmo_ops;
++
++		/* SG2042 requires a clean-and-invalidate for a DMA writeback. */
++		if (of_machine_is_compatible("sophgo,sg2042"))
++			ops.wback = thead_errata_cache_wback_inv;
++
+ 		riscv_cbom_block_size = L1_CACHE_BYTES;
+ 		riscv_noncoherent_supported();
+-		riscv_noncoherent_register_cache_ops(&thead_errata_cmo_ops);
++		riscv_noncoherent_register_cache_ops(&ops);
+ 	}
+ 
+ 	return true;

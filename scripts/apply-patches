@@ -4,26 +4,30 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 
 apply_series() {
-    local src=$1 base=$2 series=$3 applied patch id
+    local src=$1 base=$2 series applied patch id
+    shift 2
     git -C "$src" merge-base --is-ancestor "$base" HEAD || {
         echo "Expected $src to be based on $base." >&2
         return 1
     }
     applied=$(git -C "$src" log -p --no-merges "$base..HEAD" | git patch-id --stable | cut -d' ' -f1)
-    if [[ $series != /* ]]; then series=$root/patches/$series; fi
-    for patch in "$series/"*.patch; do
-        id=$(git patch-id --stable < "$patch" | cut -d' ' -f1)
-        if ! grep -Fxq "$id" <<< "$applied"; then
-            git -C "$src" apply --check "$patch"
-            git -C "$src" am "$patch"
-        fi
+    for series in "$@"; do
+        if [[ $series != /* ]]; then series=$root/patches/$series; fi
+        for patch in "$series/"*.patch; do
+            id=$(git patch-id --stable < "$patch" | cut -d' ' -f1)
+            if ! grep -Fxq "$id" <<< "$applied"; then
+                git -C "$src" apply --check "$patch"
+                git -C "$src" am "$patch"
+            fi
+        done
     done
 }
 
 apply_kernel() {
+    local files=$root/overlays/overlay-riscv64-qemu/sys-kernel/chromeos-kernel-6_12/files
     apply_series "$root/work/chromiumos/src/third_party/kernel/v6.12" \
         c4171a445c06fe4798b6a0e93742f91cd4681b7b \
-        "$root/overlays/overlay-riscv64-qemu/sys-kernel/chromeos-kernel-6_12/files"
+        "$files" "$files"/patches/*/
 }
 
 case ${1:-os} in

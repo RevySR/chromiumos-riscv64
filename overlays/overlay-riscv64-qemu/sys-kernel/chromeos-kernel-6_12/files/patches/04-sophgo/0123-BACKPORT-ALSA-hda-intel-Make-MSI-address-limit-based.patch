@@ -1,0 +1,72 @@
+From dfd35375c1d73b4480482425b38f03bfc4f1b0a6 Mon Sep 17 00:00:00 2001
+From: Vivian Wang <wangruikang@iscas.ac.cn>
+Date: Thu, 29 Jan 2026 09:56:09 +0800
+Subject: [PATCH] BACKPORT: ALSA: hda/intel: Make MSI address limit based on
+ the device DMA limit
+
+The hda/intel driver restricts the MSI message address for devices which do
+not advertise full 64-bit DMA address space support to 32-bit due to the
+former restrictions of the PCI/MSI code which only allowed either 32-bit or
+a full 64-bit address range.
+
+This does not work on platforms which have a MSI doorbell address above the
+32-bit boundary but do not support the full 64 bit address range.
+
+The PCI/MSI core converted this binary decision to a DMA_BIT_MASK() based
+decision, which allows to describe the device limitations precisely.
+
+Convert the driver to provide the exact DMA address limitations to the
+PCI/MSI core. That allows devices which do not support the full 64-bit
+address space to work on platforms which have a MSI doorbell address above
+the 32-bit limit as long as it is within the hardware's addressable range.
+
+[ tglx: Massage changelog ]
+
+Signed-off-by: Vivian Wang <wangruikang@iscas.ac.cn>
+Signed-off-by: Thomas Gleixner <tglx@kernel.org>
+Acked-by: Takashi Iwai <tiwai@suse.de>
+Link: https://patch.msgid.link/20260129-pci-msi-addr-mask-v4-4-70da998f2750@iscas.ac.cn
+(cherry picked from commit cb9b6f9d2be6bda1b0117b147df40f982ce06888)
+[ Han Gao: port to 6.12 ]
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit 675a88e1e79a43ad2c684e0839d7a40114c95e07)
+---
+ sound/pci/hda/hda_intel.c | 18 +++++++++---------
+ 1 file changed, 9 insertions(+), 9 deletions(-)
+
+diff --git a/sound/pci/hda/hda_intel.c b/sound/pci/hda/hda_intel.c
+index 16b9691617857f5e193a647e7b78a339d2eb9efd..34678bc4fe7ca218f9e8393aa91a0c136311d2ae 100644
+--- a/sound/pci/hda/hda_intel.c
++++ b/sound/pci/hda/hda_intel.c
+@@ -1906,15 +1906,6 @@ static int azx_first_init(struct azx *chip)
+ 		chip->gts_present = true;
+ #endif
+ 
+-	if (chip->msi) {
+-		if (chip->driver_caps & AZX_DCAPS_NO_MSI64) {
+-			dev_dbg(card->dev, "Disabling 64bit MSI\n");
+-			pci->msi_addr_mask = DMA_BIT_MASK(32);
+-		}
+-		if (pci_enable_msi(pci) < 0)
+-			chip->msi = 0;
+-	}
+-
+ 	pci_set_master(pci);
+ 
+ 	gcap = azx_readw(chip, GCAP);
+@@ -1965,6 +1956,15 @@ static int azx_first_init(struct azx *chip)
+ 		dma_set_mask_and_coherent(&pci->dev, DMA_BIT_MASK(32));
+ 	dma_set_max_seg_size(&pci->dev, UINT_MAX);
+ 
++	if (chip->msi) {
++		if (chip->driver_caps & AZX_DCAPS_NO_MSI64) {
++			dev_dbg(card->dev, "Restricting MSI to %u-bit\n", dma_bits);
++			pci->msi_addr_mask = DMA_BIT_MASK(dma_bits);
++		}
++		if (pci_enable_msi(pci) < 0)
++			chip->msi = 0;
++	}
++
+ 	/* read number of streams from GCAP register instead of using
+ 	 * hardcoded value
+ 	 */

@@ -1,0 +1,32 @@
+From 42d8727c6cc71668b98809a0d4a5839c690fa7f0 Mon Sep 17 00:00:00 2001
+From: Inochi Amaoto <inochiama@gmail.com>
+Date: Tue, 14 Oct 2025 09:48:29 +0800
+Subject: [PATCH] UPSTREAM: perf vendor events riscv: add T-HEAD C920V2 JSON
+ support
+
+T-HEAD C920 has a V2 iteration, which supports Sscompmf. The V2
+iteration supports the same perf events as V1.
+
+Reuse T-HEAD c900-legacy JSON file for T-HEAD C920V2.
+
+Signed-off-by: Inochi Amaoto <inochiama@gmail.com>
+Acked-by: Paul Walmsley <pjw@kernel.org>
+Signed-off-by: Namhyung Kim <namhyung@kernel.org>
+(cherry picked from commit c9573287729bc5ed3d2adbc028fe33d265917ae5)
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit 2ff03258747ad05ebfb67de681603dc7fc76c22b)
+---
+ tools/perf/pmu-events/arch/riscv/mapfile.csv | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/tools/perf/pmu-events/arch/riscv/mapfile.csv b/tools/perf/pmu-events/arch/riscv/mapfile.csv
+index 3d3a809a5446e8e811dcd6cc243c33c58811e0b1..9f76c922dec53aeab4b03c72c81bf2b45e926add 100644
+--- a/tools/perf/pmu-events/arch/riscv/mapfile.csv
++++ b/tools/perf/pmu-events/arch/riscv/mapfile.csv
+@@ -16,5 +16,6 @@
+ #MVENDORID-MARCHID-MIMPID,Version,Filename,EventType
+ 0x489-0x8000000000000007-0x[[:xdigit:]]+,v1,sifive/u74,core
+ 0x5b7-0x0-0x0,v1,thead/c900-legacy,core
++0x5b7-0x80000000090c0d00-0x2047000,v1,thead/c900-legacy,core
+ 0x67e-0x80000000db0000[89]0-0x[[:xdigit:]]+,v1,starfive/dubhe-80,core
+ 0x31e-0x8000000000008a45-0x[[:xdigit:]]+,v1,andes/ax45,core

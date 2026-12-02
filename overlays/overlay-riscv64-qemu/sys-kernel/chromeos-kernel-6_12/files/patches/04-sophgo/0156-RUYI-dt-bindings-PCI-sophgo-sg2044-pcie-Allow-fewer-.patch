@@ -1,0 +1,29 @@
+From 947acae8743739f5a79333626e7646c3adfafe34 Mon Sep 17 00:00:00 2001
+From: Han Gao <gaohan@iscas.ac.cn>
+Date: Wed, 16 Sep 2026 17:36:26 +0800
+Subject: [PATCH] RUYI: dt-bindings: PCI: sophgo,sg2044-pcie: Allow fewer than
+ five ranges
+
+Set an explicit minimum for ranges so the schema accepts the three
+windows used by SG2044 boards: I/O, non-prefetchable memory and
+prefetchable memory. Without minItems, schema processing requires the
+maximum of five entries.
+
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit c470cc1d51c00309445186eda6aca52076507a7e)
+---
+ Documentation/devicetree/bindings/pci/sophgo,sg2044-pcie.yaml | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/Documentation/devicetree/bindings/pci/sophgo,sg2044-pcie.yaml b/Documentation/devicetree/bindings/pci/sophgo,sg2044-pcie.yaml
+index ff1133bae3bac9dd4fe641847a28958bfb7dbced..acb57b0c7b4fd3507eb6cdac6e3db0945dd62181 100644
+--- a/Documentation/devicetree/bindings/pci/sophgo,sg2044-pcie.yaml
++++ b/Documentation/devicetree/bindings/pci/sophgo,sg2044-pcie.yaml
+@@ -72,6 +72,7 @@ properties:
+   msi-parent: true
+ 
+   ranges:
++    minItems: 1
+     maxItems: 5
+ 
+ required:

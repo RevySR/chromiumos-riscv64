@@ -1,0 +1,41 @@
+From c93e6bcf55e60d078c7b234df5b87dd2bb4296d0 Mon Sep 17 00:00:00 2001
+From: Inochi Amaoto <inochiama@gmail.com>
+Date: Mon, 14 Apr 2025 06:34:59 +0800
+Subject: [PATCH] UPSTREAM: dt-bindings: reset: sophgo: Add SG2044 bindings.
+
+The SG2044 shares the same reset controller as SG2042, so it
+is just enough to use the compatible string of SG2042 as a
+basis.
+
+Add compatible string for the reset controller of SG2044.
+
+Signed-off-by: Inochi Amaoto <inochiama@gmail.com>
+Acked-by: "Rob Herring (Arm)" <robh@kernel.org>
+Reviewed-by: Chen Wang <unicorn_wang@outlook.com>
+Link: https://lore.kernel.org/r/20250413223507.46480-6-inochiama@gmail.com
+Signed-off-by: Philipp Zabel <p.zabel@pengutronix.de>
+(cherry picked from commit 1c64de886b8893c0158097edd6ba08d527a2c97a)
+Signed-off-by: Han Gao <rabenda.cn@gmail.com>
+(cherry picked from commit 56a7fabee127a58c27c43ca84b2ee9097b07573c)
+---
+ .../devicetree/bindings/reset/sophgo,sg2042-reset.yaml     | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/Documentation/devicetree/bindings/reset/sophgo,sg2042-reset.yaml b/Documentation/devicetree/bindings/reset/sophgo,sg2042-reset.yaml
+index 76e1931f090829712cf60215f31f328e7fe878b0..1d1b84575960c3337d8c97818361f3e3eea90ee0 100644
+--- a/Documentation/devicetree/bindings/reset/sophgo,sg2042-reset.yaml
++++ b/Documentation/devicetree/bindings/reset/sophgo,sg2042-reset.yaml
+@@ -11,7 +11,12 @@ maintainers:
+ 
+ properties:
+   compatible:
+-    const: sophgo,sg2042-reset
++    oneOf:
++      - items:
++          - enum:
++              - sophgo,sg2044-reset
++          - const: sophgo,sg2042-reset
++      - const: sophgo,sg2042-reset
+ 
+   reg:
+     maxItems: 1

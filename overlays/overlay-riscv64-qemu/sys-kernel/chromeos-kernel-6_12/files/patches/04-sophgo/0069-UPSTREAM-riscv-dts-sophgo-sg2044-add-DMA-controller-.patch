@@ -1,0 +1,53 @@
+From 6aa24976b6cf762de8cd2b74a07a84820ba49ff3 Mon Sep 17 00:00:00 2001
+From: Inochi Amaoto <inochiama@gmail.com>
+Date: Mon, 9 Jun 2025 07:28:29 +0800
+Subject: [PATCH] UPSTREAM: riscv: dts: sophgo: sg2044: add DMA controller
+ device
+
+The DMA controller of SG2044 is a standard Synopsys IP, which is
+already supported by the kernel.
+
+Add DMA controller DT node for SG2044.
+
+Link: https://lore.kernel.org/r/20250608232836.784737-6-inochiama@gmail.com
+Signed-off-by: Inochi Amaoto <inochiama@gmail.com>
+Signed-off-by: Chen Wang <unicorn_wang@outlook.com>
+Signed-off-by: Chen Wang <wangchen20@iscas.ac.cn>
+(cherry picked from commit f88aa1f14c6bccd9a498f842ed16155fe3279b23)
+Signed-off-by: Han Gao <rabenda.cn@gmail.com>
+(cherry picked from commit f593873e0d6cdddb021a47ee98f32fea80c91f62)
+---
+ arch/riscv/boot/dts/sophgo/sg2044.dtsi | 20 ++++++++++++++++++++
+ 1 file changed, 20 insertions(+)
+
+diff --git a/arch/riscv/boot/dts/sophgo/sg2044.dtsi b/arch/riscv/boot/dts/sophgo/sg2044.dtsi
+index a25cbb78913d3c9219770c62b198e6eef717c0d5..a4d2f8a13cc3e2d111cdb88f24701d3a1945acbb 100644
+--- a/arch/riscv/boot/dts/sophgo/sg2044.dtsi
++++ b/arch/riscv/boot/dts/sophgo/sg2044.dtsi
+@@ -31,6 +31,26 @@ soc {
+ 		#size-cells = <2>;
+ 		ranges;
+ 
++		dmac0: dma-controller@7020000000 {
++			compatible = "snps,axi-dma-1.01a";
++			reg = <0x70 0x20000000 0x0 0x10000>;
++			#dma-cells = <1>;
++			clock-names = "core-clk", "cfgr-clk";
++			clocks = <&clk CLK_GATE_SYSDMA_AXI>,
++				 <&clk CLK_GATE_SYSDMA_AXI>;
++			dma-noncoherent;
++			interrupt-parent = <&intc>;
++			interrupts = <36 IRQ_TYPE_LEVEL_HIGH>;
++			dma-channels = <8>;
++			snps,priority = <0 1 2 3 4 5 6 7>;
++			snps,block-size = <4096 4096 4096 4096
++					   4096 4096 4096 4096>;
++			snps,dma-masters = <2>;
++			snps,data-width = <2>;
++			snps,axi-max-burst-len = <4>;
++			status = "disabled";
++		};
++
+ 		uart0: serial@7030000000 {
+ 			compatible = "sophgo,sg2044-uart", "snps,dw-apb-uart";
+ 			reg = <0x70 0x30000000 0x0 0x1000>;

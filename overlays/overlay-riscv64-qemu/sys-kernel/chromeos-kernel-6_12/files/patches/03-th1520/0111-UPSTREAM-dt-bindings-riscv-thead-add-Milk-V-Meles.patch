@@ -1,0 +1,37 @@
+From 5ed1c122cbafc0067eea9afe769b3a7cc9c9dfda Mon Sep 17 00:00:00 2001
+From: Han Gao <gaohan@iscas.ac.cn>
+Date: Thu, 1 Oct 2026 15:44:10 +0800
+Subject: [PATCH] UPSTREAM: dt-bindings: riscv: thead: add Milk-V Meles
+
+Document the Milk-V Meles board compatible with the TH1520 fallback.
+
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+Acked-by: Conor Dooley <conor.dooley@microchip.com>
+Reviewed-by: Drew Fustini <fustini@kernel.org>
+Link: https://patch.msgid.link/20261001-rv-meles-v2-1-c61052262f84@iscas.ac.cn
+Signed-off-by: Drew Fustini <fustini@kernel.org>
+(cherry picked from commit 2c8613ec65f47f745bcab346f7637817f47b157f)
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit 3932f2e4d49e04b6490d05c20780044eaa520555)
+---
+ Documentation/devicetree/bindings/riscv/thead.yaml | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/Documentation/devicetree/bindings/riscv/thead.yaml b/Documentation/devicetree/bindings/riscv/thead.yaml
+index 301912dcd290e60f816d380152591106de9415b4..e8170915f4d6d63fbc10a0e6863ea7d5000e3643 100644
+--- a/Documentation/devicetree/bindings/riscv/thead.yaml
++++ b/Documentation/devicetree/bindings/riscv/thead.yaml
+@@ -17,9 +17,11 @@ properties:
+     const: '/'
+   compatible:
+     oneOf:
+-      - description: BeagleV Ahead single board computer
++      - description: TH1520 single board computers
+         items:
+-          - const: beagle,beaglev-ahead
++          - enum:
++              - beagle,beaglev-ahead
++              - milkv,meles
+           - const: thead,th1520
+       - description: Sipeed Lichee Pi 4A board for the Sipeed Lichee Module 4A
+         items:

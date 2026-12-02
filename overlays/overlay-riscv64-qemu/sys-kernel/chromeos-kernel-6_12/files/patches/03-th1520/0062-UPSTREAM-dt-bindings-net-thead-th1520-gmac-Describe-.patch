@@ -1,0 +1,53 @@
+From 7ee90ff7ab8a3907628e6420c67396ec157dc134 Mon Sep 17 00:00:00 2001
+From: Yao Zi <ziyao@disroot.org>
+Date: Fri, 8 Aug 2025 09:36:54 +0000
+Subject: [PATCH] UPSTREAM: dt-bindings: net: thead,th1520-gmac: Describe APB
+ interface clock
+
+Besides ones for GMAC core and peripheral registers, the TH1520 GMAC
+requires one more clock for configuring APB glue registers. Describe
+it in the binding.
+
+Fixes: f920ce04c399 ("dt-bindings: net: Add T-HEAD dwmac support")
+Signed-off-by: Yao Zi <ziyao@disroot.org>
+Acked-by: Krzysztof Kozlowski <krzysztof.kozlowski@linaro.org>
+Reviewed-by: Drew Fustini <fustini@kernel.org>
+Link: https://patch.msgid.link/20250808093655.48074-3-ziyao@disroot.org
+Signed-off-by: Paolo Abeni <pabeni@redhat.com>
+
+(cherry picked from commit c8a9a619c072e9a45e9a9b4b035269427dc00aa8)
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit 714f619e87617e9074d02a91b92bf3c06efed0f6)
+---
+ .../devicetree/bindings/net/thead,th1520-gmac.yaml          | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/Documentation/devicetree/bindings/net/thead,th1520-gmac.yaml b/Documentation/devicetree/bindings/net/thead,th1520-gmac.yaml
+index 6d9de33037622692066e3dfece9f619e137c9ebd..b3492a9aa4effa73fadf92a63a76ba8bb65a8769 100644
+--- a/Documentation/devicetree/bindings/net/thead,th1520-gmac.yaml
++++ b/Documentation/devicetree/bindings/net/thead,th1520-gmac.yaml
+@@ -62,11 +62,13 @@ properties:
+     items:
+       - description: GMAC main clock
+       - description: Peripheral registers interface clock
++      - description: APB glue registers interface clock
+ 
+   clock-names:
+     items:
+       - const: stmmaceth
+       - const: pclk
++      - const: apb
+ 
+   interrupts:
+     items:
+@@ -88,8 +90,8 @@ examples:
+         compatible = "thead,th1520-gmac", "snps,dwmac-3.70a";
+         reg = <0xe7070000 0x2000>, <0xec003000 0x1000>;
+         reg-names = "dwmac", "apb";
+-        clocks = <&clk 1>, <&clk 2>;
+-        clock-names = "stmmaceth", "pclk";
++        clocks = <&clk 1>, <&clk 2>, <&clk 3>;
++        clock-names = "stmmaceth", "pclk", "apb";
+         interrupts = <66>;
+         interrupt-names = "macirq";
+         phy-mode = "rgmii-id";

@@ -1,0 +1,139 @@
+From 3640fc2e94148081299b05496098b807786c34ab Mon Sep 17 00:00:00 2001
+From: Inochi Amaoto <inochiama@gmail.com>
+Date: Thu, 14 Aug 2025 07:28:32 +0800
+Subject: [PATCH] UPSTREAM: PCI/MSI: Add startup/shutdown for per device
+ domains
+
+As the RISC-V PLIC cannot apply affinity settings without invoking
+irq_enable(), it will make the interrupt unavailble when used as an
+underlying interrupt chip for the MSI controller.
+
+Implement the irq_startup() and irq_shutdown() callbacks for the PCI MSI
+and MSI-X templates.
+
+For chips that specify MSI_FLAG_PCI_MSI_STARTUP_PARENT, the parent startup
+and shutdown functions are invoked. That allows the interrupt on the parent
+chip to be enabled if the interrupt has not been enabled during
+allocation. This is necessary for MSI controllers which use PLIC as
+underlying parent interrupt chip.
+
+Suggested-by: Thomas Gleixner <tglx@linutronix.de>
+Signed-off-by: Inochi Amaoto <inochiama@gmail.com>
+Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
+Tested-by: Chen Wang <unicorn_wang@outlook.com> # Pioneerbox
+Reviewed-by: Chen Wang <unicorn_wang@outlook.com>
+Acked-by: Bjorn Helgaas <bhelgaas@google.com>
+Link: https://lore.kernel.org/all/20250813232835.43458-3-inochiama@gmail.com
+
+(cherry picked from commit 54f45a30c0d0153d2be091ba2d683ab6db6d1d5b)
+Signed-off-by: Han Gao <rabenda.cn@gmail.com>
+(cherry picked from commit 787272dd7ce72e3ad0f62b207778e06a55e28603)
+---
+ drivers/pci/msi/irqdomain.c | 52 +++++++++++++++++++++++++++++++++++++
+ include/linux/msi.h         |  2 ++
+ 2 files changed, 54 insertions(+)
+
+diff --git a/drivers/pci/msi/irqdomain.c b/drivers/pci/msi/irqdomain.c
+index d7ba8795d60f81622744c58f44db6dada5e8d7e9..121d788bb92ec1e2f45e2687197684bfcd0a6fe3 100644
+--- a/drivers/pci/msi/irqdomain.c
++++ b/drivers/pci/msi/irqdomain.c
+@@ -148,6 +148,23 @@ static void pci_device_domain_set_desc(msi_alloc_info_t *arg, struct msi_desc *d
+ 	arg->hwirq = desc->msi_index;
+ }
+ 
++static void cond_shutdown_parent(struct irq_data *data)
++{
++	struct msi_domain_info *info = data->domain->host_data;
++
++	if (unlikely(info->flags & MSI_FLAG_PCI_MSI_STARTUP_PARENT))
++		irq_chip_shutdown_parent(data);
++}
++
++static unsigned int cond_startup_parent(struct irq_data *data)
++{
++	struct msi_domain_info *info = data->domain->host_data;
++
++	if (unlikely(info->flags & MSI_FLAG_PCI_MSI_STARTUP_PARENT))
++		return irq_chip_startup_parent(data);
++	return 0;
++}
++
+ static __always_inline void cond_mask_parent(struct irq_data *data)
+ {
+ 	struct msi_domain_info *info = data->domain->host_data;
+@@ -164,6 +181,23 @@ static __always_inline void cond_unmask_parent(struct irq_data *data)
+ 		irq_chip_unmask_parent(data);
+ }
+ 
++static void pci_irq_shutdown_msi(struct irq_data *data)
++{
++	struct msi_desc *desc = irq_data_get_msi_desc(data);
++
++	pci_msi_mask(desc, BIT(data->irq - desc->irq));
++	cond_shutdown_parent(data);
++}
++
++static unsigned int pci_irq_startup_msi(struct irq_data *data)
++{
++	struct msi_desc *desc = irq_data_get_msi_desc(data);
++	unsigned int ret = cond_startup_parent(data);
++
++	pci_msi_unmask(desc, BIT(data->irq - desc->irq));
++	return ret;
++}
++
+ static void pci_irq_mask_msi(struct irq_data *data)
+ {
+ 	struct msi_desc *desc = irq_data_get_msi_desc(data);
+@@ -194,6 +228,8 @@ static void pci_irq_unmask_msi(struct irq_data *data)
+ static const struct msi_domain_template pci_msi_template = {
+ 	.chip = {
+ 		.name			= "PCI-MSI",
++		.irq_startup		= pci_irq_startup_msi,
++		.irq_shutdown		= pci_irq_shutdown_msi,
+ 		.irq_mask		= pci_irq_mask_msi,
+ 		.irq_unmask		= pci_irq_unmask_msi,
+ 		.irq_write_msi_msg	= pci_msi_domain_write_msg,
+@@ -210,6 +246,20 @@ static const struct msi_domain_template pci_msi_template = {
+ 	},
+ };
+ 
++static void pci_irq_shutdown_msix(struct irq_data *data)
++{
++	pci_msix_mask(irq_data_get_msi_desc(data));
++	cond_shutdown_parent(data);
++}
++
++static unsigned int pci_irq_startup_msix(struct irq_data *data)
++{
++	unsigned int ret = cond_startup_parent(data);
++
++	pci_msix_unmask(irq_data_get_msi_desc(data));
++	return ret;
++}
++
+ static void pci_irq_mask_msix(struct irq_data *data)
+ {
+ 	pci_msix_mask(irq_data_get_msi_desc(data));
+@@ -233,6 +283,8 @@ static void pci_msix_prepare_desc(struct irq_domain *domain, msi_alloc_info_t *a
+ static const struct msi_domain_template pci_msix_template = {
+ 	.chip = {
+ 		.name			= "PCI-MSIX",
++		.irq_startup		= pci_irq_startup_msix,
++		.irq_shutdown		= pci_irq_shutdown_msix,
+ 		.irq_mask		= pci_irq_mask_msix,
+ 		.irq_unmask		= pci_irq_unmask_msix,
+ 		.irq_write_msi_msg	= pci_msi_domain_write_msg,
+diff --git a/include/linux/msi.h b/include/linux/msi.h
+index 0b539bd382b8a317ef2b1c9ce5a1fccd6bdf7e76..ec905909992259b3c9c7d3e4aa9b8894ecec310c 100644
+--- a/include/linux/msi.h
++++ b/include/linux/msi.h
+@@ -527,6 +527,8 @@ enum {
+ 	MSI_FLAG_PARENT_PM_DEV		= (1 << 8),
+ 	/* Support for parent mask/unmask */
+ 	MSI_FLAG_PCI_MSI_MASK_PARENT	= (1 << 9),
++	/* Support for parent startup/shutdown */
++	MSI_FLAG_PCI_MSI_STARTUP_PARENT	= (1 << 10),
+ 
+ 	/* Mask for the generic functionality */
+ 	MSI_GENERIC_FLAGS_MASK		= GENMASK(15, 0),

@@ -1,0 +1,37 @@
+From 66d5f73226f8a09a4c4da0092ea7e397b04580cc Mon Sep 17 00:00:00 2001
+From: Inochi Amaoto <inochiama@gmail.com>
+Date: Mon, 3 Mar 2025 14:56:48 +0800
+Subject: [PATCH] UPSTREAM: dt-bindings: dma: snps,dw-axi-dmac: Allow devices
+ to be marked as noncoherent
+
+A RISC-V platform can have both DMA coherent/noncoherent devices.
+Since the RISC-V architecture is marked coherent, devices should
+be marked as noncoherent when coherent devices exist.
+
+Add dma-noncoherent property for snps,dw-axi-dmac device. It will
+be used on SG2044, and it has other coherent devices.
+
+Signed-off-by: Inochi Amaoto <inochiama@gmail.com>
+Acked-by: Conor Dooley <conor.dooley@microchip.com>
+Link: https://lore.kernel.org/r/20250303065649.937233-1-inochiama@gmail.com
+Signed-off-by: Vinod Koul <vkoul@kernel.org>
+(cherry picked from commit 6ec29d4086ed8b951fa794ac6c0e7cd7ae3762d9)
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit 916ebaef52849092bf7a52cecd01566e25d6647d)
+---
+ Documentation/devicetree/bindings/dma/snps,dw-axi-dmac.yaml | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/Documentation/devicetree/bindings/dma/snps,dw-axi-dmac.yaml b/Documentation/devicetree/bindings/dma/snps,dw-axi-dmac.yaml
+index 525f5f3932f548b64a7f75a95afef6f24b2c2a7b..935735a59afd4752b21a84edc6e380a8a71f018b 100644
+--- a/Documentation/devicetree/bindings/dma/snps,dw-axi-dmac.yaml
++++ b/Documentation/devicetree/bindings/dma/snps,dw-axi-dmac.yaml
+@@ -59,6 +59,8 @@ properties:
+     minimum: 1
+     maximum: 8
+ 
++  dma-noncoherent: true
++
+   resets:
+     minItems: 1
+     maxItems: 2

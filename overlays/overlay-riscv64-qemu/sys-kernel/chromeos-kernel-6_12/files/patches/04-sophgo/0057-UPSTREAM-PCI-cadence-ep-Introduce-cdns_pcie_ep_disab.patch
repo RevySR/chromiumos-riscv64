@@ -1,0 +1,67 @@
+From f14605b14b65b6b76ddcad306c3063a367325db1 Mon Sep 17 00:00:00 2001
+From: Siddharth Vadapalli <s-vadapalli@ti.com>
+Date: Thu, 17 Apr 2025 18:14:07 +0530
+Subject: [PATCH] UPSTREAM: PCI: cadence-ep: Introduce cdns_pcie_ep_disable()
+ helper for cleanup
+
+Introduce the helper function cdns_pcie_ep_disable() which will undo the
+configuration performed by cdns_pcie_ep_setup(). Also, export it for use
+by the existing callers of cdns_pcie_ep_setup(), thereby allowing them
+to cleanup on their exit path.
+
+Signed-off-by: Siddharth Vadapalli <s-vadapalli@ti.com>
+Signed-off-by: Manivannan Sadhasivam <manivannan.sadhasivam@linaro.org>
+Signed-off-by: Bjorn Helgaas <bhelgaas@google.com>
+Reviewed-by: Manivannan Sadhasivam <manivannan.sadhasivam@linaro.org>
+Link: https://patch.msgid.link/20250417124408.2752248-4-s-vadapalli@ti.com
+(cherry picked from commit 3a4b05c9bae485d230560278a659e0830f96e28f)
+Signed-off-by: Han Gao <rabenda.cn@gmail.com>
+(cherry picked from commit 43600d1e26653d916af92c6fc70599b7e8e746bd)
+---
+ drivers/pci/controller/cadence/pcie-cadence-ep.c | 11 +++++++++++
+ drivers/pci/controller/cadence/pcie-cadence.h    |  5 +++++
+ 2 files changed, 16 insertions(+)
+
+diff --git a/drivers/pci/controller/cadence/pcie-cadence-ep.c b/drivers/pci/controller/cadence/pcie-cadence-ep.c
+index f5870dcf33f8ce3caa88ee9e3e1172d8d015167a..974174adaee01563bb4013d6c10c2da1cdd36b05 100644
+--- a/drivers/pci/controller/cadence/pcie-cadence-ep.c
++++ b/drivers/pci/controller/cadence/pcie-cadence-ep.c
+@@ -644,6 +644,17 @@ static const struct pci_epc_ops cdns_pcie_epc_ops = {
+ 	.get_features	= cdns_pcie_ep_get_features,
+ };
+ 
++void cdns_pcie_ep_disable(struct cdns_pcie_ep *ep)
++{
++	struct device *dev = ep->pcie.dev;
++	struct pci_epc *epc = to_pci_epc(dev);
++
++	pci_epc_deinit_notify(epc);
++	pci_epc_mem_free_addr(epc, ep->irq_phys_addr, ep->irq_cpu_addr,
++			      SZ_128K);
++	pci_epc_mem_exit(epc);
++}
++EXPORT_SYMBOL_GPL(cdns_pcie_ep_disable);
+ 
+ int cdns_pcie_ep_setup(struct cdns_pcie_ep *ep)
+ {
+diff --git a/drivers/pci/controller/cadence/pcie-cadence.h b/drivers/pci/controller/cadence/pcie-cadence.h
+index 68315cf04c4a3882edc2156770c4255e16a040d2..309282218a71699fc8323544ebc01cc38dd1f45f 100644
+--- a/drivers/pci/controller/cadence/pcie-cadence.h
++++ b/drivers/pci/controller/cadence/pcie-cadence.h
+@@ -555,11 +555,16 @@ static inline void __iomem *cdns_pci_map_bus(struct pci_bus *bus, unsigned int d
+ 
+ #if IS_ENABLED(CONFIG_PCIE_CADENCE_EP)
+ int cdns_pcie_ep_setup(struct cdns_pcie_ep *ep);
++void cdns_pcie_ep_disable(struct cdns_pcie_ep *ep);
+ #else
+ static inline int cdns_pcie_ep_setup(struct cdns_pcie_ep *ep)
+ {
+ 	return 0;
+ }
++
++static inline void cdns_pcie_ep_disable(struct cdns_pcie_ep *ep)
++{
++}
+ #endif
+ 
+ void cdns_pcie_detect_quiet_min_delay_set(struct cdns_pcie *pcie);

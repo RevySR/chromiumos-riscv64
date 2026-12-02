@@ -1,0 +1,60 @@
+From 9e944ae42e1de753ad80c90ff44aeb0bd38de302 Mon Sep 17 00:00:00 2001
+From: "Russell King (Oracle)" <rmk+kernel@armlinux.org.uk>
+Date: Fri, 21 Feb 2025 14:15:12 +0000
+Subject: [PATCH] UPSTREAM: net: stmmac: thead: use rgmii_clock() for RGMII
+ clock rate
+
+Switch to using rgmii_clock() to get the RGMII TXC rate, and calculate
+the divisor from the parent clock rate and the rate indicated by
+rgmii_clock().
+
+Signed-off-by: Russell King (Oracle) <rmk+kernel@armlinux.org.uk>
+Reviewed-by: Andrew Lunn <andrew@lunn.ch>
+Tested-by: Drew Fustini <drew@pdp7.com>
+Link: https://patch.msgid.link/E1tlTo8-004W3a-CO@rmk-PC.armlinux.org.uk
+Signed-off-by: Jakub Kicinski <kuba@kernel.org>
+(cherry picked from commit 171fd7cb153c4614d4132fbb135ef1c0855e330a)
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit 0f7b130de42ada76d659a62bcc2fb90c644e20ae)
+---
+ .../net/ethernet/stmicro/stmmac/dwmac-thead.c    | 16 +++++-----------
+ 1 file changed, 5 insertions(+), 11 deletions(-)
+
+diff --git a/drivers/net/ethernet/stmicro/stmmac/dwmac-thead.c b/drivers/net/ethernet/stmicro/stmmac/dwmac-thead.c
+index dce84ed184e9a10c1b99a960b0e741a129431639..7d2999c22c7c8c4965267cc7463f40a4e1cb7685 100644
+--- a/drivers/net/ethernet/stmicro/stmmac/dwmac-thead.c
++++ b/drivers/net/ethernet/stmicro/stmmac/dwmac-thead.c
+@@ -109,6 +109,7 @@ static void thead_dwmac_fix_speed(void *priv, unsigned int speed, unsigned int m
+ 	struct plat_stmmacenet_data *plat;
+ 	struct thead_dwmac *dwmac = priv;
+ 	unsigned long rate;
++	long tx_rate;
+ 	u32 div, reg;
+ 
+ 	plat = dwmac->plat;
+@@ -131,21 +132,14 @@ static void thead_dwmac_fix_speed(void *priv, unsigned int speed, unsigned int m
+ 
+ 		writel(0, dwmac->apb_base + GMAC_PLLCLK_DIV);
+ 
+-		switch (speed) {
+-		case SPEED_1000:
+-			div = rate / GMAC_GMII_RGMII_RATE;
+-			break;
+-		case SPEED_100:
+-			div = rate / GMAC_MII_RATE;
+-			break;
+-		case SPEED_10:
+-			div = rate * 10 / GMAC_MII_RATE;
+-			break;
+-		default:
++		tx_rate = rgmii_clock(speed);
++		if (tx_rate < 0) {
+ 			dev_err(dwmac->dev, "invalid speed %u\n", speed);
+ 			return;
+ 		}
+ 
++		div = rate / tx_rate;
++
+ 		reg = FIELD_PREP(GMAC_PLLCLK_DIV_EN, 1) |
+ 		      FIELD_PREP(GMAC_PLLCLK_DIV_NUM, div);
+ 		writel(reg, dwmac->apb_base + GMAC_PLLCLK_DIV);

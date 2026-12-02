@@ -1,0 +1,31 @@
+From 9639c68d122f8e21c967bf48982c8974ee95afcf Mon Sep 17 00:00:00 2001
+From: Inochi Amaoto <inochiama@gmail.com>
+Date: Mon, 14 Apr 2025 06:34:56 +0800
+Subject: [PATCH] UPSTREAM: dt-bindings: timer: Add Sophgo SG2044 ACLINT timer
+
+Like SG2042, SG2044 implements an enhanced ACLINT, so add necessary
+compatible string for SG2044 SoC.
+
+Signed-off-by: Inochi Amaoto <inochiama@gmail.com>
+Acked-by: Rob Herring (Arm) <robh@kernel.org>
+Link: https://lore.kernel.org/r/20250413223507.46480-3-inochiama@gmail.com
+Signed-off-by: Daniel Lezcano <daniel.lezcano@linaro.org>
+(cherry picked from commit f4cc1801987e4854870d98ed8a38db0b29298a30)
+Signed-off-by: Han Gao <rabenda.cn@gmail.com>
+(cherry picked from commit f3c646c715d3c742f3ce9449c2916ebf7ab80125)
+---
+ .../devicetree/bindings/timer/thead,c900-aclint-mtimer.yaml      | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/Documentation/devicetree/bindings/timer/thead,c900-aclint-mtimer.yaml b/Documentation/devicetree/bindings/timer/thead,c900-aclint-mtimer.yaml
+index 2e92bcdeb423abeca98da6868d5a116615c13bbc..4ed30efe40525f9e70b7f1b1dda1c833b0c3a40c 100644
+--- a/Documentation/devicetree/bindings/timer/thead,c900-aclint-mtimer.yaml
++++ b/Documentation/devicetree/bindings/timer/thead,c900-aclint-mtimer.yaml
+@@ -14,6 +14,7 @@ properties:
+     items:
+       - enum:
+           - sophgo,sg2042-aclint-mtimer
++          - sophgo,sg2044-aclint-mtimer
+       - const: thead,c900-aclint-mtimer
+ 
+   reg:

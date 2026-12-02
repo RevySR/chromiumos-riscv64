@@ -1,0 +1,40 @@
+From ab16721469704cbe32c96d2bdda0bf75bbff9c03 Mon Sep 17 00:00:00 2001
+From: Alexandre Ghiti <alexghiti@rivosinc.com>
+Date: Sun, 3 Nov 2024 15:51:52 +0100
+Subject: [PATCH] UPSTREAM: dt-bindings: riscv: Add Ziccrse ISA extension
+ description
+
+Add description for the Ziccrse ISA extension which was ratified in
+the riscv profiles specification v1.0.
+
+Signed-off-by: Alexandre Ghiti <alexghiti@rivosinc.com>
+Reviewed-by: Guo Ren <guoren@kernel.org>
+Acked-by: Conor Dooley <conor.dooley@microchip.com>
+Reviewed-by: Andrew Jones <ajones@ventanamicro.com>
+Reviewed-by: Andrea Parri <parri.andrea@gmail.com>
+Link: https://lore.kernel.org/r/20241103145153.105097-13-alexghiti@rivosinc.com
+Signed-off-by: Palmer Dabbelt <palmer@rivosinc.com>
+(cherry picked from commit 447b2afbcde16be43c9459507f48f5c602c121c0)
+Signed-off-by: Han Gao <rabenda.cn@gmail.com>
+(cherry picked from commit bb5faeff1d733b79340faf613f8e2231287205f5)
+---
+ Documentation/devicetree/bindings/riscv/extensions.yaml | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/Documentation/devicetree/bindings/riscv/extensions.yaml b/Documentation/devicetree/bindings/riscv/extensions.yaml
+index 0da77f7ae08d30788ea52ad73c5ebf032db0592b..f2d4abad6aa39cedd9c07e32ecdd67be84dc9b2e 100644
+--- a/Documentation/devicetree/bindings/riscv/extensions.yaml
++++ b/Documentation/devicetree/bindings/riscv/extensions.yaml
+@@ -290,6 +290,12 @@ properties:
+             in commit 64074bc ("Update version numbers for Zfh/Zfinx") of
+             riscv-isa-manual.
+ 
++        - const: ziccrse
++          description:
++            The standard Ziccrse extension which provides forward progress
++            guarantee on LR/SC sequences, as ratified in commit b1d806605f87
++            ("Updated to ratified state.") of the riscv profiles specification.
++
+         - const: zk
+           description:
+             The standard Zk Standard Scalar cryptography extension as ratified

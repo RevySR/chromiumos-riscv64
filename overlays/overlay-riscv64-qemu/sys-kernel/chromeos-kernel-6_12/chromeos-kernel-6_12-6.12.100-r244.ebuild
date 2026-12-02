@@ -41,6 +41,26 @@ DESCRIPTION="Chrome OS Linux Kernel 6.12"
 KEYWORDS="-* riscv"
 
 src_prepare() {
+	# The eclass applies the root-level LSM patch before calling default.
+	local -a PATCHES=( "${FILESDIR}"/patches/*/*.patch )
 	cros-kernel_src_prepare
 	cp -a "${FILESDIR}/riscv" chromeos/config/chromeos/ || die
+}
+
+src_compile() {
+	cros-kernel_src_compile
+	kmake dtbs
+}
+
+src_install() {
+	cros-kernel_src_install "$@"
+	if use buildtest; then
+		return 0
+	fi
+	local dtb build_dir
+	build_dir=$(cros-workon_get_build_dir)
+	while IFS= read -r dtb; do
+		install -Dm0644 "${build_dir}/arch/riscv/boot/dts/${dtb}" \
+			"${D}${1:-}/boot/dtbs/${dtb}" || die
+	done < "${FILESDIR}/riscv/board-dtbs"
 }

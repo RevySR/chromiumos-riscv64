@@ -1,0 +1,173 @@
+From b56ae937e6aae690681d9b66b9d59f83449cff2d Mon Sep 17 00:00:00 2001
+From: Icenowy Zheng <uwu@icenowy.me>
+Date: Fri, 19 Sep 2025 01:33:22 +0800
+Subject: [PATCH] UPSTREAM: driver: reset: th1520-aon: add driver for
+ poweroff/reboot via AON FW
+
+This driver implements poweroff/reboot support for T-Head TH1520 SoCs
+running the AON firmware by sending a message to the AON firmware's WDG
+part.
+
+This is a auxiliary device driver, and expects the AON channel to be
+passed via the platform_data of the auxiliary device.
+
+Signed-off-by: Icenowy Zheng <uwu@icenowy.me>
+Acked-by: Sebastian Reichel <sebastian.reichel@collabora.com>
+Signed-off-by: Ulf Hansson <ulf.hansson@linaro.org>
+(cherry picked from commit 2d81a24a74e577b0d34266059ff95f56150b40f9)
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit b287ea718fb5a4dbdc49935ab77982131618d016)
+---
+ MAINTAINERS                             |  1 +
+ drivers/power/reset/Kconfig             |  7 ++
+ drivers/power/reset/Makefile            |  1 +
+ drivers/power/reset/th1520-aon-reboot.c | 98 +++++++++++++++++++++++++
+ 4 files changed, 107 insertions(+)
+ create mode 100644 drivers/power/reset/th1520-aon-reboot.c
+
+diff --git a/MAINTAINERS b/MAINTAINERS
+index 039c2764906186e2ac1b697dff7eae53c8a246dd..162a31a87899d0e2f958f913df7f427a96a614ea 100644
+--- a/MAINTAINERS
++++ b/MAINTAINERS
+@@ -19933,6 +19933,7 @@ F:	drivers/mailbox/mailbox-th1520.c
+ F:	drivers/net/ethernet/stmicro/stmmac/dwmac-thead.c
+ F:	drivers/pinctrl/pinctrl-th1520.c
+ F:	drivers/pmdomain/thead/
++F:	drivers/power/reset/th1520-aon-reboot.c
+ F:	drivers/reset/reset-th1520.c
+ F:	include/dt-bindings/clock/thead,th1520-clk-ap.h
+ F:	include/dt-bindings/power/thead,th1520-power.h
+diff --git a/drivers/power/reset/Kconfig b/drivers/power/reset/Kconfig
+index f5fc33a8bf443164314f83d0f92fa0705606538c..5677ba0c52463ac0d309ff2bbcb81dcd62906203 100644
+--- a/drivers/power/reset/Kconfig
++++ b/drivers/power/reset/Kconfig
+@@ -216,6 +216,13 @@ config POWER_RESET_ST
+ 	help
+ 	  Reset support for STMicroelectronics boards.
+ 
++config POWER_RESET_TH1520_AON
++	tristate "T-Head TH1520 AON firmware poweroff and reset driver"
++	depends on TH1520_PM_DOMAINS
++	help
++	  This driver supports power-off and reset operations for T-Head
++	  TH1520 SoCs running the AON firmware.
++
+ config POWER_RESET_TPS65086
+ 	bool "TPS65086 restart driver"
+ 	depends on MFD_TPS65086
+diff --git a/drivers/power/reset/Makefile b/drivers/power/reset/Makefile
+index 10782d32e1da39f4b8b4566e8a885f2e13f65130..5b566e02ee4b318b9441628a61532178f391e2b0 100644
+--- a/drivers/power/reset/Makefile
++++ b/drivers/power/reset/Makefile
+@@ -24,6 +24,7 @@ obj-$(CONFIG_POWER_RESET_QNAP) += qnap-poweroff.o
+ obj-$(CONFIG_POWER_RESET_REGULATOR) += regulator-poweroff.o
+ obj-$(CONFIG_POWER_RESET_RESTART) += restart-poweroff.o
+ obj-$(CONFIG_POWER_RESET_ST) += st-poweroff.o
++obj-$(CONFIG_POWER_RESET_TH1520_AON) += th1520-aon-reboot.o
+ obj-$(CONFIG_POWER_RESET_TPS65086) += tps65086-restart.o
+ obj-$(CONFIG_POWER_RESET_VERSATILE) += arm-versatile-reboot.o
+ obj-$(CONFIG_POWER_RESET_VEXPRESS) += vexpress-poweroff.o
+diff --git a/drivers/power/reset/th1520-aon-reboot.c b/drivers/power/reset/th1520-aon-reboot.c
+new file mode 100644
+index 0000000000000000000000000000000000000000..ec249667a0ffd74829357d57b9e63c3524ea3759
+--- /dev/null
++++ b/drivers/power/reset/th1520-aon-reboot.c
+@@ -0,0 +1,98 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * T-HEAD TH1520 AON Firmware Reboot Driver
++ *
++ * Copyright (c) 2025 Icenowy Zheng <uwu@icenowy.me>
++ */
++
++#include <linux/auxiliary_bus.h>
++#include <linux/firmware/thead/thead,th1520-aon.h>
++#include <linux/module.h>
++#include <linux/notifier.h>
++#include <linux/of.h>
++#include <linux/reboot.h>
++#include <linux/slab.h>
++
++#define TH1520_AON_REBOOT_PRIORITY 200
++
++struct th1520_aon_msg_empty_body {
++	struct th1520_aon_rpc_msg_hdr hdr;
++	u16 reserved[12];
++} __packed __aligned(1);
++
++static int th1520_aon_pwroff_handler(struct sys_off_data *data)
++{
++	struct th1520_aon_chan *aon_chan = data->cb_data;
++	struct th1520_aon_msg_empty_body msg = {};
++
++	msg.hdr.svc = TH1520_AON_RPC_SVC_WDG;
++	msg.hdr.func = TH1520_AON_WDG_FUNC_POWER_OFF;
++	msg.hdr.size = TH1520_AON_RPC_MSG_NUM;
++
++	th1520_aon_call_rpc(aon_chan, &msg);
++
++	return NOTIFY_DONE;
++}
++
++static int th1520_aon_restart_handler(struct sys_off_data *data)
++{
++	struct th1520_aon_chan *aon_chan = data->cb_data;
++	struct th1520_aon_msg_empty_body msg = {};
++
++	msg.hdr.svc = TH1520_AON_RPC_SVC_WDG;
++	msg.hdr.func = TH1520_AON_WDG_FUNC_RESTART;
++	msg.hdr.size = TH1520_AON_RPC_MSG_NUM;
++
++	th1520_aon_call_rpc(aon_chan, &msg);
++
++	return NOTIFY_DONE;
++}
++
++static int th1520_aon_reboot_probe(struct auxiliary_device *adev,
++				  const struct auxiliary_device_id *id)
++{
++	struct device *dev = &adev->dev;
++	int ret;
++
++	/* Expect struct th1520_aon_chan to be passed via platform_data */
++	ret = devm_register_sys_off_handler(dev, SYS_OFF_MODE_POWER_OFF,
++					    TH1520_AON_REBOOT_PRIORITY,
++					    th1520_aon_pwroff_handler,
++					    adev->dev.platform_data);
++
++	if (ret) {
++		dev_err(dev, "Failed to register power off handler\n");
++		return ret;
++	}
++
++	ret = devm_register_sys_off_handler(dev, SYS_OFF_MODE_RESTART,
++					    TH1520_AON_REBOOT_PRIORITY,
++					    th1520_aon_restart_handler,
++					    adev->dev.platform_data);
++
++	if (ret) {
++		dev_err(dev, "Failed to register restart handler\n");
++		return ret;
++	}
++
++	return 0;
++}
++
++static const struct auxiliary_device_id th1520_aon_reboot_id_table[] = {
++	{ .name = "th1520_pm_domains.reboot" },
++	{},
++};
++MODULE_DEVICE_TABLE(auxiliary, th1520_aon_reboot_id_table);
++
++static struct auxiliary_driver th1520_aon_reboot_driver = {
++	.driver = {
++		.name = "th1520-aon-reboot",
++	},
++	.probe = th1520_aon_reboot_probe,
++	.id_table = th1520_aon_reboot_id_table,
++};
++module_auxiliary_driver(th1520_aon_reboot_driver);
++
++MODULE_AUTHOR("Icenowy Zheng <uwu@icenowy.me>");
++MODULE_DESCRIPTION("T-HEAD TH1520 AON-firmware-based reboot driver");
++MODULE_LICENSE("GPL");

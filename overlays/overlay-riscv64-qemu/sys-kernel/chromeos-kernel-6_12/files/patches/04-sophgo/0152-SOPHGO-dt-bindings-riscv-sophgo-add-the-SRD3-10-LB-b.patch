@@ -1,0 +1,31 @@
+From 569ac1589b47f0769c05ef0a55b23504a4d08d2f Mon Sep 17 00:00:00 2001
+From: Han Gao <gaohan@iscas.ac.cn>
+Date: Sun, 30 Aug 2026 00:59:35 +0800
+Subject: [PATCH] SOPHGO: dt-bindings: riscv: sophgo: add the SRD3-10-LB board
+
+The SRD3-10-LB variant disables C2C0 Wrapper1 and assigns the full
+128 GiB C2C0 window to Wrapper0 for large prefetchable BARs.
+
+Add its board compatible with SRD3-10 and SG2044 fallbacks.
+
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit 08a3e9ab0acfc101ab6dadfcd80c35a3e7868c29)
+---
+ Documentation/devicetree/bindings/riscv/sophgo.yaml | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/Documentation/devicetree/bindings/riscv/sophgo.yaml b/Documentation/devicetree/bindings/riscv/sophgo.yaml
+index e21b65938a65375eec536e6c59a5a18fed9a8ce5..ef00110c072a4c5fc9a7d6de159d086e9f5d9cc2 100644
+--- a/Documentation/devicetree/bindings/riscv/sophgo.yaml
++++ b/Documentation/devicetree/bindings/riscv/sophgo.yaml
+@@ -37,6 +37,10 @@ properties:
+               - sophgo,sg2042-evb-v1
+               - sophgo,sg2042-evb-v2
+           - const: sophgo,sg2042
++      - items:
++          - const: sophgo,srd3-10-lb
++          - const: sophgo,srd3-10
++          - const: sophgo,sg2044
+       - items:
+           - enum:
+               - sophgo,srd3-10

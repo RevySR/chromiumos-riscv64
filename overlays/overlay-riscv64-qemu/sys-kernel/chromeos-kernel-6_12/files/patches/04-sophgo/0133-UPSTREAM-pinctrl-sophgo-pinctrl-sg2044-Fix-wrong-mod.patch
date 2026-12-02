@@ -1,0 +1,31 @@
+From 21373f8953d768dd78f9ff2bb7aa9b598fbcb46d Mon Sep 17 00:00:00 2001
+From: Inochi Amaoto <inochiama@gmail.com>
+Date: Wed, 1 Apr 2026 08:35:50 +0800
+Subject: [PATCH] UPSTREAM: pinctrl: sophgo: pinctrl-sg2044: Fix wrong module
+ description
+
+Fix the SoC model in module description string, it should be
+sg2044 instead of sg2002.
+
+Fixes: 614a54cb5ac3 ("pinctrl: sophgo: add support for SG2044 SoC")
+Signed-off-by: Inochi Amaoto <inochiama@gmail.com>
+Reviewed-by: Chen Wang <unicorn_wang@outlook.com>
+Signed-off-by: Linus Walleij <linusw@kernel.org>
+(cherry picked from commit 7648112358a4207916d3e38bfee49f85552fe95f)
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit 23a3615cdb9eb89fcfdb35daeec1d2ccc8d1b07e)
+---
+ drivers/pinctrl/sophgo/pinctrl-sg2044.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/pinctrl/sophgo/pinctrl-sg2044.c b/drivers/pinctrl/sophgo/pinctrl-sg2044.c
+index b0c46d8954ca1a4f67ab07c2f969f720c1c3e93b..cf0b674c038f068e3b3e5a487f5130561cd41319 100644
+--- a/drivers/pinctrl/sophgo/pinctrl-sg2044.c
++++ b/drivers/pinctrl/sophgo/pinctrl-sg2044.c
+@@ -714,5 +714,5 @@ static struct platform_driver sg2044_pinctrl_driver = {
+ };
+ module_platform_driver(sg2044_pinctrl_driver);
+ 
+-MODULE_DESCRIPTION("Pinctrl driver for the SG2002 series SoC");
++MODULE_DESCRIPTION("Pinctrl driver for the SG2044 series SoC");
+ MODULE_LICENSE("GPL");

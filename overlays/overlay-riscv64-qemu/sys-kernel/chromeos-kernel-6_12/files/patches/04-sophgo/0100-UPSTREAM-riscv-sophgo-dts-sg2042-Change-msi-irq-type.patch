@@ -1,0 +1,32 @@
+From 503a023b04f5cd88215803b261d08a39d72c87a7 Mon Sep 17 00:00:00 2001
+From: Chen Wang <unicorn_wang@outlook.com>
+Date: Thu, 4 Sep 2025 11:00:37 +0800
+Subject: [PATCH] UPSTREAM: riscv: sophgo: dts: sg2042: Change msi irq type to
+ IRQ_TYPE_EDGE_RISING
+
+Fix msi irq type to be the correct type, although this field is not used yet.
+
+Signed-off-by: Chen Wang <unicorn_wang@outlook.com>
+Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
+Link: https://lore.kernel.org/all/831c1b650c575380d56ef3e2faed9bee278c9006.1756953919.git.unicorn_wang@outlook.com
+
+(cherry picked from commit a4bd4c330d5deaaa54db3a2ca4d2dd402d3a7248)
+Signed-off-by: Han Gao <rabenda.cn@gmail.com>
+(cherry picked from commit 1d673c606cb8020d158570032bd7280927880bb2)
+---
+ arch/riscv/boot/dts/sophgo/sg2042.dtsi | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/arch/riscv/boot/dts/sophgo/sg2042.dtsi b/arch/riscv/boot/dts/sophgo/sg2042.dtsi
+index b3e4d3c18fdcf94c2294a56ed6ad866fc59a6adb..6430c6e25c001765fedec860179e253d38b092d8 100644
+--- a/arch/riscv/boot/dts/sophgo/sg2042.dtsi
++++ b/arch/riscv/boot/dts/sophgo/sg2042.dtsi
+@@ -190,7 +190,7 @@ msi: msi-controller@7030010304 {
+ 			reg-names = "clr", "doorbell";
+ 			msi-controller;
+ 			#msi-cells = <0>;
+-			msi-ranges = <&intc 64 IRQ_TYPE_LEVEL_HIGH 32>;
++			msi-ranges = <&intc 64 IRQ_TYPE_EDGE_RISING 32>;
+ 		};
+ 
+ 		rpgate: clock-controller@7030010368 {

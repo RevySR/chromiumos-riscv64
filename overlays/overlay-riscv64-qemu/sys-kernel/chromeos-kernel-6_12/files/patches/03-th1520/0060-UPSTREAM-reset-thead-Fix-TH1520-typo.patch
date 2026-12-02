@@ -1,0 +1,31 @@
+From 1e2978f481a546dc3cfd362e2700648774b2fa46 Mon Sep 17 00:00:00 2001
+From: Drew Fustini <drew@pdp7.com>
+Date: Sun, 1 Jun 2025 11:08:26 -0700
+Subject: [PATCH] UPSTREAM: reset: thead: Fix TH1520 typo
+
+Fix trivial typo in the Kconfig entry for RESET_TH1520.
+
+Fixes: 4a65326311ab ("reset: thead: Add TH1520 reset controller driver")
+Signed-off-by: Drew Fustini <drew@pdp7.com>
+Link: https://lore.kernel.org/r/20250601181000.166088-1-drew@pdp7.com
+Signed-off-by: Philipp Zabel <p.zabel@pengutronix.de>
+(cherry picked from commit e73bfb4ca5229e09b20bd6b4543308b9a71f9426)
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit 339c0a518f777b7890cd401d95af272cd46621fd)
+---
+ drivers/reset/Kconfig | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/reset/Kconfig b/drivers/reset/Kconfig
+index 7a7becfd4468296ccf549e0268fe33822ac0e932..352c5a0b652638a76bc5ffc90af1c4bcb660ec7f 100644
+--- a/drivers/reset/Kconfig
++++ b/drivers/reset/Kconfig
+@@ -286,7 +286,7 @@ config RESET_SUNXI
+ 	  This enables the reset driver for Allwinner SoCs.
+ 
+ config RESET_TH1520
+-	tristate "T-HEAD 1520 reset controller"
++	tristate "T-HEAD TH1520 reset controller"
+ 	depends on ARCH_THEAD || COMPILE_TEST
+ 	select REGMAP_MMIO
+ 	help

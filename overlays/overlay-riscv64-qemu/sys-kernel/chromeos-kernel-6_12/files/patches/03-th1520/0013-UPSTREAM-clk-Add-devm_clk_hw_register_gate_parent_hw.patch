@@ -1,0 +1,49 @@
+From 0fde41408bda75b2ac05fbc7122634b2f22aa81e Mon Sep 17 00:00:00 2001
+From: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Date: Fri, 1 Nov 2024 11:57:13 +0200
+Subject: [PATCH] UPSTREAM: clk: Add devm_clk_hw_register_gate_parent_hw()
+
+Add devm_clk_hw_register_gate_parent_hw() macro to allow registering
+devres managed gate clocks providing struct clk_hw object as parent.
+
+Reviewed-by: Geert Uytterhoeven <geert+renesas@glider.be>
+Acked-by: Stephen Boyd <sboyd@kernel.org>
+Signed-off-by: Claudiu Beznea <claudiu.beznea.uj@bp.renesas.com>
+Link: https://lore.kernel.org/20241101095720.2247815-3-claudiu.beznea.uj@bp.renesas.com
+Signed-off-by: Geert Uytterhoeven <geert+renesas@glider.be>
+(cherry picked from commit e1ef630c56d36770e180f0d0bf7b61b5289f5c48)
+Signed-off-by: Han Gao <rabenda.cn@gmail.com>
+(cherry picked from commit bc219f247b2a68dfd1644415cd0d9d6c350a7898)
+---
+ include/linux/clk-provider.h | 18 ++++++++++++++++++
+ 1 file changed, 18 insertions(+)
+
+diff --git a/include/linux/clk-provider.h b/include/linux/clk-provider.h
+index 7e43caabb54b901d68484b86c8349febfe12ba0f..28cf7d103e922546e5eb0ca5e3fda89cfde3e03e 100644
+--- a/include/linux/clk-provider.h
++++ b/include/linux/clk-provider.h
+@@ -622,6 +622,24 @@ struct clk *clk_register_gate(struct device *dev, const char *name,
+ 	__devm_clk_hw_register_gate((dev), NULL, (name), (parent_name), NULL, \
+ 			       NULL, (flags), (reg), (bit_idx),		      \
+ 			       (clk_gate_flags), (lock))
++/**
++ * devm_clk_hw_register_gate_parent_hw - register a gate clock with the clock
++ * framework
++ * @dev: device that is registering this clock
++ * @name: name of this clock
++ * @parent_hw: pointer to parent clk
++ * @flags: framework-specific flags for this clock
++ * @reg: register address to control gating of this clock
++ * @bit_idx: which bit in the register controls gating of this clock
++ * @clk_gate_flags: gate-specific flags for this clock
++ * @lock: shared register lock for this clock
++ */
++#define devm_clk_hw_register_gate_parent_hw(dev, name, parent_hw, flags,      \
++					    reg, bit_idx, clk_gate_flags,     \
++					    lock)			      \
++	__devm_clk_hw_register_gate((dev), NULL, (name), NULL, (parent_hw),   \
++				    NULL, (flags), (reg), (bit_idx),	      \
++				    (clk_gate_flags), (lock))
+ /**
+  * devm_clk_hw_register_gate_parent_data - register a gate clock with the
+  * clock framework

@@ -1,0 +1,115 @@
+From 9d83b6a350e9096a24ad68b9ee0aeee67fa0a063 Mon Sep 17 00:00:00 2001
+From: Michal Wilczynski <m.wilczynski@samsung.com>
+Date: Thu, 3 Apr 2025 11:44:23 +0200
+Subject: [PATCH] UPSTREAM: dt-bindings: clock: thead: Add TH1520 VO clock
+ controller
+
+Add device tree bindings for the TH1520 Video Output (VO) subsystem
+clock controller. The VO sub-system manages clock gates for multimedia
+components including HDMI, MIPI, and GPU.
+
+Document the VIDEO_PLL requirements for the VO clock controller, which
+receives its input from the AP clock controller. The VIDEO_PLL is a
+Silicon Creations Sigma-Delta (integer) PLL typically running at 792 MHz
+with maximum FOUTVCO of 2376 MHz.
+
+This binding complements the existing AP sub-system clock controller
+which manages CPU, DPU, GMAC and TEE PLLs.
+
+Reviewed-by: Krzysztof Kozlowski <krzysztof.kozlowski@linaro.org>
+Acked-by: Conor Dooley <conor.dooley@microchip.com>
+Signed-off-by: Michal Wilczynski <m.wilczynski@samsung.com>
+Reviewed-by: Drew Fustini <drew@pdp7.com>
+Signed-off-by: Drew Fustini <drew@pdp7.com>
+(cherry picked from commit 1b4bb451f3adeb7e5fb86c09cd83609638964b68)
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit 41a9bd2a7c3a89a3e10a975574acdf38560ebe74)
+---
+ .../bindings/clock/thead,th1520-clk-ap.yaml   | 17 ++++++++--
+ .../dt-bindings/clock/thead,th1520-clk-ap.h   | 34 +++++++++++++++++++
+ 2 files changed, 48 insertions(+), 3 deletions(-)
+
+diff --git a/Documentation/devicetree/bindings/clock/thead,th1520-clk-ap.yaml b/Documentation/devicetree/bindings/clock/thead,th1520-clk-ap.yaml
+index 0129bd0ba4b3fe7d99fc838c021e1a041caee162..9d058c00ab3d59110f5e576986758bac1f9d9c21 100644
+--- a/Documentation/devicetree/bindings/clock/thead,th1520-clk-ap.yaml
++++ b/Documentation/devicetree/bindings/clock/thead,th1520-clk-ap.yaml
+@@ -8,7 +8,8 @@ title: T-HEAD TH1520 AP sub-system clock controller
+ 
+ description: |
+   The T-HEAD TH1520 AP sub-system clock controller configures the
+-  CPU, DPU, GMAC and TEE PLLs.
++  CPU, DPU, GMAC and TEE PLLs. Additionally the VO subsystem configures
++  the clock gates for the HDMI, MIPI and the GPU.
+ 
+   SoC reference manual
+   https://openbeagle.org/beaglev-ahead/beaglev-ahead/-/blob/main/docs/TH1520%20System%20User%20Manual.pdf
+@@ -20,14 +21,24 @@ maintainers:
+ 
+ properties:
+   compatible:
+-    const: thead,th1520-clk-ap
++    enum:
++      - thead,th1520-clk-ap
++      - thead,th1520-clk-vo
+ 
+   reg:
+     maxItems: 1
+ 
+   clocks:
+     items:
+-      - description: main oscillator (24MHz)
++      - description: |
++          One input clock:
++          - For "thead,th1520-clk-ap": the clock input must be the 24 MHz
++            main oscillator.
++          - For "thead,th1520-clk-vo": the clock input must be the VIDEO_PLL,
++            which is configured by the AP clock controller. According to the
++            TH1520 manual, VIDEO_PLL is a Silicon Creations Sigma-Delta PLL
++            (integer PLL) typically running at 792 MHz (FOUTPOSTDIV), with
++            a maximum FOUTVCO of 2376 MHz.
+ 
+   "#clock-cells":
+     const: 1
+diff --git a/include/dt-bindings/clock/thead,th1520-clk-ap.h b/include/dt-bindings/clock/thead,th1520-clk-ap.h
+index a199784b351243ed624496a96421043e1171e04c..09a9aa7b3ab19a8f73c40931ff9cec5b7645d83a 100644
+--- a/include/dt-bindings/clock/thead,th1520-clk-ap.h
++++ b/include/dt-bindings/clock/thead,th1520-clk-ap.h
+@@ -93,4 +93,38 @@
+ #define CLK_SRAM3		83
+ #define CLK_PLL_GMAC_100M	84
+ #define CLK_UART_SCLK		85
++
++/* VO clocks */
++#define CLK_AXI4_VO_ACLK		0
++#define CLK_GPU_MEM			1
++#define CLK_GPU_CORE			2
++#define CLK_GPU_CFG_ACLK		3
++#define CLK_DPU_PIXELCLK0		4
++#define CLK_DPU_PIXELCLK1		5
++#define CLK_DPU_HCLK			6
++#define CLK_DPU_ACLK			7
++#define CLK_DPU_CCLK			8
++#define CLK_HDMI_SFR			9
++#define CLK_HDMI_PCLK			10
++#define CLK_HDMI_CEC			11
++#define CLK_MIPI_DSI0_PCLK		12
++#define CLK_MIPI_DSI1_PCLK		13
++#define CLK_MIPI_DSI0_CFG		14
++#define CLK_MIPI_DSI1_CFG		15
++#define CLK_MIPI_DSI0_REFCLK		16
++#define CLK_MIPI_DSI1_REFCLK		17
++#define CLK_HDMI_I2S			18
++#define CLK_X2H_DPU1_ACLK		19
++#define CLK_X2H_DPU_ACLK		20
++#define CLK_AXI4_VO_PCLK		21
++#define CLK_IOPMP_VOSYS_DPU_PCLK	22
++#define CLK_IOPMP_VOSYS_DPU1_PCLK	23
++#define CLK_IOPMP_VOSYS_GPU_PCLK	24
++#define CLK_IOPMP_DPU1_ACLK		25
++#define CLK_IOPMP_DPU_ACLK		26
++#define CLK_IOPMP_GPU_ACLK		27
++#define CLK_MIPIDSI0_PIXCLK		28
++#define CLK_MIPIDSI1_PIXCLK		29
++#define CLK_HDMI_PIXCLK			30
++
+ #endif

@@ -1,0 +1,36 @@
+From 3c5561cf425f1800651b493e557940645d847998 Mon Sep 17 00:00:00 2001
+From: Chen Wang <unicorn_wang@outlook.com>
+Date: Wed, 12 Feb 2025 17:42:02 +0800
+Subject: [PATCH] UPSTREAM: riscv: sophgo: dts: add pwm-fan for Milk-V Pioneer
+
+Milk-V Pioneer uses fan as cooling-device, and speed of the fan is
+controlled by the first channel of pwm controller of SG2042.
+
+Signed-off-by: Chen Wang <unicorn_wang@outlook.com>
+Link: https://lore.kernel.org/r/dd23362328f77dd91aa9354848bbb0abad0f554b.1739351437.git.unicorn_wang@outlook.com
+Signed-off-by: Inochi Amaoto <inochiama@gmail.com>
+(cherry picked from commit 62cdf0a06dd5a650e4ca95b6f3a13daa48cf517a)
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit 85d3cef72b8cdcdd6ee4dff02cd5ee7c7a269f37)
+---
+ arch/riscv/boot/dts/sophgo/sg2042-milkv-pioneer.dts | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/arch/riscv/boot/dts/sophgo/sg2042-milkv-pioneer.dts b/arch/riscv/boot/dts/sophgo/sg2042-milkv-pioneer.dts
+index be596d01ff8d33bcdbe431d9731a55ee190ad5b3..74c997ed8283a2c8c31a80dc33389d1e6f2d7374 100644
+--- a/arch/riscv/boot/dts/sophgo/sg2042-milkv-pioneer.dts
++++ b/arch/riscv/boot/dts/sophgo/sg2042-milkv-pioneer.dts
+@@ -73,6 +73,13 @@ &uart0 {
+ };
+ 
+ / {
++	pwmfan: pwm-fan {
++		compatible = "pwm-fan";
++		cooling-levels = <103 128 179 230 255>;
++		pwms = <&pwm 0 40000 0>;
++		#cooling-cells = <2>;
++	};
++
+ 	thermal-zones {
+ 		soc-thermal {
+ 			polling-delay-passive = <1000>;

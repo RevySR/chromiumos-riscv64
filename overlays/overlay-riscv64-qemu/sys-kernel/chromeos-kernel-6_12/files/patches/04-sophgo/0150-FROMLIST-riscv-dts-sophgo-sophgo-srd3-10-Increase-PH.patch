@@ -1,0 +1,37 @@
+From f7abc0aef6913c43e64eb7d8f32e7ff9e7f41fe4 Mon Sep 17 00:00:00 2001
+From: Han Gao <gaohan@iscas.ac.cn>
+Date: Tue, 1 Dec 2026 05:21:35 +0800
+Subject: [PATCH] FROMLIST: riscv: dts: sophgo: sophgo-srd3-10: Increase PHY
+ reset deassert delay
+
+The YT8531 PHY on SRD3-10 is not always ready 10 ms after its reset is
+released. When phylib configures the RGMII delays at that point, MDIO
+reads can still return 0xffff and the RX delay stays at its reset
+value. After the interface is reopened, the link comes up at 1 Gbit/s
+but received traffic is broken.
+
+Increase reset-deassert-us to 50 ms so that the PHY is ready before its
+registers are accessed.
+
+Fixes: 2c7ef3dc129f ("riscv: dts: sophgo: sg2044: Add ethernet control device")
+Cc: stable@vger.kernel.org
+Link: https://lore.kernel.org/r/20261201-srd3-10-phy-reset-v1-1-8ed7d97ee80c@iscas.ac.cn
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit 50e38b19b1ad2a423dcf2d92b344543a10ede215)
+---
+ arch/riscv/boot/dts/sophgo/sg2044-sophgo-srd3-10.dts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/arch/riscv/boot/dts/sophgo/sg2044-sophgo-srd3-10.dts b/arch/riscv/boot/dts/sophgo/sg2044-sophgo-srd3-10.dts
+index 2f9fca6bd110771a838b06a8c172689166b76199..61acb3d400dbbe6db3f0626b2ca360efa674cdc2 100644
+--- a/arch/riscv/boot/dts/sophgo/sg2044-sophgo-srd3-10.dts
++++ b/arch/riscv/boot/dts/sophgo/sg2044-sophgo-srd3-10.dts
+@@ -51,7 +51,7 @@ phy0: phy@0 {
+ 			reg = <0>;
+ 			reset-gpios = <&porta 28 GPIO_ACTIVE_LOW>;
+ 			reset-assert-us = <10000>;
+-			reset-deassert-us = <10000>;
++			reset-deassert-us = <50000>;
+ 			rx-internal-delay-ps = <2050>;
+ 		};
+ 	};

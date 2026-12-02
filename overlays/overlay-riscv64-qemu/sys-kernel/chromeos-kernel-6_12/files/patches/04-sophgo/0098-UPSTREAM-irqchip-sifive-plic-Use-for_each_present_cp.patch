@@ -1,0 +1,42 @@
+From 6e449e00f05b1cd3482834b87759b0d830d193fd Mon Sep 17 00:00:00 2001
+From: Fushuai Wang <wangfushuai@baidu.com>
+Date: Mon, 11 Aug 2025 14:47:01 +0800
+Subject: [PATCH] UPSTREAM: irqchip/sifive-plic: Use for_each_present_cpu()
+ instead of for_each_cpu()
+
+Replace the open coded for_each_cpu(cpu, cpu_present_mask) loop with the
+more readable and equivalent for_each_present_cpu(cpu) macro.
+
+Signed-off-by: Fushuai Wang <wangfushuai@baidu.com>
+Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
+Link: https://lore.kernel.org/all/20250811064701.2906-1-wangfushuai@baidu.com
+
+(cherry picked from commit b92ff23b12046f70f7f41f1e57e77c498dec35d7)
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit e4ca0fe16eec6c5401e9eaea8a4c0b1ce4a3e042)
+---
+ drivers/irqchip/irq-sifive-plic.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/irqchip/irq-sifive-plic.c b/drivers/irqchip/irq-sifive-plic.c
+index b58b3cd807d40c5fc4d677c24643da273e62584d..0799c15c745d460a1bcb757f3594c55f08393787 100644
+--- a/drivers/irqchip/irq-sifive-plic.c
++++ b/drivers/irqchip/irq-sifive-plic.c
+@@ -265,7 +265,7 @@ static int plic_irq_suspend(void)
+ 			     readl(priv->regs + PRIORITY_BASE + i * PRIORITY_PER_ID));
+ 	}
+ 
+-	for_each_cpu(cpu, cpu_present_mask) {
++	for_each_present_cpu(cpu) {
+ 		struct plic_handler *handler = per_cpu_ptr(&plic_handlers, cpu);
+ 
+ 		if (!handler->present)
+@@ -298,7 +298,7 @@ static void plic_irq_resume(void)
+ 		       priv->regs + PRIORITY_BASE + i * PRIORITY_PER_ID);
+ 	}
+ 
+-	for_each_cpu(cpu, cpu_present_mask) {
++	for_each_present_cpu(cpu) {
+ 		struct plic_handler *handler = per_cpu_ptr(&plic_handlers, cpu);
+ 
+ 		if (!handler->present)

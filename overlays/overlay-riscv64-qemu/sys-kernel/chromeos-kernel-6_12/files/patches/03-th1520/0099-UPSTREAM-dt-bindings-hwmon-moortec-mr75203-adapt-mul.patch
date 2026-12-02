@@ -1,0 +1,49 @@
+From 4f2895f97a2044a202ed110e23c2bc4aac4646fc Mon Sep 17 00:00:00 2001
+From: Icenowy Zheng <zhengxingda@iscas.ac.cn>
+Date: Tue, 10 Mar 2026 00:24:56 +0800
+Subject: [PATCH] UPSTREAM: dt-bindings: hwmon: moortec,mr75203: adapt
+ multipleOf for T-Head TH1520
+
+The G and J coefficients provided by T-Head TH1520 manual (which calls
+them A and C coefficients and calls H coefficient in the binding as B)
+have 1/100 degree Celsius precision (the values are 42.74 and -0.16
+respectively), however the binding currently only allows coefficients as
+precise as 100 milli-Celsius (1/10 degree Celsius).
+
+Change the multipleOf value of these two coefficients to 10 (in the unit
+of milli-Celsius) to satisfy the need of TH1520.
+
+Signed-off-by: Icenowy Zheng <zhengxingda@iscas.ac.cn>
+Reviewed-by: Drew Fustini <fustini@kernel.org>
+Acked-by: Conor Dooley <conor.dooley@microchip.com>
+Link: https://lore.kernel.org/r/20260309162457.4128205-2-zhengxingda@iscas.ac.cn
+Signed-off-by: Guenter Roeck <linux@roeck-us.net>
+(cherry picked from commit 967ee29c103a44c6e584a5e37401968a69e54a0c)
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit 01b838b9afa792d94a464d5dc13751fb6516e7d5)
+---
+ Documentation/devicetree/bindings/hwmon/moortec,mr75203.yaml | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/Documentation/devicetree/bindings/hwmon/moortec,mr75203.yaml b/Documentation/devicetree/bindings/hwmon/moortec,mr75203.yaml
+index 56db2292f062dfd45781d03bfeda71f216c29284..7d57c2934a8a19b018eb97bb89db32b872aa431a 100644
+--- a/Documentation/devicetree/bindings/hwmon/moortec,mr75203.yaml
++++ b/Documentation/devicetree/bindings/hwmon/moortec,mr75203.yaml
+@@ -105,7 +105,7 @@ properties:
+       G coefficient for temperature equation.
+       Default for series 5 = 60000
+       Default for series 6 = 57400
+-    multipleOf: 100
++    multipleOf: 10
+     minimum: 1000
+     $ref: /schemas/types.yaml#/definitions/uint32
+ 
+@@ -131,7 +131,7 @@ properties:
+       J coefficient for temperature equation.
+       Default for series 5 = -100
+       Default for series 6 = 0
+-    multipleOf: 100
++    multipleOf: 10
+     maximum: 0
+     $ref: /schemas/types.yaml#/definitions/int32
+ 

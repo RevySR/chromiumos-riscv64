@@ -1,0 +1,110 @@
+From 6e6f69ddd713772e0fd7bd3c0f1cc195a0caa0a9 Mon Sep 17 00:00:00 2001
+From: "Russell King (Oracle)" <rmk+kernel@armlinux.org.uk>
+Date: Wed, 17 Sep 2025 16:12:42 +0100
+Subject: [PATCH] UPSTREAM: net: stmmac: thead: convert to use phy_interface
+
+dwmac-thead supports either MII or RGMII interface modes only.
+
+None of the DTS files set "mac-mode", so mac_interface will be
+identical to phy_interface.
+
+Convert dwmac-thead to use phy_interface when determining the
+interface mode rather than mac_interface.
+
+Also convert the error prints to use phy_modes() so that we get a
+meaningful string rather than a number for the interface mode.
+
+Signed-off-by: Russell King (Oracle) <rmk+kernel@armlinux.org.uk>
+Link: https://patch.msgid.link/E1uytpq-00000006H2q-0ajY@rmk-PC.armlinux.org.uk
+Signed-off-by: Jakub Kicinski <kuba@kernel.org>
+(cherry picked from commit 3a94ecdf1afb527753830c5ad65e45149629724d)
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit fe91e0033af543737ef488ab675dbde294e8d61b)
+---
+ .../net/ethernet/stmicro/stmmac/dwmac-thead.c | 24 +++++++++----------
+ 1 file changed, 12 insertions(+), 12 deletions(-)
+
+diff --git a/drivers/net/ethernet/stmicro/stmmac/dwmac-thead.c b/drivers/net/ethernet/stmicro/stmmac/dwmac-thead.c
+index 6c6c49e4b66fae853c67c79aa8957fe4bfb14ffa..a3378046b061e9a06aac25d796161200c4574bbf 100644
+--- a/drivers/net/ethernet/stmicro/stmmac/dwmac-thead.c
++++ b/drivers/net/ethernet/stmicro/stmmac/dwmac-thead.c
+@@ -56,7 +56,7 @@ static int thead_dwmac_set_phy_if(struct plat_stmmacenet_data *plat)
+ 	struct thead_dwmac *dwmac = plat->bsp_priv;
+ 	u32 phyif;
+ 
+-	switch (plat->mac_interface) {
++	switch (plat->phy_interface) {
+ 	case PHY_INTERFACE_MODE_MII:
+ 		phyif = PHY_INTF_MII_GMII;
+ 		break;
+@@ -67,8 +67,8 @@ static int thead_dwmac_set_phy_if(struct plat_stmmacenet_data *plat)
+ 		phyif = PHY_INTF_RGMII;
+ 		break;
+ 	default:
+-		dev_err(dwmac->dev, "unsupported phy interface %d\n",
+-			plat->mac_interface);
++		dev_err(dwmac->dev, "unsupported phy interface %s\n",
++			phy_modes(plat->phy_interface));
+ 		return -EINVAL;
+ 	}
+ 
+@@ -81,7 +81,7 @@ static int thead_dwmac_set_txclk_dir(struct plat_stmmacenet_data *plat)
+ 	struct thead_dwmac *dwmac = plat->bsp_priv;
+ 	u32 txclk_dir;
+ 
+-	switch (plat->mac_interface) {
++	switch (plat->phy_interface) {
+ 	case PHY_INTERFACE_MODE_MII:
+ 		txclk_dir = TXCLK_DIR_INPUT;
+ 		break;
+@@ -92,8 +92,8 @@ static int thead_dwmac_set_txclk_dir(struct plat_stmmacenet_data *plat)
+ 		txclk_dir = TXCLK_DIR_OUTPUT;
+ 		break;
+ 	default:
+-		dev_err(dwmac->dev, "unsupported phy interface %d\n",
+-			plat->mac_interface);
++		dev_err(dwmac->dev, "unsupported phy interface %s\n",
++			phy_modes(plat->phy_interface));
+ 		return -EINVAL;
+ 	}
+ 
+@@ -112,7 +112,7 @@ static int thead_set_clk_tx_rate(void *bsp_priv, struct clk *clk_tx_i,
+ 
+ 	plat = dwmac->plat;
+ 
+-	switch (plat->mac_interface) {
++	switch (plat->phy_interface) {
+ 	/* For MII, rxc/txc is provided by phy */
+ 	case PHY_INTERFACE_MODE_MII:
+ 		return 0;
+@@ -143,8 +143,8 @@ static int thead_set_clk_tx_rate(void *bsp_priv, struct clk *clk_tx_i,
+ 		return 0;
+ 
+ 	default:
+-		dev_err(dwmac->dev, "unsupported phy interface %d\n",
+-			plat->mac_interface);
++		dev_err(dwmac->dev, "unsupported phy interface %s\n",
++			phy_modes(plat->phy_interface));
+ 		return -EINVAL;
+ 	}
+ }
+@@ -154,7 +154,7 @@ static int thead_dwmac_enable_clk(struct plat_stmmacenet_data *plat)
+ 	struct thead_dwmac *dwmac = plat->bsp_priv;
+ 	u32 reg, div;
+ 
+-	switch (plat->mac_interface) {
++	switch (plat->phy_interface) {
+ 	case PHY_INTERFACE_MODE_MII:
+ 		reg = GMAC_RX_CLK_EN | GMAC_TX_CLK_EN;
+ 		break;
+@@ -177,8 +177,8 @@ static int thead_dwmac_enable_clk(struct plat_stmmacenet_data *plat)
+ 		break;
+ 
+ 	default:
+-		dev_err(dwmac->dev, "unsupported phy interface %d\n",
+-			plat->mac_interface);
++		dev_err(dwmac->dev, "unsupported phy interface %s\n",
++			phy_modes(plat->phy_interface));
+ 		return -EINVAL;
+ 	}
+ 

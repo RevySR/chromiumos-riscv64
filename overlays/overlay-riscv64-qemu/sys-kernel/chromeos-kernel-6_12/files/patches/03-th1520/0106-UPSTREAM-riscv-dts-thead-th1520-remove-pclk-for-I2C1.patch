@@ -1,0 +1,46 @@
+From 2723a5fa7d4cae2fedf0a50fa42c13b80c1b6569 Mon Sep 17 00:00:00 2001
+From: Icenowy Zheng <zhengxingda@iscas.ac.cn>
+Date: Tue, 14 Jul 2026 15:45:11 +0800
+Subject: [PATCH] UPSTREAM: riscv: dts: thead: th1520: remove pclk for I2C1
+
+The I2C1 node added previously to the th1520.dtsi file has two clocks
+set -- one "ref" clock (CLK_I2C1) and one "pclk" (CLK_PERI_APB_PCLK).
+
+However, the CLK_I2C1 clock is just a clock gate with the
+CLK_PERI_APB_PCLK clock as its input. In addition, when it's gated,
+reading registers from the I2C controller returns fixed value (the last
+read value) for all registers. These facts indicate that the CLK_I2C1
+clock is the true APB clock fed into the I2C controller instead of a
+dedicated reference clock.
+
+Leave only the CLK_I2C1 clock as the `clocks` property of the I2C1
+device node and remove `clock-names` property, which represents the I2C
+controller only takes a single clock both as the APB clock and the
+reference clock.
+
+Fixes: 2f60e3516330 ("riscv: dts: thead: Add TH1520 I2C1 controller")
+Signed-off-by: Icenowy Zheng <zhengxingda@iscas.ac.cn>
+Reviewed-by: Drew Fustini <fustini@kernel.org>
+Link: https://lore.kernel.org/r/20260714074515.1959352-2-zhengxingda@iscas.ac.cn
+Signed-off-by: Drew Fustini <fustini@kernel.org>
+(cherry picked from commit 5ed8cdb56cd90859e0c7f269b4a7c2b1571419b2)
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit 1c816447774c726e0361d4e782555f1193fb2d3b)
+---
+ arch/riscv/boot/dts/thead/th1520.dtsi | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/arch/riscv/boot/dts/thead/th1520.dtsi b/arch/riscv/boot/dts/thead/th1520.dtsi
+index 4d7483d46cb0a97e985e0494ac84411418b3ccf9..4c7a4d98cb746b6a083da86858d239269206de1d 100644
+--- a/arch/riscv/boot/dts/thead/th1520.dtsi
++++ b/arch/riscv/boot/dts/thead/th1520.dtsi
+@@ -405,8 +405,7 @@ i2c1: i2c@ffe7f24000 {
+ 			compatible = "thead,th1520-i2c", "snps,designware-i2c";
+ 			reg = <0xff 0xe7f24000 0x0 0x4000>;
+ 			interrupts = <45 IRQ_TYPE_LEVEL_HIGH>;
+-			clocks = <&clk CLK_I2C1>, <&clk CLK_PERI_APB_PCLK>;
+-			clock-names = "ref", "pclk";
++			clocks = <&clk CLK_I2C1>;
+ 			#address-cells = <1>;
+ 			#size-cells = <0>;
+ 			status = "disabled";

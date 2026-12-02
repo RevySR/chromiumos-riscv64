@@ -1,0 +1,85 @@
+From 44c916afa113448b44514f06056ab0932006d2ff Mon Sep 17 00:00:00 2001
+From: Inochi Amaoto <inochiama@gmail.com>
+Date: Tue, 8 Jul 2025 14:40:49 +0800
+Subject: [PATCH] UPSTREAM: dt-bindings: net: sophgo,sg2044-dwmac: Add support
+ for Sophgo SG2042 dwmac
+
+The GMAC IP on SG2042 is a standard Synopsys DesignWare MAC
+(version 5.00a) with tx clock.
+
+Add necessary compatible string for this device.
+
+Signed-off-by: Inochi Amaoto <inochiama@gmail.com>
+Tested-by: Han Gao <rabenda.cn@gmail.com>
+Acked-by: Conor Dooley <conor.dooley@microchip.com>
+Link: https://patch.msgid.link/20250708064052.507094-2-inochiama@gmail.com
+Signed-off-by: Jakub Kicinski <kuba@kernel.org>
+(cherry picked from commit e281c48a7336e2f6dd4cd30e1cee4c0592af6c62)
+Signed-off-by: Han Gao <rabenda.cn@gmail.com>
+(cherry picked from commit f4fa2db878f7ffe1e49e843164d09885862c2ea8)
+---
+ Documentation/devicetree/bindings/net/snps,dwmac.yaml |  4 ++++
+ .../devicetree/bindings/net/sophgo,sg2044-dwmac.yaml  | 11 ++++++++---
+ 2 files changed, 12 insertions(+), 3 deletions(-)
+
+diff --git a/Documentation/devicetree/bindings/net/snps,dwmac.yaml b/Documentation/devicetree/bindings/net/snps,dwmac.yaml
+index 0fe206ce91ef931a09038ffca6233b0d474d7257..1b085b39decc209a17d17d001a8bdbaf1b8fecfa 100644
+--- a/Documentation/devicetree/bindings/net/snps,dwmac.yaml
++++ b/Documentation/devicetree/bindings/net/snps,dwmac.yaml
+@@ -29,6 +29,7 @@ select:
+           - snps,dwmac-4.00
+           - snps,dwmac-4.10a
+           - snps,dwmac-4.20a
++          - snps,dwmac-5.00a
+           - snps,dwmac-5.10a
+           - snps,dwmac-5.20
+           - snps,dwmac-5.30a
+@@ -94,11 +95,13 @@ properties:
+         - snps,dwmac-4.00
+         - snps,dwmac-4.10a
+         - snps,dwmac-4.20a
++        - snps,dwmac-5.00a
+         - snps,dwmac-5.10a
+         - snps,dwmac-5.20
+         - snps,dwmac-5.30a
+         - snps,dwxgmac
+         - snps,dwxgmac-2.10
++        - sophgo,sg2042-dwmac
+         - sophgo,sg2044-dwmac
+         - starfive,jh7100-dwmac
+         - starfive,jh7110-dwmac
+@@ -629,6 +632,7 @@ allOf:
+                 - snps,dwmac-4.00
+                 - snps,dwmac-4.10a
+                 - snps,dwmac-4.20a
++                - snps,dwmac-5.00a
+                 - snps,dwmac-5.10a
+                 - snps,dwmac-5.20
+                 - snps,dwmac-5.30a
+diff --git a/Documentation/devicetree/bindings/net/sophgo,sg2044-dwmac.yaml b/Documentation/devicetree/bindings/net/sophgo,sg2044-dwmac.yaml
+index 4dd2dc9c678b70120e7fe7d64d9c1963264ba690..112b0b2a15249edfed0c2aa64778deb8d2f56150 100644
+--- a/Documentation/devicetree/bindings/net/sophgo,sg2044-dwmac.yaml
++++ b/Documentation/devicetree/bindings/net/sophgo,sg2044-dwmac.yaml
+@@ -15,14 +15,19 @@ select:
+       contains:
+         enum:
+           - sophgo,sg2044-dwmac
++          - sophgo,sg2042-dwmac
+   required:
+     - compatible
+ 
+ properties:
+   compatible:
+-    items:
+-      - const: sophgo,sg2044-dwmac
+-      - const: snps,dwmac-5.30a
++    oneOf:
++      - items:
++          - const: sophgo,sg2042-dwmac
++          - const: snps,dwmac-5.00a
++      - items:
++          - const: sophgo,sg2044-dwmac
++          - const: snps,dwmac-5.30a
+ 
+   reg:
+     maxItems: 1

@@ -11,5 +11,5 @@ exec "$root/scripts/sdk" /bin/bash -ec '
     clang --version
     ld.lld --version
     make O="$out" olddefconfig
-    make O="$out" -j"$1" Image
+    make O="$out" -j"$1" Image dtbs
 ' build-sdk-kernel "${JOBS:-$(nproc)}"

@@ -1,0 +1,65 @@
+From 7ee0d92dcd2f2c76de003836777d2884609ff759 Mon Sep 17 00:00:00 2001
+From: Han Gao <gaohan@iscas.ac.cn>
+Date: Sun, 30 Aug 2026 01:01:54 +0800
+Subject: [PATCH] SOPHGO: riscv: dts: sophgo: add the SRD3-10-LB device tree
+
+Some GPGPU cards require a prefetchable BAR larger than the stock
+C2C0 layout can provide.
+
+Add an SRD3-10-LB variant that disables C2C0 Wrapper1 and assigns the
+full 128 GiB C2C0 window to Wrapper0. Move its config, IO and Mem32
+windows below 4 GiB, matching the corresponding EDK2 platform.
+
+Keep the packed Linux PCI domain numbering inherited from SRD3-10.
+
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit c82beb121c3dd5915e5aa714057d4c77a5332e86)
+---
+ arch/riscv/boot/dts/sophgo/Makefile           |  1 +
+ .../dts/sophgo/sg2044-sophgo-srd3-10-lb.dts   | 28 +++++++++++++++++++
+ 2 files changed, 29 insertions(+)
+ create mode 100644 arch/riscv/boot/dts/sophgo/sg2044-sophgo-srd3-10-lb.dts
+
+diff --git a/arch/riscv/boot/dts/sophgo/Makefile b/arch/riscv/boot/dts/sophgo/Makefile
+index c88eadc6cf99d7c8d5b664abafe965a757e6e0bc..517533f00ae02402b45341ea873b6257cae05a12 100644
+--- a/arch/riscv/boot/dts/sophgo/Makefile
++++ b/arch/riscv/boot/dts/sophgo/Makefile
+@@ -5,3 +5,4 @@ dtb-$(CONFIG_ARCH_SOPHGO) += sg2042-milkv-pioneer.dtb
+ dtb-$(CONFIG_ARCH_SOPHGO) += sg2044-sophgo-srd3-10.dtb
+ dtb-$(CONFIG_ARCH_SOPHGO) += sg2042-evb-v1.dtb
+ dtb-$(CONFIG_ARCH_SOPHGO) += sg2042-evb-v2.dtb
++dtb-$(CONFIG_ARCH_SOPHGO) += sg2044-sophgo-srd3-10-lb.dtb
+diff --git a/arch/riscv/boot/dts/sophgo/sg2044-sophgo-srd3-10-lb.dts b/arch/riscv/boot/dts/sophgo/sg2044-sophgo-srd3-10-lb.dts
+new file mode 100644
+index 0000000000000000000000000000000000000000..2e71b7db3ee34d8430128de87be0a039b9d1e331
+--- /dev/null
++++ b/arch/riscv/boot/dts/sophgo/sg2044-sophgo-srd3-10-lb.dts
+@@ -0,0 +1,28 @@
++// SPDX-License-Identifier: (GPL-2.0 OR MIT)
++/*
++ * Copyright (C) 2026 Han Gao <gaohan@iscas.ac.cn>
++ */
++
++/dts-v1/;
++
++#include "sg2044-sophgo-srd3-10.dts"
++
++/ {
++	model = "Sophgo SG2044 SRD3-10-LB";
++	compatible = "sophgo,srd3-10-lb", "sophgo,srd3-10",
++		     "sophgo,sg2044";
++};
++
++&pcie0 {
++	status = "disabled";
++};
++
++&pcie1 {
++	reg = <0x6c 0x00400000 0x0 0x00001000>,
++	      <0x6c 0x00700000 0x0 0x00004000>,
++	      <0x00 0x40000000 0x0 0x00001000>,
++	      <0x6c 0x00780000 0x0 0x00001000>;
++	ranges = <0x01000000 0x00 0x00000000 0x00 0x50000000 0x00 0x00100000>,
++		 <0x02000000 0x00 0x58000000 0x00 0x58000000 0x00 0x08000000>,
++		 <0x43000000 0x40 0x00000000 0x40 0x00000000 0x20 0x00000000>;
++};

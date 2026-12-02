@@ -1,0 +1,75 @@
+From 6f07e9119651f952012653d3116e1f48e2cd45b8 Mon Sep 17 00:00:00 2001
+From: Emil Renner Berthing <emil.renner.berthing@canonical.com>
+Date: Mon, 14 Oct 2024 10:54:21 -0700
+Subject: [PATCH] UPSTREAM: riscv: dts: thead: Add Lichee Pi 4M GPIO line names
+
+Add names for the GPIO00-GPIO14 lines of the SO-DIMM module.
+
+Acked-by: Linus Walleij <linus.walleij@linaro.org>
+Tested-by: Thomas Bonnefille <thomas.bonnefille@bootlin.com>
+Signed-off-by: Emil Renner Berthing <emil.renner.berthing@canonical.com>
+Signed-off-by: Drew Fustini <dfustini@tenstorrent.com>
+(cherry picked from commit 3893d1bfe0dc6210aa2cd9eb1dcd8f751dbc15a4)
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit 2b4ed35215b51f89dd01fcf16dddc22d24cf3000)
+---
+ .../dts/thead/th1520-lichee-module-4a.dtsi    | 39 +++++++++++++++++++
+ 1 file changed, 39 insertions(+)
+
+diff --git a/arch/riscv/boot/dts/thead/th1520-lichee-module-4a.dtsi b/arch/riscv/boot/dts/thead/th1520-lichee-module-4a.dtsi
+index 78977bdbbe3d31a081e1df1b14788ce1ff905daf..724d9645471df915ca24f1d2690af403ade4d0c5 100644
+--- a/arch/riscv/boot/dts/thead/th1520-lichee-module-4a.dtsi
++++ b/arch/riscv/boot/dts/thead/th1520-lichee-module-4a.dtsi
+@@ -25,6 +25,12 @@ &osc_32k {
+ 	clock-frequency = <32768>;
+ };
+ 
++&aogpio {
++	gpio-line-names = "", "", "",
++			  "GPIO00",
++			  "GPIO04";
++};
++
+ &dmac0 {
+ 	status = "okay";
+ };
+@@ -39,6 +45,39 @@ &emmc {
+ 	status = "okay";
+ };
+ 
++&gpio0 {
++	gpio-line-names = "", "", "", "", "", "", "", "", "", "",
++			  "", "", "", "", "", "", "", "", "", "",
++			  "", "", "", "",
++			  "GPIO07",
++			  "GPIO08",
++			  "",
++			  "GPIO01",
++			  "GPIO02";
++};
++
++&gpio1 {
++	gpio-line-names = "", "", "",
++			  "GPIO11",
++			  "GPIO12",
++			  "GPIO13",
++			  "GPIO14",
++			  "", "", "", "", "", "", "", "", "", "",
++			  "", "", "", "", "",
++			  "GPIO06";
++};
++
++&gpio2 {
++	gpio-line-names = "GPIO03",
++			  "GPIO05";
++};
++
++&gpio3 {
++	gpio-line-names = "", "",
++			  "GPIO09",
++			  "GPIO10";
++};
++
+ &sdio0 {
+ 	bus-width = <4>;
+ 	max-frequency = <198000000>;

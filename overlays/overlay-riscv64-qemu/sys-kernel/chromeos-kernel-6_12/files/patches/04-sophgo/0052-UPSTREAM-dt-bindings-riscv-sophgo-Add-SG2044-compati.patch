@@ -1,0 +1,37 @@
+From 21f5686a9d9d0bfaac3b9a7e61c2ddc751527590 Mon Sep 17 00:00:00 2001
+From: Inochi Amaoto <inochiama@gmail.com>
+Date: Mon, 14 Apr 2025 06:35:03 +0800
+Subject: [PATCH] UPSTREAM: dt-bindings: riscv: sophgo: Add SG2044 compatible
+ string
+
+Add compatible string for the Sophgo SG2044 SoC and the SRD3-10
+board.
+
+Acked-by: Rob Herring (Arm) <robh@kernel.org>
+Reviewed-by: Chen Wang <unicorn_wang@outlook.com>
+Link: https://lore.kernel.org/r/20250413223507.46480-10-inochiama@gmail.com
+Signed-off-by: Inochi Amaoto <inochiama@gmail.com>
+Signed-off-by: Chen Wang <unicorn_wang@outlook.com>
+Signed-off-by: Chen Wang <wangchen20@iscas.ac.cn>
+(cherry picked from commit 22db96e4abc925596750f10b8b4b9a9fba403970)
+Signed-off-by: Han Gao <rabenda.cn@gmail.com>
+(cherry picked from commit 9d5ab906c7ff75e50b3f8ec459f10bb46540ac4e)
+---
+ Documentation/devicetree/bindings/riscv/sophgo.yaml | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/Documentation/devicetree/bindings/riscv/sophgo.yaml b/Documentation/devicetree/bindings/riscv/sophgo.yaml
+index a14cb10ff3f0745acad72e904bbbc660210095c7..b4c4d7a7d7addd5011ac033119c333d5dcab6f5e 100644
+--- a/Documentation/devicetree/bindings/riscv/sophgo.yaml
++++ b/Documentation/devicetree/bindings/riscv/sophgo.yaml
+@@ -35,6 +35,10 @@ properties:
+           - enum:
+               - milkv,pioneer
+           - const: sophgo,sg2042
++      - items:
++          - enum:
++              - sophgo,srd3-10
++          - const: sophgo,sg2044
+ 
+ additionalProperties: true
+ 

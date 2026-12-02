@@ -1,0 +1,69 @@
+From 996ea56e567b6dca934c421eb47eb611560d8ef0 Mon Sep 17 00:00:00 2001
+From: Chen Wang <unicorn_wang@outlook.com>
+Date: Wed, 12 Feb 2025 17:42:23 +0800
+Subject: [PATCH] UPSTREAM: riscv: sophgo: dts: add cooling maps for Milk-V
+ Pioneer
+
+The normal operating temperature range of SG2042 is -20 degrees
+Celsius ~ 85 degrees Celsius.
+
+Simultaneously monitor soc temperature and board temperature to
+improve redundancy and safety.
+
+Signed-off-by: Chen Wang <unicorn_wang@outlook.com>
+Link: https://lore.kernel.org/r/5a36a2784d97ed7b1e06777cb0c3c14fe9185e99.1739351437.git.unicorn_wang@outlook.com
+Signed-off-by: Inochi Amaoto <inochiama@gmail.com>
+(cherry picked from commit f047a9285f9f3fd5c0d5ae53af350b8b619e470a)
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit a3a89d8dbdd810f857d99cf77b9c2532942dd579)
+---
+ .../boot/dts/sophgo/sg2042-milkv-pioneer.dts  | 29 +++++++++++++++++++
+ 1 file changed, 29 insertions(+)
+
+diff --git a/arch/riscv/boot/dts/sophgo/sg2042-milkv-pioneer.dts b/arch/riscv/boot/dts/sophgo/sg2042-milkv-pioneer.dts
+index 74c997ed8283a2c8c31a80dc33389d1e6f2d7374..34645a5f6038389cd00d4940947c6bb71d39ec6f 100644
+--- a/arch/riscv/boot/dts/sophgo/sg2042-milkv-pioneer.dts
++++ b/arch/riscv/boot/dts/sophgo/sg2042-milkv-pioneer.dts
+@@ -111,6 +111,28 @@ soc_hot: soc-hot {
+ 					type = "hot";
+ 				};
+ 			};
++
++			cooling-maps {
++				map0 {
++					trip = <&soc_active1>;
++					cooling-device = <&pwmfan 0 1>;
++				};
++
++				map1 {
++					trip = <&soc_active2>;
++					cooling-device = <&pwmfan 1 2>;
++				};
++
++				map2 {
++					trip = <&soc_active3>;
++					cooling-device = <&pwmfan 2 3>;
++				};
++
++				map3 {
++					trip = <&soc_hot>;
++					cooling-device = <&pwmfan 3 4>;
++				};
++			};
+ 		};
+ 
+ 		board-thermal {
+@@ -125,6 +147,13 @@ board_active: board-active {
+ 					type = "active";
+ 				};
+ 			};
++
++			cooling-maps {
++				map4 {
++					trip = <&board_active>;
++					cooling-device = <&pwmfan 3 4>;
++				};
++			};
+ 		};
+ 	};
+ };

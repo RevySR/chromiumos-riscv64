@@ -1,0 +1,38 @@
+From 8861ea74cd934c33ba657eba1a3846dd5479d3c6 Mon Sep 17 00:00:00 2001
+From: Vladimir Kondratiev <vladimir.kondratiev@mobileye.com>
+Date: Thu, 12 Jun 2025 17:39:11 +0300
+Subject: [PATCH] UPSTREAM: irqchip/aclint-sswi: Remove unneeded includes
+
+None of them are required for building the driver.
+
+Signed-off-by: Vladimir Kondratiev <vladimir.kondratiev@mobileye.com>
+Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
+Link: https://lore.kernel.org/all/20250612143911.3224046-8-vladimir.kondratiev@mobileye.com
+
+(cherry picked from commit 93406e374295ad25ab06104f734459cd25ce7134)
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit 9447c5c0a1eb001e6d8e28b3acb14400c9c19cde)
+---
+ drivers/irqchip/irq-aclint-sswi.c | 6 ------
+ 1 file changed, 6 deletions(-)
+
+diff --git a/drivers/irqchip/irq-aclint-sswi.c b/drivers/irqchip/irq-aclint-sswi.c
+index 0131194d4847b1a46b21e3ebbbd0351ea6751c3d..d9f28c02c6d4addb21dbf284aea4fc69a21c4e3d 100644
+--- a/drivers/irqchip/irq-aclint-sswi.c
++++ b/drivers/irqchip/irq-aclint-sswi.c
+@@ -7,15 +7,9 @@
+ 
+ #include <linux/cpu.h>
+ #include <linux/interrupt.h>
+-#include <linux/io.h>
+-#include <linux/irq.h>
+ #include <linux/irqchip.h>
+ #include <linux/irqchip/chained_irq.h>
+-#include <linux/module.h>
+-#include <linux/of.h>
+ #include <linux/of_address.h>
+-#include <linux/of_irq.h>
+-#include <linux/pci.h>
+ #include <linux/spinlock.h>
+ #include <linux/smp.h>
+ #include <linux/string_choices.h>

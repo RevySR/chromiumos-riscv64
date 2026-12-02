@@ -1,0 +1,87 @@
+From ad291fd13e0ecc92a96da13fb94cab9565247ec8 Mon Sep 17 00:00:00 2001
+From: Icenowy Zheng <zhengxingda@iscas.ac.cn>
+Date: Tue, 14 Jul 2026 15:45:13 +0800
+Subject: [PATCH] BACKPORT: riscv: dts: thead: lpi4a: sort nodes
+
+Although "D", "H" and "I" are earlier in the alphabet than "P", the DPU,
+HDMI and I2C1 nodes were added after PADCTRL nodes in the Lichee Pi 4A
+device tree; in addition the PADCTRL1 node is placed before the
+PADCTRL0 one.
+
+Sort the nodes in this device tree.
+
+Link: https://lore.kernel.org/r/20260714074515.1959352-4-zhengxingda@iscas.ac.cn
+Reviewed-by: Drew Fustini <fustini@kernel.org>
+Signed-off-by: Icenowy Zheng <zhengxingda@iscas.ac.cn>
+Signed-off-by: Drew Fustini <fustini@kernel.org>
+(cherry picked from commit c8f71218e9ac1a01fd355eabe62957df17d13b83)
+[Han Gao: HDMI is not enabled for the Lichee Pi 4A in this tree; leave
+ the &dpu, &hdmi and &hdmi_out_port nodes out of the sorted list.]
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit 87a93d890c41c143fdcd4bd73679a18f15cb21df)
+---
+ .../boot/dts/thead/th1520-lichee-pi-4a.dts    | 44 +++++++++----------
+ 1 file changed, 22 insertions(+), 22 deletions(-)
+
+diff --git a/arch/riscv/boot/dts/thead/th1520-lichee-pi-4a.dts b/arch/riscv/boot/dts/thead/th1520-lichee-pi-4a.dts
+index 274e4d401de7cf8a7aa435d056c12444e5d03d15..710d3f07e64198228268b5dc61874b07cf4cd0e4 100644
+--- a/arch/riscv/boot/dts/thead/th1520-lichee-pi-4a.dts
++++ b/arch/riscv/boot/dts/thead/th1520-lichee-pi-4a.dts
+@@ -92,17 +92,17 @@ fan: pwm-fan {
+ 
+ };
+ 
+-&padctrl1_apsys {
+-	i2c1_pins: i2c1-0 {
+-		i2c-pins {
+-			pins = "I2C1_SCL", "I2C1_SDA";
+-			function = "i2c";
+-			bias-pull-up = <2100>;
+-			drive-strength = <7>;
+-			input-enable;
+-			input-schmitt-enable;
+-			slew-rate = <0>;
+-		};
++&i2c1 {
++	clock-frequency = <400000>;
++	pinctrl-names = "default";
++	pinctrl-0 = <&i2c1_pins>;
++	status = "okay";
++
++	ioexp2: gpio@18 {
++		compatible = "nxp,pca9557";
++		reg = <0x18>;
++		gpio-controller;
++		#gpio-cells = <2>;
+ 	};
+ };
+ 
+@@ -142,17 +142,17 @@ rx-pins {
+ 	};
+ };
+ 
+-&i2c1 {
+-	clock-frequency = <400000>;
+-	pinctrl-names = "default";
+-	pinctrl-0 = <&i2c1_pins>;
+-	status = "okay";
+-
+-	ioexp2: gpio@18 {
+-		compatible = "nxp,pca9557";
+-		reg = <0x18>;
+-		gpio-controller;
+-		#gpio-cells = <2>;
++&padctrl1_apsys {
++	i2c1_pins: i2c1-0 {
++		i2c-pins {
++			pins = "I2C1_SCL", "I2C1_SDA";
++			function = "i2c";
++			bias-pull-up = <2100>;
++			drive-strength = <7>;
++			input-enable;
++			input-schmitt-enable;
++			slew-rate = <0>;
++		};
+ 	};
+ };
+ 

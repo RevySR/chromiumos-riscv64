@@ -1,0 +1,38 @@
+From c0cca0bf6f0111c86972f56d027ab55499b49cb0 Mon Sep 17 00:00:00 2001
+From: Icenowy Zheng <zhengxingda@iscas.ac.cn>
+Date: Tue, 17 Nov 2026 13:24:56 +0800
+Subject: [PATCH] FROMLIST: dt-bindings: mfd: syscon: add T-Head TH1520
+ compatibles
+
+T-Head TH1520 has multiple system controllers for the "subsystems" on
+the chip.
+
+Add them to the syscon binding.
+
+Acked-by: Krzysztof Kozlowski <krzysztof.kozlowski@oss.qualcomm.com>
+Signed-off-by: Icenowy Zheng <zhengxingda@iscas.ac.cn>
+Link: https://lore.kernel.org/r/20261117052456.3747585-1-zhengxingda@iscas.ac.cn
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit 9e3bb0632e643a100399e673c333a12294a39243)
+---
+ Documentation/devicetree/bindings/mfd/syscon.yaml | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/Documentation/devicetree/bindings/mfd/syscon.yaml b/Documentation/devicetree/bindings/mfd/syscon.yaml
+index cc9b17ad69f23d7b9202e845110e5a870b3a4aa8..ee10e5adfe9538a844ae48013024aa49ae3a49be 100644
+--- a/Documentation/devicetree/bindings/mfd/syscon.yaml
++++ b/Documentation/devicetree/bindings/mfd/syscon.yaml
+@@ -214,6 +214,13 @@ properties:
+           - ti,j784s4-pcie-ctrl
+           - ti,keystone-pllctrl
+       - const: syscon
++              - thead,th1520-syscon-ao
++              - thead,th1520-syscon-ap
++              - thead,th1520-syscon-dsp
++              - thead,th1520-syscon-misc
++              - thead,th1520-syscon-vi
++              - thead,th1520-syscon-vo
++              - thead,th1520-syscon-vp
+ 
+   reg:
+     maxItems: 1

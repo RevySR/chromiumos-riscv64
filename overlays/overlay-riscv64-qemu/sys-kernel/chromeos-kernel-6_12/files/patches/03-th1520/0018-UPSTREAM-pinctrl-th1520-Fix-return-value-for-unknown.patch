@@ -1,0 +1,33 @@
+From 1896837aa93b6f5acb0b5b4b193ae2f67aa36626 Mon Sep 17 00:00:00 2001
+From: Drew Fustini <dfustini@tenstorrent.com>
+Date: Tue, 8 Oct 2024 18:16:46 -0700
+Subject: [PATCH] UPSTREAM: pinctrl: th1520: Fix return value for unknown pin
+ error
+
+Fix th1520_pinctrl_dt_node_to_map() to set the return value before
+jumping to free_configs when an unknown pin error occurs.
+
+Reported-by: Dan Carpenter <dan.carpenter@linaro.org>
+Closes: https://lore.kernel.org/r/202410022336.xyWlV0Tf-lkp@intel.com/
+Signed-off-by: Drew Fustini <dfustini@tenstorrent.com>
+Link: https://lore.kernel.org/20241008-th1520-pinctrl-fixes-v3-1-5b60db446a49@tenstorrent.com
+Signed-off-by: Linus Walleij <linus.walleij@linaro.org>
+(cherry picked from commit 7027e36f55f663c2248e8a2d67b94e34cab0ac7f)
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit 95891c5fb62efc0450aabe8dbfd175c060892a76)
+---
+ drivers/pinctrl/pinctrl-th1520.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/drivers/pinctrl/pinctrl-th1520.c b/drivers/pinctrl/pinctrl-th1520.c
+index 9331f44624809812e80e00b36d102fc698204b0d..265a75a78d5a4af1de79a33102beee437c929cd7 100644
+--- a/drivers/pinctrl/pinctrl-th1520.c
++++ b/drivers/pinctrl/pinctrl-th1520.c
+@@ -499,6 +499,7 @@ static int th1520_pinctrl_dt_node_to_map(struct pinctrl_dev *pctldev,
+ 				nmaps = rollback;
+ 				dev_err(thp->pctl->dev, "%pOFn.%pOFn: unknown pin '%s'\n",
+ 					np, child, pinname);
++				ret = -EINVAL;
+ 				goto free_configs;
+ 			}
+ 

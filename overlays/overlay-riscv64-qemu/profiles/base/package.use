@@ -4,3 +4,5 @@ media-libs/mesa llvm egl gles2 -gbm
 media-sound/adhd -cras-ml
 # The base device image ships the browser and its runtime data.
 chromeos-base/chromeos-chrome -autotest -build_tests
+# Pioneer onboard RTL8125B and the R5 230 supplied with the workstation.
+sys-kernel/linux-firmware linux_firmware_rtl8125b-2 video_cards_radeon

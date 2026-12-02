@@ -1,0 +1,52 @@
+From f6abe7a17588c3101b97e9c9457234c131b16c45 Mon Sep 17 00:00:00 2001
+From: Han Gao <gaohan@iscas.ac.cn>
+Date: Wed, 1 Apr 2026 01:56:57 +0800
+Subject: [PATCH] BACKPORT: FROMLIST: PCI: Add per-device flag to disable
+ native PCIe port services
+
+Add PCI_DEV_FLAGS_NO_PORT_SERVICES to allow quirks to prevent the PCIe
+port service driver from probing specific devices. This provides a
+per-device equivalent of the global pcie_ports=compat kernel parameter.
+
+Some platforms have PCIe root ports that break MSI delivery to downstream
+devices when native port services (AER, PME, bwctrl, etc.) are active.
+The existing pci_host_bridge native_* flags do not cover all services
+(notably bwctrl), so a mechanism to skip port driver probing entirely
+on a per-device basis is needed.
+
+Cc: stable@vger.kernel.org
+Link: https://lore.kernel.org/r/20260331175658.1015829-2-gaohan@iscas.ac.cn
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit 314eb0b2d6d2a4680dc11a86a3cdf2673a735d78)
+---
+ drivers/pci/pcie/portdrv.c | 3 +++
+ include/linux/pci.h        | 2 ++
+ 2 files changed, 5 insertions(+)
+
+diff --git a/drivers/pci/pcie/portdrv.c b/drivers/pci/pcie/portdrv.c
+index 75068c5029b01b2d616ac84a30e4fb6f6ff7488f..d78e1dc39003216dfa45eb9cec9eb538a3ec08f0 100644
+--- a/drivers/pci/pcie/portdrv.c
++++ b/drivers/pci/pcie/portdrv.c
+@@ -682,6 +682,9 @@ static const struct dev_pm_ops pcie_portdrv_pm_ops = {
+ static int pcie_portdrv_probe(struct pci_dev *dev,
+ 					const struct pci_device_id *id)
+ {
++	if (dev->dev_flags & PCI_DEV_FLAGS_NO_PORT_SERVICES)
++		return -ENODEV;
++
+ 	int type = pci_pcie_type(dev);
+ 	int status;
+ 
+diff --git a/include/linux/pci.h b/include/linux/pci.h
+index d13326b6a85c0c224ebbb1b00f0d3ce1bd4420d2..067ca7a1ac5e5cf42dafceb3df29df4359be914a 100644
+--- a/include/linux/pci.h
++++ b/include/linux/pci.h
+@@ -247,6 +247,8 @@ enum pci_dev_flags {
+ 	PCI_DEV_FLAGS_HAS_MSI_MASKING = (__force pci_dev_flags_t) (1 << 12),
+ 	/* Device requires write to PCI_MSIX_ENTRY_DATA before any MSIX reads */
+ 	PCI_DEV_FLAGS_MSIX_TOUCH_ENTRY_DATA_FIRST = (__force pci_dev_flags_t) (1 << 13),
++	/* Do not use native PCIe port services (equivalent to pcie_ports=compat) */
++	PCI_DEV_FLAGS_NO_PORT_SERVICES = (__force pci_dev_flags_t) (1 << 14),
+ };
+ 
+ enum pci_irq_reroute_variant {

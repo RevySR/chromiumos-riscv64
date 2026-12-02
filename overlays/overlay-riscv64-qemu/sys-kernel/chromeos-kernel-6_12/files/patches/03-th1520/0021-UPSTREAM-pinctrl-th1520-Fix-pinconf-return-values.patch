@@ -1,0 +1,81 @@
+From 902ba8dcad470d44df53abb538348a634bc81b43 Mon Sep 17 00:00:00 2001
+From: Emil Renner Berthing <emil.renner.berthing@canonical.com>
+Date: Fri, 11 Oct 2024 16:48:23 +0200
+Subject: [PATCH] UPSTREAM: pinctrl: th1520: Fix pinconf return values
+
+When Drew took over the pinctrl driver he must have changed
+all the -ENOTSUPP returns into -EOPNOTSUPP. This subtle change
+was most likely not spotted because it was never mentioned in the
+changelog of the patchset, but it breaks all the places in the
+pin control and GPIO frameworks where -ENOTSUPP is expected.
+
+Fixes: bed5cd6f8a98 ("pinctrl: Add driver for the T-Head TH1520 SoC")
+Signed-off-by: Emil Renner Berthing <emil.renner.berthing@canonical.com>
+Reviewed-by: Drew Fustini <dfustini@tenstorrent.com>
+Tested-by: Drew Fustini <dfustini@tenstorrent.com>
+Link: https://lore.kernel.org/20241011144826.381104-2-emil.renner.berthing@canonical.com
+Signed-off-by: Linus Walleij <linus.walleij@linaro.org>
+(cherry picked from commit ca35d5d24574c7f49c77860fb0a1e54b74ac9561)
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit 8f9f18206c73460ad858e441bb9d19a28c0a287d)
+---
+ drivers/pinctrl/pinctrl-th1520.c | 12 ++++++------
+ 1 file changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/drivers/pinctrl/pinctrl-th1520.c b/drivers/pinctrl/pinctrl-th1520.c
+index c8d2ee6defa79e3cad076ea040570b9f44a4e75b..03326df69668a84deb934ae41349a36b656c233f 100644
+--- a/drivers/pinctrl/pinctrl-th1520.c
++++ b/drivers/pinctrl/pinctrl-th1520.c
+@@ -591,7 +591,7 @@ static int th1520_pinconf_get(struct pinctrl_dev *pctldev,
+ 	u32 arg;
+ 
+ 	if ((uintptr_t)desc->drv_data & TH1520_PAD_NO_PADCFG)
+-		return -EOPNOTSUPP;
++		return -ENOTSUPP;
+ 
+ 	value = readl_relaxed(th1520_padcfg(thp, pin));
+ 	value = (value >> th1520_padcfg_shift(pin)) & GENMASK(9, 0);
+@@ -636,7 +636,7 @@ static int th1520_pinconf_get(struct pinctrl_dev *pctldev,
+ 		arg = enabled ? 1 : 0;
+ 		break;
+ 	default:
+-		return -EOPNOTSUPP;
++		return -ENOTSUPP;
+ 	}
+ 
+ 	*config = pinconf_to_config_packed(param, arg);
+@@ -661,7 +661,7 @@ static int th1520_pinconf_set(struct pinctrl_dev *pctldev, unsigned int pin,
+ 	u16 mask, value;
+ 
+ 	if ((uintptr_t)desc->drv_data & TH1520_PAD_NO_PADCFG)
+-		return -EOPNOTSUPP;
++		return -ENOTSUPP;
+ 
+ 	mask = 0;
+ 	value = 0;
+@@ -676,14 +676,14 @@ static int th1520_pinconf_set(struct pinctrl_dev *pctldev, unsigned int pin,
+ 			break;
+ 		case PIN_CONFIG_BIAS_PULL_DOWN:
+ 			if (arg == 0)
+-				return -EOPNOTSUPP;
++				return -ENOTSUPP;
+ 			mask |= TH1520_PADCFG_BIAS;
+ 			value &= ~TH1520_PADCFG_BIAS;
+ 			value |= TH1520_PADCFG_PE;
+ 			break;
+ 		case PIN_CONFIG_BIAS_PULL_UP:
+ 			if (arg == 0)
+-				return -EOPNOTSUPP;
++				return -ENOTSUPP;
+ 			mask |= TH1520_PADCFG_BIAS;
+ 			value &= ~TH1520_PADCFG_BIAS;
+ 			if (arg == TH1520_PULL_STRONG_OHM)
+@@ -718,7 +718,7 @@ static int th1520_pinconf_set(struct pinctrl_dev *pctldev, unsigned int pin,
+ 				value &= ~TH1520_PADCFG_SL;
+ 			break;
+ 		default:
+-			return -EOPNOTSUPP;
++			return -ENOTSUPP;
+ 		}
+ 	}
+ 

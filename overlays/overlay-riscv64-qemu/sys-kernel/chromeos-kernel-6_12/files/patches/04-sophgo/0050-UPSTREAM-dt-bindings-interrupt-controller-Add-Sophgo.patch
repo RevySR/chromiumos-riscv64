@@ -1,0 +1,33 @@
+From f81e3d6869d28d980332aaee3f302c6560d13b74 Mon Sep 17 00:00:00 2001
+From: Inochi Amaoto <inochiama@gmail.com>
+Date: Mon, 14 Apr 2025 06:34:57 +0800
+Subject: [PATCH] UPSTREAM: dt-bindings: interrupt-controller: Add Sophgo
+ SG2044 CLINT mswi
+
+As SG2044 also implements an enhanced ACLINT as SG2042, add necessary
+compatible string for SG2044 SoC.
+
+Acked-by: Rob Herring (Arm) <robh@kernel.org>
+Link: https://lore.kernel.org/r/20250413223507.46480-4-inochiama@gmail.com
+Signed-off-by: Inochi Amaoto <inochiama@gmail.com>
+Signed-off-by: Chen Wang <unicorn_wang@outlook.com>
+Signed-off-by: Chen Wang <wangchen20@iscas.ac.cn>
+(cherry picked from commit bced6beb166547af11a9c641f1a0a338db0f74cc)
+Signed-off-by: Han Gao <rabenda.cn@gmail.com>
+(cherry picked from commit 6849131a5431edd0b705106377a15c4e847594bc)
+---
+ .../bindings/interrupt-controller/thead,c900-aclint-mswi.yaml    | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/Documentation/devicetree/bindings/interrupt-controller/thead,c900-aclint-mswi.yaml b/Documentation/devicetree/bindings/interrupt-controller/thead,c900-aclint-mswi.yaml
+index 065f2544b63b0b85dbe22d209500b649a049a55a..d6fb08a54167f21d454e33a1992e19b358d42dbd 100644
+--- a/Documentation/devicetree/bindings/interrupt-controller/thead,c900-aclint-mswi.yaml
++++ b/Documentation/devicetree/bindings/interrupt-controller/thead,c900-aclint-mswi.yaml
+@@ -14,6 +14,7 @@ properties:
+     items:
+       - enum:
+           - sophgo,sg2042-aclint-mswi
++          - sophgo,sg2044-aclint-mswi
+       - const: thead,c900-aclint-mswi
+ 
+   reg:

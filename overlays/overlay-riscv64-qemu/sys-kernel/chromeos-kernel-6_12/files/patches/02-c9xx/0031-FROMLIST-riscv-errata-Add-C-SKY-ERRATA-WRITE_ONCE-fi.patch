@@ -1,0 +1,198 @@
+From 1bdb144eeb26c4b04e65b87d34a12d47640b50bc Mon Sep 17 00:00:00 2001
+From: "GUO Ren (XuanTie)" <guoren@kernel.org>
+Date: Tue, 24 Nov 2026 08:35:04 +0000
+Subject: [PATCH] FROMLIST: riscv: errata: Add C-SKY ERRATA WRITE_ONCE fixup
+
+The early version of C-SKY C910 core has a store merge buffer
+delay problem. The store merge buffer could improve the store queue
+performance by merging multi-store requests, but when there are not
+continued store requests, the prior single store request would be
+waiting in the store queue for a long time. That would cause
+significant problems for communication between multi-cores. This
+problem was found on sg2042 platform with the qspinlock lock torture
+test.
+
+So appending a fence w.o could immediately flush the store merge
+buffer and let other cores see the write result.
+
+This will apply the WRITE_ONCE errata to handle the non-standard
+behavior via appending a fence w.o instruction for WRITE_ONCE().
+
+This problem is only observed on the sg2042 hardware platform: it
+takes hours of locktorture stress testing to trigger the livelock
+once, and an interrupt can break the livelock. No user space
+application has been observed to hit this problem, so there is no
+need to modify user space WRITE_ONCE(). The vDSO code runs in user
+space context as well, so its WRITE_ONCE() does not need the errata
+fence either.
+
+Acked-by: Arnd Bergmann <arnd@arndb.de>
+Reviewed-by: Alexandre Ghiti <alexghiti@rivosinc.com>
+Reviewed-by: Leonardo Bras <leobras@redhat.com>
+Reviewed-by: Inochi Amaoto <inochiama@gmail.com>
+Tested-by: Han Gao <gaohan@iscas.ac.cn>
+Tested-by: Yao Zi <me@ziyao.cc>
+Cc: Chen Wang <unicorn_wang@outlook.com>
+Cc: Xiaoguang Xing <xiaoguang.xing@sophgo.com>
+Cc: Paul Walmsley <pjw@kernel.org>
+Cc: Drew Fustini <fustini@kernel.org>
+Co-developed-by: Han Gao <gaohan@iscas.ac.cn>
+Reviewed-by: Drew Fustini <fustini@kernel.org>
+Signed-off-by: GUO Ren (XuanTie) <guoren@kernel.org>
+Link: https://lore.kernel.org/r/20261130-write_once-v8-1-3e98413e2d4c@kernel.org
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit f9ae0c2ed1e3958aa5a33d0e97d34120f5b36895)
+---
+ arch/riscv/Kconfig.errata                    | 18 ++++++++++++
+ arch/riscv/errata/thead/errata.c             | 20 +++++++++++++
+ arch/riscv/include/asm/errata_list_vendors.h |  3 +-
+ arch/riscv/include/asm/rwonce.h              | 30 ++++++++++++++++++++
+ arch/riscv/kernel/vdso/Makefile              |  1 +
+ include/asm-generic/rwonce.h                 |  2 ++
+ 6 files changed, 73 insertions(+), 1 deletion(-)
+ create mode 100644 arch/riscv/include/asm/rwonce.h
+
+diff --git a/arch/riscv/Kconfig.errata b/arch/riscv/Kconfig.errata
+index e318119d570de0acc0850a2e1a2505ecb71bea08..4ad01429d64aa349a902cd2ce979acc8c38a6b08 100644
+--- a/arch/riscv/Kconfig.errata
++++ b/arch/riscv/Kconfig.errata
+@@ -130,4 +130,22 @@ config ERRATA_THEAD_GHOSTWRITE
+ 
+ 	  If you don't know what to do here, say "Y".
+ 
++config ERRATA_THEAD_WRITE_ONCE
++	bool "Apply C-SKY WRITE_ONCE errata"
++	depends on ERRATA_THEAD
++	default y
++	help
++	  The early version of C-SKY C9xx cores of sg2042 & th1520 have a
++	  store merge buffer delay problem. The store merge buffer could
++	  improve the store queue performance by merging multi-store
++	  requests, but when there are no continued store requests, the
++	  prior single store request would be waiting in the store queue
++	  for a long time. That would cause significant problems for
++	  communication between multi-cores. Appending a fence w.o could
++	  immediately flush the store merge buffer and let other cores
++	  see the write result.
++
++	  This will apply the WRITE_ONCE errata to handle the non-standard
++	  behavior via appending a fence w.o instruction for WRITE_ONCE().
++
+ endmenu # "CPU errata selection"
+diff --git a/arch/riscv/errata/thead/errata.c b/arch/riscv/errata/thead/errata.c
+index 5cc008ab41a87a21215dbb827de70aa5d29fee4d..43798d53f522a5dbe96dd22e7dde4a004ba35830 100644
+--- a/arch/riscv/errata/thead/errata.c
++++ b/arch/riscv/errata/thead/errata.c
+@@ -168,6 +168,23 @@ static bool errata_probe_ghostwrite(unsigned int stage,
+ 	return true;
+ }
+ 
++static bool errata_probe_write_once(unsigned int stage,
++				    unsigned long arch_id, unsigned long impid)
++{
++	if (!IS_ENABLED(CONFIG_ERRATA_THEAD_WRITE_ONCE))
++		return false;
++
++	/* target-c9xx cores report arch_id and impid as 0 */
++	if (arch_id != 0 || impid != 0)
++		return false;
++
++	if (stage == RISCV_ALTERNATIVES_BOOT ||
++	    stage == RISCV_ALTERNATIVES_MODULE)
++		return true;
++
++	return false;
++}
++
+ static u32 thead_errata_probe(unsigned int stage,
+ 			      unsigned long archid, unsigned long impid)
+ {
+@@ -183,6 +200,9 @@ static u32 thead_errata_probe(unsigned int stage,
+ 
+ 	errata_probe_ghostwrite(stage, archid, impid);
+ 
++	if (errata_probe_write_once(stage, archid, impid))
++		cpu_req_errata |= BIT(ERRATA_THEAD_WRITE_ONCE);
++
+ 	return cpu_req_errata;
+ }
+ 
+diff --git a/arch/riscv/include/asm/errata_list_vendors.h b/arch/riscv/include/asm/errata_list_vendors.h
+index d448b9ce7c7c58e6618e070ba913f27f08862743..d29d33ce2197d8eec0857ace8aa53d1725ffb02a 100644
+--- a/arch/riscv/include/asm/errata_list_vendors.h
++++ b/arch/riscv/include/asm/errata_list_vendors.h
+@@ -18,7 +18,8 @@
+ #define	ERRATA_THEAD_MAE 0
+ #define	ERRATA_THEAD_PMU 1
+ #define	ERRATA_THEAD_GHOSTWRITE 2
+-#define	ERRATA_THEAD_NUMBER 3
++#define	ERRATA_THEAD_WRITE_ONCE 3
++#define	ERRATA_THEAD_NUMBER 4
+ #endif
+ 
+ #endif /* ASM_ERRATA_LIST_VENDORS_H */
+diff --git a/arch/riscv/include/asm/rwonce.h b/arch/riscv/include/asm/rwonce.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..327a663f90d272e51baa41a22430e11fb07df3a9
+--- /dev/null
++++ b/arch/riscv/include/asm/rwonce.h
+@@ -0,0 +1,30 @@
++/* SPDX-License-Identifier: GPL-2.0 */
++
++#ifndef __ASM_RWONCE_H
++#define __ASM_RWONCE_H
++
++#include <linux/compiler_types.h>
++#include <asm/alternative-macros.h>
++#include <asm/vendorid_list.h>
++#include <asm/errata_list_vendors.h>
++
++#if defined(CONFIG_ERRATA_THEAD_WRITE_ONCE) && !defined(NO_ALTERNATIVE) \
++					    && !defined(BUILD_VDSO)
++
++#define __WRITE_ONCE(x, val)				\
++do {							\
++	*(__volatile__ typeof(x) *)&(x) = (val);	\
++	asm volatile(ALTERNATIVE(			\
++		"nop",					\
++		"fence w, o",				\
++		THEAD_VENDOR_ID,			\
++		ERRATA_THEAD_WRITE_ONCE,		\
++		CONFIG_ERRATA_THEAD_WRITE_ONCE)		\
++		: : : "memory");			\
++} while (0)
++
++#endif /* CONFIG_ERRATA_THEAD_WRITE_ONCE && !NO_ALTERNATIVE && !BUILD_VDSO */
++
++#include <asm-generic/rwonce.h>
++
++#endif	/* __ASM_RWONCE_H */
+diff --git a/arch/riscv/kernel/vdso/Makefile b/arch/riscv/kernel/vdso/Makefile
+index 3f1c4b2d0b0642b90ce9d18994fc6fc966235c24..965cf4d7d75d6bf2a21455bb9e3d70cdf3998265 100644
+--- a/arch/riscv/kernel/vdso/Makefile
++++ b/arch/riscv/kernel/vdso/Makefile
+@@ -18,6 +18,7 @@ obj-vdso = $(patsubst %, %.o, $(vdso-syms)) note.o
+ 
+ ccflags-y := -fno-stack-protector
+ ccflags-y += -DDISABLE_BRANCH_PROFILING
++ccflags-y += -DBUILD_VDSO
+ ccflags-y += -fno-builtin
+ 
+ ifneq ($(c-gettimeofday-y),)
+diff --git a/include/asm-generic/rwonce.h b/include/asm-generic/rwonce.h
+index 8d0a6280e98247dc96450ed6a9e78fcb2e4fa555..fb07fe8c6e45c3a96f050d617045ae7d3f3db0c0 100644
+--- a/include/asm-generic/rwonce.h
++++ b/include/asm-generic/rwonce.h
+@@ -50,10 +50,12 @@
+ 	__READ_ONCE(x);							\
+ })
+ 
++#ifndef __WRITE_ONCE
+ #define __WRITE_ONCE(x, val)						\
+ do {									\
+ 	*(volatile typeof(x) *)&(x) = (val);				\
+ } while (0)
++#endif
+ 
+ #define WRITE_ONCE(x, val)						\
+ do {									\

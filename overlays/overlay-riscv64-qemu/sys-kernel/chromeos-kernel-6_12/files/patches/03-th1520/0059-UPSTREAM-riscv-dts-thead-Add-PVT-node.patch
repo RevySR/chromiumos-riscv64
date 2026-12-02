@@ -1,0 +1,39 @@
+From c626583ecc348b817fbe1747ed43eacc0603c73a Mon Sep 17 00:00:00 2001
+From: Michal Wilczynski <m.wilczynski@samsung.com>
+Date: Mon, 23 Jun 2025 20:08:56 +0200
+Subject: [PATCH] UPSTREAM: riscv: dts: thead: Add PVT node
+
+Add PVT DT node for thermal sensor.
+
+Reviewed-by: Drew Fustini <drew@pdp7.com>
+Signed-off-by: Michal Wilczynski <m.wilczynski@samsung.com>
+Signed-off-by: Drew Fustini <drew@pdp7.com>
+(cherry picked from commit c31f2899eab084b3557e9f9e10fc7898113ef18d)
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit bac17f85cf231196bfcc5fcc66ef0aef143a4bb7)
+---
+ arch/riscv/boot/dts/thead/th1520.dtsi | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+
+diff --git a/arch/riscv/boot/dts/thead/th1520.dtsi b/arch/riscv/boot/dts/thead/th1520.dtsi
+index 1db0054c4e093400e9dbebcee5fcfa5b5cae6e32..9cafe62362fa41360edc40320e19a2dd7e277806 100644
+--- a/arch/riscv/boot/dts/thead/th1520.dtsi
++++ b/arch/riscv/boot/dts/thead/th1520.dtsi
+@@ -662,6 +662,17 @@ padctrl_aosys: pinctrl@fffff4a000 {
+ 			thead,pad-group = <1>;
+ 		};
+ 
++		pvt: pvt@fffff4e000 {
++			compatible = "moortec,mr75203";
++			reg = <0xff 0xfff4e000 0x0 0x80>,
++			      <0xff 0xfff4e080 0x0 0x100>,
++			      <0xff 0xfff4e180 0x0 0x680>,
++			      <0xff 0xfff4e800 0x0 0x600>;
++			reg-names = "common", "ts", "pd", "vm";
++			clocks = <&aonsys_clk>;
++			#thermal-sensor-cells = <1>;
++		};
++
+ 		gpio@fffff52000 {
+ 			compatible = "snps,dw-apb-gpio";
+ 			reg = <0xff 0xfff52000 0x0 0x1000>;

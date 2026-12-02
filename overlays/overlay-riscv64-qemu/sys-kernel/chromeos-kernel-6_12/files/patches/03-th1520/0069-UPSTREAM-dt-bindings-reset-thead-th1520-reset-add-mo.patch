@@ -1,0 +1,43 @@
+From 30bd2c4280b95cff0e10095cc9858e1bedc9779b Mon Sep 17 00:00:00 2001
+From: Icenowy Zheng <uwu@icenowy.me>
+Date: Wed, 13 Aug 2025 16:17:15 +0800
+Subject: [PATCH] UPSTREAM: dt-bindings: reset: thead,th1520-reset: add more
+ VOSYS resets
+
+VOSYS contains more resets for a display pipeline, includes ones for the
+display controller (called DPU in the manual), the HDMI controller and 2
+MIPI DSI controllers.
+
+Allocate IDs for these resets in the dt binding header file.
+
+Now all peripheral related VOSYS reset controls are here, only the bus
+matrix / IOPMP ones are missing, which shouldn't be messed with.
+
+Signed-off-by: Icenowy Zheng <uwu@icenowy.me>
+Acked-by: Conor Dooley <conor.dooley@microchip.com>
+Link: https://lore.kernel.org/r/20250813081716.2181843-2-uwu@icenowy.me
+Signed-off-by: Philipp Zabel <p.zabel@pengutronix.de>
+(cherry picked from commit f443d7c9ed4642489d2f73a35e86df6228f65dfc)
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit 3d71175311ccfc84ac23094e923b240520af5690)
+---
+ include/dt-bindings/reset/thead,th1520-reset.h | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/include/dt-bindings/reset/thead,th1520-reset.h b/include/dt-bindings/reset/thead,th1520-reset.h
+index 00459f160489710d6f1fc6e0ae79ed31f6b63411..ee799286c17540cbffc9cecc56b3c37def7f0380 100644
+--- a/include/dt-bindings/reset/thead,th1520-reset.h
++++ b/include/dt-bindings/reset/thead,th1520-reset.h
+@@ -12,5 +12,12 @@
+ #define TH1520_RESET_ID_NPU		2
+ #define TH1520_RESET_ID_WDT0		3
+ #define TH1520_RESET_ID_WDT1		4
++#define TH1520_RESET_ID_DPU_AHB		5
++#define TH1520_RESET_ID_DPU_AXI		6
++#define TH1520_RESET_ID_DPU_CORE	7
++#define TH1520_RESET_ID_DSI0_APB	8
++#define TH1520_RESET_ID_DSI1_APB	9
++#define TH1520_RESET_ID_HDMI		10
++#define TH1520_RESET_ID_HDMI_APB	11
+ 
+ #endif /* _DT_BINDINGS_TH1520_RESET_H */

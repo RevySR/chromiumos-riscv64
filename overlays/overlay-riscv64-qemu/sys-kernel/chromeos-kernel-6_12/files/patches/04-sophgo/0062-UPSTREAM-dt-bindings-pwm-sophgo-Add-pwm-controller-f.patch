@@ -1,0 +1,40 @@
+From 877b3edf994ed65690f074afb874f211ae4bb477 Mon Sep 17 00:00:00 2001
+From: Longbin Li <looong.bin@gmail.com>
+Date: Wed, 28 May 2025 18:11:36 +0800
+Subject: [PATCH] UPSTREAM: dt-bindings: pwm: sophgo: Add pwm controller for
+ SG2044
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add compatible string for PWM controller on SG2044.
+
+Tested-by: Chen Wang <unicorn_wang@outlook.com>
+Reviewed-by: Chen Wang <unicorn_wang@outlook.com>
+Acked-by: Krzysztof Kozlowski <krzysztof.kozlowski@linaro.org>
+Acked-by: Rob Herring (Arm) <robh@kernel.org>
+Signed-off-by: Longbin Li <looong.bin@gmail.com>
+Link: https://lore.kernel.org/r/20250528101139.28702-2-looong.bin@gmail.com
+Signed-off-by: Uwe Kleine-König <ukleinek@kernel.org>
+(cherry picked from commit 2b66b67530b828ce939c050d7d3366a80ef22d7a)
+Signed-off-by: Han Gao <rabenda.cn@gmail.com>
+(cherry picked from commit f8f0c31be1d8ae94f32a9d7236cd3f544891469f)
+---
+ Documentation/devicetree/bindings/pwm/sophgo,sg2042-pwm.yaml | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/Documentation/devicetree/bindings/pwm/sophgo,sg2042-pwm.yaml b/Documentation/devicetree/bindings/pwm/sophgo,sg2042-pwm.yaml
+index bbb6326d47d76fcd26d6bae5b235063d71a2c434..e0e91aa237ec5b7e917b86d132a2c1a356d0616b 100644
+--- a/Documentation/devicetree/bindings/pwm/sophgo,sg2042-pwm.yaml
++++ b/Documentation/devicetree/bindings/pwm/sophgo,sg2042-pwm.yaml
+@@ -17,7 +17,9 @@ allOf:
+ 
+ properties:
+   compatible:
+-    const: sophgo,sg2042-pwm
++    enum:
++      - sophgo,sg2042-pwm
++      - sophgo,sg2044-pwm
+ 
+   reg:
+     maxItems: 1

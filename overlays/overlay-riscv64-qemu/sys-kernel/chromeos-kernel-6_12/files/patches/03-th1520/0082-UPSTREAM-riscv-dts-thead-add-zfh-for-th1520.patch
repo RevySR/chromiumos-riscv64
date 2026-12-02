@@ -1,0 +1,60 @@
+From f59f144cc33833a27fc7fec5ae33e6e29d51fb72 Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Fri, 19 Sep 2025 04:44:49 +0800
+Subject: [PATCH] UPSTREAM: riscv: dts: thead: add zfh for th1520
+
+th1520 support Zfh ISA extension.
+It supports the same RISC-V extensions as SG2042.
+
+commit cb074bed1186 ("riscv: dts: sophgo: add zfh for sg2042")
+
+Signed-off-by: Han Gao <rabenda.cn@gmail.com>
+Reviewed-by: Drew Fustini <fustini@kernel.org>
+Signed-off-by: Drew Fustini <fustini@kernel.org>
+(cherry picked from commit fac4be7b3d49ae7e32d8ae523343d7fe790772f9)
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit 3874218204d7e2a54131a560e4ffd5287547eca8)
+---
+ arch/riscv/boot/dts/thead/th1520.dtsi | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/arch/riscv/boot/dts/thead/th1520.dtsi b/arch/riscv/boot/dts/thead/th1520.dtsi
+index 90f4f6ef73c3bcfd545f98535f08ceac5883f34e..39418321f5e872f600b04bbb69912cbc55e810db 100644
+--- a/arch/riscv/boot/dts/thead/th1520.dtsi
++++ b/arch/riscv/boot/dts/thead/th1520.dtsi
+@@ -25,7 +25,7 @@ c910_0: cpu@0 {
+ 			riscv,isa-base = "rv64i";
+ 			riscv,isa-extensions = "i", "m", "a", "f", "d", "c",
+ 					       "ziccrse", "zicntr", "zicsr",
+-					       "zifencei", "zihpm",
++					       "zifencei", "zihpm", "zfh",
+ 					       "xtheadvector";
+ 			thead,vlenb = <16>;
+ 			reg = <0>;
+@@ -52,7 +52,7 @@ c910_1: cpu@1 {
+ 			riscv,isa-base = "rv64i";
+ 			riscv,isa-extensions = "i", "m", "a", "f", "d", "c",
+ 					       "ziccrse", "zicntr", "zicsr",
+-					       "zifencei", "zihpm",
++					       "zifencei", "zihpm", "zfh",
+ 					       "xtheadvector";
+ 			thead,vlenb = <16>;
+ 			reg = <1>;
+@@ -79,7 +79,7 @@ c910_2: cpu@2 {
+ 			riscv,isa-base = "rv64i";
+ 			riscv,isa-extensions = "i", "m", "a", "f", "d", "c",
+ 					       "ziccrse", "zicntr", "zicsr",
+-					       "zifencei", "zihpm",
++					       "zifencei", "zihpm", "zfh",
+ 					       "xtheadvector";
+ 			thead,vlenb = <16>;
+ 			reg = <2>;
+@@ -106,7 +106,7 @@ c910_3: cpu@3 {
+ 			riscv,isa-base = "rv64i";
+ 			riscv,isa-extensions = "i", "m", "a", "f", "d", "c",
+ 					       "ziccrse", "zicntr", "zicsr",
+-					       "zifencei", "zihpm",
++					       "zifencei", "zihpm", "zfh",
+ 					       "xtheadvector";
+ 			thead,vlenb = <16>;
+ 			reg = <3>;

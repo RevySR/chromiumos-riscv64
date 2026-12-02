@@ -1,0 +1,39 @@
+From 5ff2ccfb0088cfb280a73adaf5a5d5cd4c16510e Mon Sep 17 00:00:00 2001
+From: Vladimir Kondratiev <vladimir.kondratiev@mobileye.com>
+Date: Sun, 18 Jan 2026 10:28:43 +0200
+Subject: [PATCH] UPSTREAM: irqchip/aslint-sswi: Fix error check of
+ of_io_request_and_map() result
+
+of_io_request_and_map() returns IOMEM_ERR_PTR() on failure which is
+non-NULL.
+
+Fixes: 8a7f030df897 ("irqchip/aslint-sswi: Request IO memory resource")
+Reported-by: Chris Mason <clm@meta.com>
+Signed-off-by: Vladimir Kondratiev <vladimir.kondratiev@mobileye.com>
+Signed-off-by: Thomas Gleixner <tglx@kernel.org>
+Link: https://patch.msgid.link/20260118082843.2786630-1-vladimir.kondratiev@mobileye.com
+Closes: https://lore.kernel.org/all/20260116124257.78357-1-clm@meta.com
+(cherry picked from commit a384f2ed886d4417d50fdad78aaf1ccf870d62e6)
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit 2e0602262d1c70544aa183439c5f2bee0904c7c7)
+---
+ drivers/irqchip/irq-aclint-sswi.c | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/irqchip/irq-aclint-sswi.c b/drivers/irqchip/irq-aclint-sswi.c
+index 0723f77a4307c3eb214327b4c7f138103a55f6cf..05caa994eb0a375967b5a987e67b68ed6f715614 100644
+--- a/drivers/irqchip/irq-aclint-sswi.c
++++ b/drivers/irqchip/irq-aclint-sswi.c
+@@ -110,8 +110,10 @@ static int __init aclint_sswi_probe(struct fwnode_handle *fwnode)
+ 		return -EINVAL;
+ 
+ 	reg = of_io_request_and_map(to_of_node(fwnode), 0, NULL);
+-	if (!reg)
+-		return -ENOMEM;
++	if (IS_ERR(reg)) {
++		pr_err("%pfwP: Failed to map MMIO region\n", fwnode);
++		return PTR_ERR(reg);
++	}
+ 
+ 	/* Parse SSWI setting */
+ 	rc = aclint_sswi_parse_irq(fwnode, reg);

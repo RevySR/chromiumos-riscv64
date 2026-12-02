@@ -1,0 +1,30 @@
+From cea56b24fb7e81f1fa795537293e91e3a79261dc Mon Sep 17 00:00:00 2001
+From: Vladimir Kondratiev <vladimir.kondratiev@mobileye.com>
+Date: Tue, 9 Dec 2025 16:23:33 +0200
+Subject: [PATCH] UPSTREAM: irqchip/aslint-sswi: Request IO memory resource
+
+Make an aclint_sswi instance visible in the resource list, i.e. /proc/iomem
+
+Signed-off-by: Vladimir Kondratiev <vladimir.kondratiev@mobileye.com>
+Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
+Link: https://patch.msgid.link/20251209142336.1061606-1-vladimir.kondratiev@mobileye.com
+(cherry picked from commit 8a7f030df89746842094334cdf55114d0fbb0234)
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit be9d40f17a4d0469a02fb6b9dc9015ea54342300)
+---
+ drivers/irqchip/irq-aclint-sswi.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/irqchip/irq-aclint-sswi.c b/drivers/irqchip/irq-aclint-sswi.c
+index 93e28e9f281f64da4568be37dc57b414354c3f56..0723f77a4307c3eb214327b4c7f138103a55f6cf 100644
+--- a/drivers/irqchip/irq-aclint-sswi.c
++++ b/drivers/irqchip/irq-aclint-sswi.c
+@@ -109,7 +109,7 @@ static int __init aclint_sswi_probe(struct fwnode_handle *fwnode)
+ 	if (!is_of_node(fwnode))
+ 		return -EINVAL;
+ 
+-	reg = of_iomap(to_of_node(fwnode), 0);
++	reg = of_io_request_and_map(to_of_node(fwnode), 0, NULL);
+ 	if (!reg)
+ 		return -ENOMEM;
+ 

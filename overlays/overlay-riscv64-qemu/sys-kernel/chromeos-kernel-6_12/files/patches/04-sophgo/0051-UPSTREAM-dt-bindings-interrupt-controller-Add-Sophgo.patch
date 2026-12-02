@@ -1,0 +1,35 @@
+From 045accefbfc5e9563fcffa39a809154327af5c83 Mon Sep 17 00:00:00 2001
+From: Inochi Amaoto <inochiama@gmail.com>
+Date: Mon, 14 Apr 2025 06:34:58 +0800
+Subject: [PATCH] UPSTREAM: dt-bindings: interrupt-controller: Add Sophgo
+ SG2044 PLIC
+
+The SG2044 implement a standard T-HEAD C900 PLIC, which is
+already supported by the kernel.
+
+Add compatible string for Sophgo SG2044 plic.
+
+Acked-by: Rob Herring (Arm) <robh@kernel.org>
+Link: https://lore.kernel.org/r/20250413223507.46480-5-inochiama@gmail.com
+Signed-off-by: Inochi Amaoto <inochiama@gmail.com>
+Signed-off-by: Chen Wang <unicorn_wang@outlook.com>
+Signed-off-by: Chen Wang <wangchen20@iscas.ac.cn>
+(cherry picked from commit beb207286061427197e413815ee3228a950d1d5c)
+Signed-off-by: Han Gao <rabenda.cn@gmail.com>
+(cherry picked from commit 7afbdd7b14934bfde3c648d15f5a56455659623c)
+---
+ .../bindings/interrupt-controller/sifive,plic-1.0.0.yaml         | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/Documentation/devicetree/bindings/interrupt-controller/sifive,plic-1.0.0.yaml b/Documentation/devicetree/bindings/interrupt-controller/sifive,plic-1.0.0.yaml
+index 7e1451f9786a8b5c0c2322569e5391fa3ac46daf..57d738b194273670d75532d40ab6fb8c9b9c3bcc 100644
+--- a/Documentation/devicetree/bindings/interrupt-controller/sifive,plic-1.0.0.yaml
++++ b/Documentation/devicetree/bindings/interrupt-controller/sifive,plic-1.0.0.yaml
+@@ -69,6 +69,7 @@ properties:
+               - sophgo,cv1812h-plic
+               - sophgo,sg2002-plic
+               - sophgo,sg2042-plic
++              - sophgo,sg2044-plic
+               - thead,th1520-plic
+           - const: thead,c900-plic
+       - items:

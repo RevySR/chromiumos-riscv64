@@ -74,4 +74,4 @@ mv -T "$rootfs/usr/local" "$state/dev_image"
 mkdir -p "$rootfs"/{var,usr/local,mnt/stateful_partition}
 setup_symlinks_on_root . /var "$state"
 build_dlc --sysroot="$BOARD_ROOT" --rootfs="$rootfs" --stateful="$state" --board="$BOARD" --factory-install
-/mnt/port-image/write-disk "$rootfs" "$state" "$output" "$BOARD_ROOT/boot/vmlinuz"
+/mnt/port-image/write-disk "$rootfs" "$state" "$output" "$rootfs/boot/vmlinuz"

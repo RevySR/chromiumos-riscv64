@@ -1,0 +1,58 @@
+From 98a6d70ff7615ffebc91e1cbebb4e475b17d3dfb Mon Sep 17 00:00:00 2001
+From: Zixian Zeng <sycamoremoon376@gmail.com>
+Date: Fri, 25 Apr 2025 10:28:14 +0800
+Subject: [PATCH] UPSTREAM: riscv: sophgo: dts: Add spi controller for SG2042
+
+Add spi controllers for SG2042.
+
+SG2042 uses the upstreamed Synopsys DW SPI IP.
+
+Signed-off-by: Zixian Zeng <sycamoremoon376@gmail.com>
+Link: https://lore.kernel.org/r/20250425-sfg-spi-v6-3-2dbe7bb46013@gmail.com
+Signed-off-by: Inochi Amaoto <inochiama@gmail.com>
+Signed-off-by: Chen Wang <unicorn_wang@outlook.com>
+Signed-off-by: Chen Wang <wangchen20@iscas.ac.cn>
+(cherry picked from commit 73ab31a8f3fbd4dfb45e5ca3aea97f71f90774cb)
+Signed-off-by: Han Gao <rabenda.cn@gmail.com>
+(cherry picked from commit f52a4e2dc925bcf3f952897c31bc77e079986e1c)
+---
+ arch/riscv/boot/dts/sophgo/sg2042.dtsi | 26 ++++++++++++++++++++++++++
+ 1 file changed, 26 insertions(+)
+
+diff --git a/arch/riscv/boot/dts/sophgo/sg2042.dtsi b/arch/riscv/boot/dts/sophgo/sg2042.dtsi
+index f61de47884754ecf1f2d1a3bc55d619da9621c4a..85636d1798f11804546ed8606595ace1b4cb2a2f 100644
+--- a/arch/riscv/boot/dts/sophgo/sg2042.dtsi
++++ b/arch/riscv/boot/dts/sophgo/sg2042.dtsi
+@@ -543,6 +543,32 @@ uart0: serial@7040000000 {
+ 			status = "disabled";
+ 		};
+ 
++		spi0: spi@7040004000 {
++			compatible = "sophgo,sg2042-spi", "snps,dw-apb-ssi";
++			reg = <0x70 0x40004000 0x00 0x1000>;
++			clocks = <&clkgen GATE_CLK_APB_SPI>;
++			interrupt-parent = <&intc>;
++			interrupts = <110 IRQ_TYPE_LEVEL_HIGH>;
++			#address-cells = <1>;
++			#size-cells = <0>;
++			num-cs = <2>;
++			resets = <&rstgen RST_SPI0>;
++			status = "disabled";
++		};
++
++		spi1: spi@7040005000 {
++			compatible = "sophgo,sg2042-spi", "snps,dw-apb-ssi";
++			reg = <0x70 0x40005000 0x00 0x1000>;
++			clocks = <&clkgen GATE_CLK_APB_SPI>;
++			interrupt-parent = <&intc>;
++			interrupts = <111 IRQ_TYPE_LEVEL_HIGH>;
++			#address-cells = <1>;
++			#size-cells = <0>;
++			num-cs = <2>;
++			resets = <&rstgen RST_SPI1>;
++			status = "disabled";
++		};
++
+ 		emmc: mmc@704002a000 {
+ 			compatible = "sophgo,sg2042-dwcmshc";
+ 			reg = <0x70 0x4002a000 0x0 0x1000>;

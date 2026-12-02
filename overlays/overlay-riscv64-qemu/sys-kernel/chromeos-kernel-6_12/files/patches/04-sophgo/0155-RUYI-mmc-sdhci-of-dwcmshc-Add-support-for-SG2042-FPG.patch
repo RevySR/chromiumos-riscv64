@@ -1,0 +1,63 @@
+From ac5369d5d831ae0ce7d3eb8ae66c03fc2826cb66 Mon Sep 17 00:00:00 2001
+From: Vivian Wang <wangruikang@iscas.ac.cn>
+Date: Thu, 28 May 2026 14:18:23 +0800
+Subject: [PATCH] RUYI: mmc: sdhci-of-dwcmshc: Add support for SG2042 FPGA
+ variant
+
+Add support for a testing variant of the SG2042 SDHCI controller without
+PHY reset and without the "timer" clock.
+
+Signed-off-by: Vivian Wang <wangruikang@iscas.ac.cn>
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit 16bbb2319de414d9fd28c3685a98018827d85c36)
+---
+ drivers/mmc/host/sdhci-of-dwcmshc.c | 22 ++++++++++++++++++++++
+ 1 file changed, 22 insertions(+)
+
+diff --git a/drivers/mmc/host/sdhci-of-dwcmshc.c b/drivers/mmc/host/sdhci-of-dwcmshc.c
+index 4a40a43c3c6d77caf18c2dbfc556691bb4a36108..12b95867779abaffe8be9d0e58d82d5905b8633c 100644
+--- a/drivers/mmc/host/sdhci-of-dwcmshc.c
++++ b/drivers/mmc/host/sdhci-of-dwcmshc.c
+@@ -1236,6 +1236,16 @@ static const struct sdhci_ops sdhci_dwcmshc_sg2042_ops = {
+ 	.platform_execute_tuning = th1520_execute_tuning,
+ };
+ 
++static const struct sdhci_ops sdhci_dwcmshc_sg2042_fpga_ops = {
++	.set_clock		= sdhci_set_clock,
++	.set_bus_width		= sdhci_set_bus_width,
++	.set_uhs_signaling	= dwcmshc_set_uhs_signaling,
++	.get_max_clock		= dwcmshc_get_max_clock,
++	.reset			= sdhci_reset,
++	.adma_write_desc	= dwcmshc_adma_write_desc,
++	.platform_execute_tuning = th1520_execute_tuning,
++};
++
+ static const struct dwcmshc_pltfm_data sdhci_dwcmshc_pdata = {
+ 	.pdata = {
+ 		.ops = &sdhci_dwcmshc_ops,
+@@ -1305,6 +1315,14 @@ static const struct dwcmshc_pltfm_data sdhci_dwcmshc_sg2042_pdata = {
+ 	.init = sg2042_init,
+ };
+ 
++static const struct dwcmshc_pltfm_data sdhci_dwcmshc_sg2042_fpga_pdata = {
++	.pdata = {
++		.ops = &sdhci_dwcmshc_sg2042_fpga_ops,
++		.quirks = SDHCI_QUIRK_CAP_CLOCK_BASE_BROKEN,
++		.quirks2 = SDHCI_QUIRK2_PRESET_VALUE_BROKEN,
++	},
++};
++
+ static const struct cqhci_host_ops dwcmshc_cqhci_ops = {
+ 	.enable		= dwcmshc_sdhci_cqe_enable,
+ 	.disable	= sdhci_cqe_disable,
+@@ -1405,6 +1423,10 @@ static const struct of_device_id sdhci_dwcmshc_dt_ids[] = {
+ 		.compatible = "sophgo,sg2042-dwcmshc",
+ 		.data = &sdhci_dwcmshc_sg2042_pdata,
+ 	},
++	{
++		.compatible = "sophgo,sg2042-fpga-dwcmshc",
++		.data = &sdhci_dwcmshc_sg2042_fpga_pdata,
++	},
+ 	{},
+ };
+ MODULE_DEVICE_TABLE(of, sdhci_dwcmshc_dt_ids);

@@ -1,0 +1,58 @@
+From 7280105c5ceae693495c24707b32bd23b7b1c8f2 Mon Sep 17 00:00:00 2001
+From: Michal Wilczynski <m.wilczynski@samsung.com>
+Date: Tue, 11 Mar 2025 18:18:58 +0100
+Subject: [PATCH] UPSTREAM: dt-bindings: power: Add TH1520 SoC power domains
+
+Add power domain ID's for the TH1520 SoC power domains.
+
+Acked-by: Krzysztof Kozlowski <krzysztof.kozlowski@linaro.org>
+Signed-off-by: Michal Wilczynski <m.wilczynski@samsung.com>
+Acked-by: Drew Fustini <drew@pdp7.com>
+Link: https://lore.kernel.org/r/20250311171900.1549916-4-m.wilczynski@samsung.com
+Signed-off-by: Ulf Hansson <ulf.hansson@linaro.org>
+(cherry picked from commit 0c54b63d247a9d72d0875c1d845b9e8a1d320e79)
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit e5b13b77bd2b1a865979ba53b456fdba5984e085)
+---
+ MAINTAINERS                                   |  1 +
+ .../dt-bindings/power/thead,th1520-power.h    | 19 +++++++++++++++++++
+ 2 files changed, 20 insertions(+)
+ create mode 100644 include/dt-bindings/power/thead,th1520-power.h
+
+diff --git a/MAINTAINERS b/MAINTAINERS
+index 9633b00b5c3e5b089b981533910ff0216d9127aa..a754f52b6151683146247c228c2d0a080f9eb488 100644
+--- a/MAINTAINERS
++++ b/MAINTAINERS
+@@ -19932,6 +19932,7 @@ F:	drivers/mailbox/mailbox-th1520.c
+ F:	drivers/net/ethernet/stmicro/stmmac/dwmac-thead.c
+ F:	drivers/pinctrl/pinctrl-th1520.c
+ F:	include/dt-bindings/clock/thead,th1520-clk-ap.h
++F:	include/dt-bindings/power/thead,th1520-power.h
+ F:	include/linux/firmware/thead/thead,th1520-aon.h
+ 
+ RNBD BLOCK DRIVERS
+diff --git a/include/dt-bindings/power/thead,th1520-power.h b/include/dt-bindings/power/thead,th1520-power.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..8395bd1459f319f5b29135cae06b36d7ef2d664a
+--- /dev/null
++++ b/include/dt-bindings/power/thead,th1520-power.h
+@@ -0,0 +1,19 @@
++/* SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause) */
++/*
++ * Copyright (C) 2022 Alibaba Group Holding Limited.
++ * Copyright (c) 2024 Samsung Electronics Co., Ltd.
++ * Author: Michal Wilczynski <m.wilczynski@samsung.com>
++ */
++
++#ifndef __DT_BINDINGS_POWER_TH1520_H
++#define __DT_BINDINGS_POWER_TH1520_H
++
++#define TH1520_AUDIO_PD		0
++#define TH1520_VDEC_PD		1
++#define TH1520_NPU_PD		2
++#define TH1520_VENC_PD		3
++#define TH1520_GPU_PD		4
++#define TH1520_DSP0_PD		5
++#define TH1520_DSP1_PD		6
++
++#endif

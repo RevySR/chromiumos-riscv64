@@ -1,0 +1,109 @@
+From 4122e2dc2c838c2de890aa5fd3ee8dc4c3876327 Mon Sep 17 00:00:00 2001
+From: Inochi Amaoto <inochiama@gmail.com>
+Date: Thu, 13 Feb 2025 08:38:46 +0800
+Subject: [PATCH] BACKPORT: riscv: add ISA extension parsing for bfloat16 ISA
+ extension
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add parsing for Zfbmin, Zvfbfmin, Zvfbfwma ISA extension which
+were ratified in 4dc23d62 ("Added Chapter title to BF16") of
+the riscv-isa-manual.
+
+Signed-off-by: Inochi Amaoto <inochiama@gmail.com>
+Reviewed-by: Clément Léger <cleger@rivosinc.com>
+Link: https://lore.kernel.org/r/20250213003849.147358-3-inochiama@gmail.com
+Signed-off-by: Alexandre Ghiti <alexghiti@rivosinc.com>
+(cherry picked from commit e186c28dda11e8d6d829b08b9da2ec7c342edd78)
+[ Han Gao : fix EXT_ZABHA/ZICCRSE id ]
+Signed-off-by: Han Gao <rabenda.cn@gmail.com>
+(cherry picked from commit d310932a79730a8fc303970497364b6a5b5b768f)
+---
+ arch/riscv/include/asm/hwcap.h |  5 ++++-
+ arch/riscv/kernel/cpufeature.c | 35 ++++++++++++++++++++++++++++++++++
+ 2 files changed, 39 insertions(+), 1 deletion(-)
+
+diff --git a/arch/riscv/include/asm/hwcap.h b/arch/riscv/include/asm/hwcap.h
+index 6244475538f9e6da2fd1d2ad9e687203b91cbaea..78902e2d7ff057e5e9125b11eeb189f831c0afe7 100644
+--- a/arch/riscv/include/asm/hwcap.h
++++ b/arch/riscv/include/asm/hwcap.h
+@@ -93,7 +93,10 @@
+ #define RISCV_ISA_EXT_ZCMOP		84
+ #define RISCV_ISA_EXT_ZAWRS		85
+ #define RISCV_ISA_EXT_SVVPTC		86
+-#define RISCV_ISA_EXT_ZICCRSE		88
++#define RISCV_ISA_EXT_ZICCRSE		91
++#define RISCV_ISA_EXT_ZFBFMIN		94
++#define RISCV_ISA_EXT_ZVFBFMIN		95
++#define RISCV_ISA_EXT_ZVFBFWMA		96
+ 
+ #define RISCV_ISA_EXT_XLINUXENVCFG	127
+ 
+diff --git a/arch/riscv/kernel/cpufeature.c b/arch/riscv/kernel/cpufeature.c
+index 865858fde0b93e9abd613aa86adfb9b3369f714d..399a9972b12e27030351095af8ac6152bcddb7b0 100644
+--- a/arch/riscv/kernel/cpufeature.c
++++ b/arch/riscv/kernel/cpufeature.c
+@@ -79,6 +79,15 @@ bool __riscv_isa_extension_available(const unsigned long *isa_bitmap, unsigned i
+ }
+ EXPORT_SYMBOL_GPL(__riscv_isa_extension_available);
+ 
++static int riscv_ext_f_depends(const struct riscv_isa_ext_data *data,
++			       const unsigned long *isa_bitmap)
++{
++	if (__riscv_isa_extension_available(isa_bitmap, RISCV_ISA_EXT_f))
++		return 0;
++
++	return -EPROBE_DEFER;
++}
++
+ static int riscv_ext_zicbom_validate(const struct riscv_isa_ext_data *data,
+ 				     const unsigned long *isa_bitmap)
+ {
+@@ -139,6 +148,28 @@ static int riscv_ext_zcf_validate(const struct riscv_isa_ext_data *data,
+ 	return -EPROBE_DEFER;
+ }
+ 
++static int riscv_vector_f_validate(const struct riscv_isa_ext_data *data,
++				   const unsigned long *isa_bitmap)
++{
++	if (!IS_ENABLED(CONFIG_RISCV_ISA_V))
++		return -EINVAL;
++
++	if (__riscv_isa_extension_available(isa_bitmap, RISCV_ISA_EXT_ZVE32F))
++		return 0;
++
++	return -EPROBE_DEFER;
++}
++
++static int riscv_ext_zvfbfwma_validate(const struct riscv_isa_ext_data *data,
++				       const unsigned long *isa_bitmap)
++{
++	if (__riscv_isa_extension_available(isa_bitmap, RISCV_ISA_EXT_ZFBFMIN) &&
++	    __riscv_isa_extension_available(isa_bitmap, RISCV_ISA_EXT_ZVFBFMIN))
++		return 0;
++
++	return -EPROBE_DEFER;
++}
++
+ static const unsigned int riscv_zk_bundled_exts[] = {
+ 	RISCV_ISA_EXT_ZBKB,
+ 	RISCV_ISA_EXT_ZBKC,
+@@ -333,6 +364,7 @@ const struct riscv_isa_ext_data riscv_isa_ext[] = {
+ 	__RISCV_ISA_EXT_DATA(zacas, RISCV_ISA_EXT_ZACAS),
+ 	__RISCV_ISA_EXT_DATA(zawrs, RISCV_ISA_EXT_ZAWRS),
+ 	__RISCV_ISA_EXT_DATA(zfa, RISCV_ISA_EXT_ZFA),
++	__RISCV_ISA_EXT_DATA_VALIDATE(zfbfmin, RISCV_ISA_EXT_ZFBFMIN, riscv_ext_f_depends),
+ 	__RISCV_ISA_EXT_DATA(zfh, RISCV_ISA_EXT_ZFH),
+ 	__RISCV_ISA_EXT_DATA(zfhmin, RISCV_ISA_EXT_ZFHMIN),
+ 	__RISCV_ISA_EXT_DATA(zca, RISCV_ISA_EXT_ZCA),
+@@ -365,6 +397,9 @@ const struct riscv_isa_ext_data riscv_isa_ext[] = {
+ 	__RISCV_ISA_EXT_SUPERSET(zve64d, RISCV_ISA_EXT_ZVE64D, riscv_zve64d_exts),
+ 	__RISCV_ISA_EXT_SUPERSET(zve64f, RISCV_ISA_EXT_ZVE64F, riscv_zve64f_exts),
+ 	__RISCV_ISA_EXT_SUPERSET(zve64x, RISCV_ISA_EXT_ZVE64X, riscv_zve64x_exts),
++	__RISCV_ISA_EXT_DATA_VALIDATE(zvfbfmin, RISCV_ISA_EXT_ZVFBFMIN, riscv_vector_f_validate),
++	__RISCV_ISA_EXT_DATA_VALIDATE(zvfbfwma, RISCV_ISA_EXT_ZVFBFWMA,
++				      riscv_ext_zvfbfwma_validate),
+ 	__RISCV_ISA_EXT_DATA(zvfh, RISCV_ISA_EXT_ZVFH),
+ 	__RISCV_ISA_EXT_DATA(zvfhmin, RISCV_ISA_EXT_ZVFHMIN),
+ 	__RISCV_ISA_EXT_DATA(zvkb, RISCV_ISA_EXT_ZVKB),

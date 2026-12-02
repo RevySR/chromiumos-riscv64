@@ -1,0 +1,38 @@
+From 1b03bfb62da8ab840b57fd56e0afee3ab776ce4a Mon Sep 17 00:00:00 2001
+From: Michal Wilczynski <m.wilczynski@samsung.com>
+Date: Thu, 3 Apr 2025 11:44:25 +0200
+Subject: [PATCH] UPSTREAM: riscv: dts: thead: Add device tree VO clock
+ controller
+
+VO clocks reside in a different address space from the AP clocks on the
+T-HEAD SoC. Add the device tree node of a clock-controller to handle
+VO address space as well.
+
+Reviewed-by: Drew Fustini <drew@pdp7.com>
+Signed-off-by: Michal Wilczynski <m.wilczynski@samsung.com>
+Signed-off-by: Drew Fustini <drew@pdp7.com>
+(cherry picked from commit a4c95b924d513728df8631471eb3b1c300909e21)
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit a167c41b11b5024ae55b0f2955107e5f4cd7bb02)
+---
+ arch/riscv/boot/dts/thead/th1520.dtsi | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/arch/riscv/boot/dts/thead/th1520.dtsi b/arch/riscv/boot/dts/thead/th1520.dtsi
+index 32ef846d569caa9193069cb5bf3867d7fc4e5fa5..1db0054c4e093400e9dbebcee5fcfa5b5cae6e32 100644
+--- a/arch/riscv/boot/dts/thead/th1520.dtsi
++++ b/arch/riscv/boot/dts/thead/th1520.dtsi
+@@ -503,6 +503,13 @@ rst: reset-controller@ffef528000 {
+ 			#reset-cells = <1>;
+ 		};
+ 
++		clk_vo: clock-controller@ffef528050 {
++			compatible = "thead,th1520-clk-vo";
++			reg = <0xff 0xef528050 0x0 0xfb0>;
++			clocks = <&clk CLK_VIDEO_PLL>;
++			#clock-cells = <1>;
++		};
++
+ 		dmac0: dma-controller@ffefc00000 {
+ 			compatible = "snps,axi-dma-1.01a";
+ 			reg = <0xff 0xefc00000 0x0 0x1000>;

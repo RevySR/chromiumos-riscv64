@@ -1,0 +1,40 @@
+From 939b3f2c68753cfd9e8c99c8ba72b9319d696aad Mon Sep 17 00:00:00 2001
+From: Han Gao <gaohan@iscas.ac.cn>
+Date: Sat, 21 Nov 2026 18:38:07 +0800
+Subject: [PATCH] UPSTREAM: riscv: efi: Map runtime MMIO with device attributes
+
+EFI_MEMORY_MAPPED_IO regions are mapped with PAGE_KERNEL, so device
+registers end up mapped as normal memory.
+
+On Milk-V Pioneer, GetTime() reads the clock controller registers and
+faults:
+
+  Oops - load access fault [#1]
+  Workqueue: efi_runtime efi_call_rts
+  status: 0000000200000120 badaddr: 0000007030012000 cause: 0000000000000005
+
+Use PAGE_KERNEL_IO for these regions.
+
+Fixes: b91540d52a08 ("RISC-V: Add EFI runtime services")
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+Signed-off-by: Ard Biesheuvel <ardb@kernel.org>
+(cherry picked from commit 7d49d6e0898680925ea410cbb9d1a6a0e6441462)
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit 9a2048550e09a0512457a9aba2aecd6ffe47154b)
+---
+ arch/riscv/kernel/efi.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/arch/riscv/kernel/efi.c b/arch/riscv/kernel/efi.c
+index b64bf1624a0529b719eff68f732e430dea073e65..0cf27d4e10f0dae2654dc5c51bbb693ce4a96385 100644
+--- a/arch/riscv/kernel/efi.c
++++ b/arch/riscv/kernel/efi.c
+@@ -22,7 +22,7 @@ static __init pgprot_t efimem_to_pgprot_map(efi_memory_desc_t *md)
+ 	u32 type = md->type;
+ 
+ 	if (type == EFI_MEMORY_MAPPED_IO)
+-		return PAGE_KERNEL;
++		return PAGE_KERNEL_IO;
+ 
+ 	/* R-- */
+ 	if ((attr & (EFI_MEMORY_XP | EFI_MEMORY_RO)) ==

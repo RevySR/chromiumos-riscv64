@@ -1,0 +1,65 @@
+# Candidate commits from the signed Linux stable tags. This is the RISC-V path-based review, not the entire stable changelog.
+# v6.12.100 tag 3ce576f64c0314b371f77e56fdb8bd4b0407dc68 points to commit 52a355b23cd2dd77b683ed1a1bbe2b7408bd9c74
+# v6.12.120 tag 365082d7753d7bc2c5abe62252acfc50e1aaf8d7 points to commit fa3ff5a9ce6f5ada4510bda0d8b891018a0be4b7
+# Both tag signatures verified with kernel.org stable release key 647F28654894E3BD457199BE38DBBDC86092693E.
+# Reviewed paths include arch/riscv (excluding boot/dts), drivers/perf/riscv*, drivers/irqchip/irq-riscv*, drivers/acpi/riscv, tools/testing/selftests/riscv.
+# The TH1520 AXI-clock prerequisite is outside this query and is recorded directly in revyos-series.tsv.
+stable_commit	disposition	subject
+608714defa8ea6c4ebb99d9c5a25be84d75d999d	01-stable/0001-riscv-hwprobe-Avoid-uninitialized-read-in-hwprobe_ge.patch	riscv: hwprobe: Avoid uninitialized read in hwprobe_get_cpus()
+7731bdf9914591eb999e50acdd1c7a51b0ad94c9	outside RV64 guest enablement (KVM host)	RISC-V: KVM: Serialize virtual interrupt pending state updates
+7b834ac7c98e71454b6971b0e9cf34c1083e9999	generic cross-architecture change outside selective device port	mm: prepare to move subsection_map_init() to mm/sparse-vmemmap.c
+1da6d832eda02d908df11a30ba6a856b98a3dd76	memory hot-remove path outside target	riscv: mm: Fix out-of-bounds page-table walk during memory hot-remove
+b8fdf4cd59a4c5250de435529f9f19e8227845cd	generic cross-architecture change outside selective device port	mm/pagewalk: split walk_page_range_novma() into kernel/user parts
+2a7d1daf2674fe7d5b1cc99a4e3b5f0f72d5958f	01-stable/0002-riscv-Fix-register-corruption-from-uninitialized-cre.patch	riscv: Fix register corruption from uninitialized cregs on error
+e8f4e692d2bdcc40cdcc776e4db14a643ac80f1f	outside firmware path (CONFIG_ACPI=n)	riscv: acpi: Handle LPI architectural context loss flags
+035f34c68a102b50b7e19bb39409cdac75c7c491	CONFIG_KEXEC_FILE=n	riscv: kexec_file: Split the loading of kernel and others
+25edf6788ab32b05df3c11a7fe92255d88df5222	CONFIG_KEXEC_FILE=n	riscv: kexec_file: Fix crashk_low_res not exclude bug
+fa70595e3861836b062e1f242fe11e2b1e983f2f	outside firmware path (CONFIG_ACPI=n)	ACPI: RISC-V: Fix riscv_acpi_irq_get_dep() loop termination
+f8625752bfdf108a0000116aa583b3efe767b540	outside firmware path (CONFIG_ACPI=n)	ACPI: RISC-V: Check acpi_get_handle() status in riscv_acpi_add_prt_dep()
+41652ca8c6ff2b77b9780cbbb2f20f1551b9ff80	outside firmware path (CONFIG_ACPI=n)	ACPI: RISC-V: Fix riscv_acpi_add_prt_dep() loop handling
+b594c23f584ab032a5eae809eee81b809dd27330	01-stable/0003-riscv-bpf-Fix-memory-leak-in-bpf_jit_free.patch	riscv, bpf: Fix memory leak in bpf_jit_free
+2d2d33584110be10dc9bab97a7fc3f6efc7ee0b4	documentation only	riscv: cpufeature: Clarify ISA spec version for canonical order
+555fc6f1caf00ce7005e732b688da26c0dc3c5c5	01-stable/0004-riscv-bpf-Fix-missing-sign-ext-for-signed-1-byte-and.patch	riscv, bpf: Fix missing sign-ext for signed 1-byte and 2-byte kfunc args
+654a60dcc384ae2cb65bbb59d11a3e7c3911b446	generic cross-architecture change outside selective device port	mm: rename GENERIC_PTDUMP and PTDUMP_CORE
+1e2a651a849e03cddce4dbd7f900d9686ed57989	generic cross-architecture change outside selective device port	mm/ptdump: split note_page() into level specific callbacks
+f971917c423d7ea043522619f6845a1c6c72d2de	01-stable/0005-riscv-panic-if-IRQ-handler-stacks-cannot-be-allocate.patch	riscv: panic if IRQ handler stacks cannot be allocated
+c0b2391219f2828c310a0811df0219d131907b28	01-stable/0006-perf-RISC-V-check-cpu_hw_evt-before-dereference-in-o.patch	perf: RISC-V: check cpu_hw_evt before dereference in overflow IRQ
+143668c424772979a45118dc9cc9c2c13a35f41d	RV32-specific	perf: RISC-V: store available counter mask as bitmap
+3f766f32da76ebc35d3461bc7402ebb9b2d759a3	RV32-specific	perf: RISC-V: use BIT_ULL for u64 overflow masks
+60863acda650d82a3eb000bbe8393164525f3a41	outside RV64 guest enablement (KVM host)	RISC-V: KVM: Preserve firmware counter value across stop/start
+e8fc7de335cf83fbf11ef41925691a623c6e2143	outside RV64 guest enablement (KVM host)	RISC-V: KVM: Report snapshot write failure to the guest
+f80b5f3f18a2b92677cd875d1a1ae0d92c3b3b0b	outside RV64 guest enablement (KVM host)	RISC-V: KVM: Fix perf-backed counter accounting across stop and read
+e66aced74f0122380603c9910a71d77618b28f0e	outside RV64 guest enablement (KVM host)	RISC-V: KVM: Synchronize hrtimer callback during teardown
+61260244aac4281b6caef5fb84b39d0e16dc1753	outside RV64 guest enablement (KVM host)	RISC-V: KVM: Fix HSM hart status error propagation
+42919e4b72300ac7ea515aa9b6028629cb0a8907	outside RV64 guest enablement (KVM host)	RISC-V: KVM: Fix null pointer dereference in kvm_riscv_aia_imsic_rw_attr()
+a29c5d2dd2ef9a8617a9a6d5585696d5f149cd98	outside RV64 guest enablement (KVM host)	RISC-V: KVM: Serialize IMSIC attributes with vCPU migration
+875013d67c52f6791a27b3ba670a2af332dc26de	outside RV64 guest enablement (KVM host)	RISC-V: KVM: Fix null pointer dereference in kvm_riscv_aia_imsic_has_attr()
+6639735367a7d491977e9e5e7afc50b489d81d83	CONFIG_SHADOW_CALL_STACK=n	riscv: entry: gate shadow call stack reload on sstatus.SPP, not tp
+f350186edef70bb3b3c6a7661366b5f72f335c54	RV32-specific	riscv: fix load_unaligned_zeropad() fixup for RV32
+ded3e3a3f66cc6140cfcb248b535300c4b8b7f56	01-stable/0007-riscv-patch-Avoid-early-phys_to_page.patch	riscv: patch: Avoid early phys_to_page()
+562a35b9e0b3d9483d9472995219cadb3592db3d	01-stable/0008-riscv-patch-fix-handling-of-bpf-jit-execmem-addresse.patch	riscv: patch: fix handling of bpf-jit execmem addresses
+b7236c52151c91f7b83a42d6ec5728a49e06416f	outside RV64 guest enablement (KVM host)	RISC-V: KVM: Teardown riscv specific bits after kvm_exit
+2b276eec340580d22618b6d03f63656d9e518354	01-stable/0009-riscv-Enable-cbo.zero-only-when-all-harts-support-Zi.patch	riscv: Enable cbo.zero only when all harts support Zicboz
+8dfcdbee4a347a361f7f89c2a45ae8e298f74f32	01-stable/0010-riscv-Add-support-for-per-thread-envcfg-CSR-values.patch	riscv: Add support for per-thread envcfg CSR values
+9e7005c3638134df5b7df467c1d884a2482c77cb	01-stable/0011-riscv-save-the-SR_SUM-status-over-switches.patch	riscv: save the SR_SUM status over switches
+5cba8ae00279296a586d0596443109d601b1d116	outside RV64 guest enablement (KVM host)	RISC-V: KVM: Write hgatp register with valid mode bits
+f8b8ec0ddde74066d4452a7a961da544f193e00f	01-stable/0013-riscv-trace-fix-snapshot-deadlock-with-sbi-ecall.patch	riscv: trace: fix snapshot deadlock with sbi ecall
+70ecebe7c58ce01f8da3f513eafb51bd147b1e63	outside RV64 guest enablement (KVM host)	riscv: kvm: fix vector context allocation leak
+468f87abab9d86bc2be6d11af96bc954dd89f297	01-stable/0012-riscv-uaccess-Only-restore-the-CSR_STATUS-SUM-bit.patch	riscv: uaccess: Only restore the CSR_STATUS SUM bit
+ba70646da8901f3afe919e437028516f74920a6b	RV32-specific	riscv, bpf: Add support for BPF_SDIV and BPF_SMOD in RV32 JIT
+b3b9b88fa2eab792ad4d142a0a30278fdb2fc46f	RV32-specific	riscv, bpf: Add support for BPF_MOVSX in RV32 JIT
+986332050529cb212b9485ddd3195a63a6493d2b	CONFIG_KPROBES=n	riscv: kprobes: Prevent probes in breakpoint handlers
+492b7dcb7f3db6684d3d57268f8dba6b0dfdf336	01-stable/0014-RISC-V-perf-fix-resource-cleanup-on-driver-probe-fai.patch	RISC-V: perf: fix resource cleanup on driver probe failure
+004fd9f933fa80f5d64e0351960e159589203945	outside RV64 guest enablement (KVM host)	RISC-V: KVM: Propagate interrupted G-stage faults
+7ca26b2cf707f2245af71a92dbca3f9f214ba730	outside RV64 guest enablement (KVM host)	RISC-V: KVM: Fix sdata leak and stale snapshot_addr in snapshot_set_shmem
+76d8c791fe238b871824fb44653370a5885fc262	outside RV64 guest enablement (KVM host)	RISC-V: KVM: Fix double-free of sdata in kvm_pmu_clear_snapshot_area()
+a2c1a0040b943e3ea9031d5227abefcd48167ddc	outside RV64 guest enablement (KVM host)	RISC-V: KVM: Fix IPI delivery for out-of-order vcpu_id
+24df68281795de4b8ee11b71ccc5b9ba746127bd	CONFIG_PAGE_TABLE_CHECK=n	riscv: mm: exclude invalid THP PMDs from page table check
+29a3394308fef36ae7a1f276546c4ad863124be8	01-stable/0015-irqchip-riscv-imsic-Report-successful-hardware-retri.patch	irqchip/riscv-imsic: Report successful hardware retrigger
+77935425eeeff15bf9a85fe40e82f5255d9d1cf9	outside firmware path (CONFIG_ACPI=n)	ACPI: CPPC: Propagate errors from cross-CPU FFH calls
+432ee206a148334cc25d6af852beafba2536c0d3	01-stable/0016-irqchip-riscv-imsic-Use-GENMASK-for-base-address-mas.patch	irqchip/riscv-imsic: Use GENMASK for base address masks
+bc6c4dc3d16d64bd51fa9e8629e0db199bf857be	01-stable/0018-bpf-Adjust-bpf_func-to-account-for-CFI-offset-in-bpf.patch	bpf: Adjust bpf_func to account for CFI offset in bpf_jit_free on riscv
+0761a4335c142cd2953c90ed983afa4954a04e19	01-stable/0020-riscv-fix-RVG_SYSTEM_CSR_MASK-width-mask.patch	riscv: fix RVG_SYSTEM_CSR_MASK width mask
+6059e2195b4fb85e70a1b1326c86cd9835454f36	01-stable/0019-bpf-riscv-Fix-stack-passed-arguments-for-indirect-tr.patch	bpf, riscv: Fix stack-passed arguments for indirect trampolines
+7c2f02652a91b695b7c8d8f99871840464b3080d	generic cross-architecture change outside selective device port	syscall.h: introduce syscall_set_nr()
+a8404288602936957f05e66052b9dfd4d4f1b100	01-stable/0017-irqchip-riscv-imsic-Reject-overlapping-group-index-f.patch	irqchip/riscv-imsic: Reject overlapping group index fields

@@ -1,0 +1,38 @@
+From 8a04a5b3f67b2972466f7b55935eb164a850663e Mon Sep 17 00:00:00 2001
+From: Inochi Amaoto <inochiama@gmail.com>
+Date: Tue, 22 Apr 2025 08:38:03 +0800
+Subject: [PATCH] UPSTREAM: irqchip/sg2042-msi: Fix wrong type cast in
+ sg2044_msi_irq_ack()
+
+The type cast in sg2044_msi_irq_ack() lost the __iomem attribute, which
+makes the pointer type incorrect.
+
+Add it back.
+
+Fixes: e96b93a97c90 ("irqchip/sg2042-msi: Add the Sophgo SG2044 MSI interrupt controller")
+Reported-by: kernel test robot <lkp@intel.com>
+Signed-off-by: Inochi Amaoto <inochiama@gmail.com>
+Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
+Reviewed-by: Chen Wang <unicorn_wang@outlook.com>
+Link: https://lore.kernel.org/all/20250422003804.214264-1-inochiama@gmail.com
+Closes: https://lore.kernel.org/oe-kbuild-all/202504211251.B3aesulq-lkp@intel.com/
+(cherry picked from commit 76b66e8c9d159eb3d1699e0fa80ceacf9a9ae627)
+Signed-off-by: Han Gao <rabenda.cn@gmail.com>
+(cherry picked from commit 79b5935b4809a4423910e60e03d55d0224814f9c)
+---
+ drivers/irqchip/irq-sg2042-msi.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/irqchip/irq-sg2042-msi.c b/drivers/irqchip/irq-sg2042-msi.c
+index d421994e2aaa8fbfc0c21b9cc76ed80cd5d496a5..f7e8429de436b9d91d0034af8737fae9e54e6265 100644
+--- a/drivers/irqchip/irq-sg2042-msi.c
++++ b/drivers/irqchip/irq-sg2042-msi.c
+@@ -98,7 +98,7 @@ static void sg2044_msi_irq_ack(struct irq_data *d)
+ {
+ 	struct sg204x_msi_chipdata *data = irq_data_get_irq_chip_data(d);
+ 
+-	writel(0, (u32 *)data->reg_clr + d->hwirq);
++	writel(0, (u32 __iomem *)data->reg_clr + d->hwirq);
+ 	irq_chip_ack_parent(d);
+ }
+ 

@@ -1,0 +1,47 @@
+From 0bd0d8b9de539c875df80a15b3e241ef4c8ff6db Mon Sep 17 00:00:00 2001
+From: Inochi Amaoto <inochiama@gmail.com>
+Date: Mon, 14 Apr 2025 06:49:12 +0800
+Subject: [PATCH] UPSTREAM: dt-bindings: interrupt-controller: Add Sophgo
+ SG2044 MSI controller
+
+Like SG2042, SG2044 also uses an external MSI controller to provide
+MSI interrupt for PCIe controllers. The difference between these
+two MSI controllers are:
+
+  1. SG2044 acks the interrupt by writing 0, SG2042 by setting the
+     bit related to the interrupt.
+
+  2. SG2044 uses interrupt number modulo 32 as MSI message data, but
+     SG2042 uses the bit related to the interrupt.
+
+Add support for the SG2044 MSI controller.
+
+Signed-off-by: Inochi Amaoto <inochiama@gmail.com>
+Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
+Tested-by: Chen Wang <wangchen20@iscas.ac.cn> # SG2042
+Reviewed-by: Chen Wang <unicorn_wang@outlook.com>
+Acked-by: Conor Dooley <conor.dooley@microchip.com>
+Link: https://lore.kernel.org/all/20250413224922.69719-2-inochiama@gmail.com
+
+(cherry picked from commit 9fe5a0790af6af619940a2819aabe8f6fb30700c)
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit 5d560c90fa253aa463ac144a6f3d22e5711e6026)
+---
+ .../bindings/interrupt-controller/sophgo,sg2042-msi.yaml      | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/Documentation/devicetree/bindings/interrupt-controller/sophgo,sg2042-msi.yaml b/Documentation/devicetree/bindings/interrupt-controller/sophgo,sg2042-msi.yaml
+index e1ffd55fa7bf824081e1d8486656deed1d849011..f6b8b1d92f7994765fdb1ec3d15c43ec6741f490 100644
+--- a/Documentation/devicetree/bindings/interrupt-controller/sophgo,sg2042-msi.yaml
++++ b/Documentation/devicetree/bindings/interrupt-controller/sophgo,sg2042-msi.yaml
+@@ -18,7 +18,9 @@ allOf:
+ 
+ properties:
+   compatible:
+-    const: sophgo,sg2042-msi
++    enum:
++      - sophgo,sg2042-msi
++      - sophgo,sg2044-msi
+ 
+   reg:
+     items:

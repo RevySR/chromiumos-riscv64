@@ -1,0 +1,38 @@
+From 8440c89dbc0642c2f4f022cd38c72f6b72a42601 Mon Sep 17 00:00:00 2001
+From: Arnd Bergmann <arnd@arndb.de>
+Date: Fri, 14 Mar 2025 16:48:13 +0100
+Subject: [PATCH] UPSTREAM: firmware: thead: add CONFIG_MAILBOX dependency
+
+Without this, the driver fails to build:
+
+ld: drivers/firmware/thead,th1520-aon.o: in function `th1520_aon_call_rpc':
+thead,th1520-aon.c:(.text+0x28): undefined reference to `mbox_send_message'
+ld: drivers/firmware/thead,th1520-aon.o: in function `th1520_aon_deinit':
+thead,th1520-aon.c:(.text+0x17e): undefined reference to `mbox_free_channel'
+ld: drivers/firmware/thead,th1520-aon.o: in function `th1520_aon_init':
+thead,th1520-aon.c:(.text+0x1d9): undefined reference to `mbox_request_channel_byname'
+
+Fixes: e4b3cbd840e5 ("firmware: thead: Add AON firmware protocol driver")
+Signed-off-by: Arnd Bergmann <arnd@arndb.de>
+Reviewed-by: Michal Wilczynski <m.wilczynski@samsung.com>
+Link: https://lore.kernel.org/r/20250314154816.4045334-1-arnd@kernel.org
+Signed-off-by: Ulf Hansson <ulf.hansson@linaro.org>
+(cherry picked from commit 51f0b8911ec4355cea07b180f6569cc52f65aaa8)
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit c5a7f6a7a5efc69b4aa8f8176b8d4ebfac60ed60)
+---
+ drivers/firmware/Kconfig | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/drivers/firmware/Kconfig b/drivers/firmware/Kconfig
+index 37b58e2f65b21d5afac9660b515a8f4c3dcff9f4..7ae6e14ebe7b01f9d55cc5229440dae2c063df27 100644
+--- a/drivers/firmware/Kconfig
++++ b/drivers/firmware/Kconfig
+@@ -214,6 +214,7 @@ config SYSFB_SIMPLEFB
+ config TH1520_AON_PROTOCOL
+ 	tristate "Always-On firmware protocol"
+ 	depends on ARCH_THEAD || COMPILE_TEST
++	depends on MAILBOX
+ 	help
+ 	  Power, clock, and resource management capabilities on the TH1520 SoC are
+ 	  managed by the E902 core. Firmware running on this core communicates with

@@ -1,0 +1,38 @@
+From 40258b88be6283c13ad28889aa21540a9763182c Mon Sep 17 00:00:00 2001
+From: Zixian Zeng <sycamoremoon376@gmail.com>
+Date: Sun, 25 May 2025 22:58:41 +0800
+Subject: [PATCH] UPSTREAM: spi: dt-bindings: spi-sg2044-nor: Add SOPHGO SG2042
+
+Add bindings for the SOPHGO SG2042 SPI-NOR flash controller,
+which is compatible with SOPHGO SG2044.
+
+Signed-off-by: Zixian Zeng <sycamoremoon376@gmail.com>
+Acked-by: Conor Dooley <conor.dooley@microchip.com>
+Reviewed-by: Chen Wang <unicorn_wang@outlook.com>
+Link: https://patch.msgid.link/20250525-sfg-spifmc-v2-1-a3732b6f5ab4@gmail.com
+Signed-off-by: Mark Brown <broonie@kernel.org>
+(cherry picked from commit 8450f1e0d3d0e0b200eb14d14dfb8ef5ddb9bda9)
+Signed-off-by: Han Gao <rabenda.cn@gmail.com>
+(cherry picked from commit 784b6e2857dfbdc312da0264e1a267e92081fe5d)
+---
+ Documentation/devicetree/bindings/spi/spi-sg2044-nor.yaml | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/Documentation/devicetree/bindings/spi/spi-sg2044-nor.yaml b/Documentation/devicetree/bindings/spi/spi-sg2044-nor.yaml
+index 948ff7a096433a8c3c64cba13fc1339d18f6c19d..66e54dedab140a167ad84c43f312f93af2bfa06a 100644
+--- a/Documentation/devicetree/bindings/spi/spi-sg2044-nor.yaml
++++ b/Documentation/devicetree/bindings/spi/spi-sg2044-nor.yaml
+@@ -14,7 +14,12 @@ allOf:
+ 
+ properties:
+   compatible:
+-    const: sophgo,sg2044-spifmc-nor
++    oneOf:
++      - const: sophgo,sg2044-spifmc-nor
++      - items:
++          - enum:
++              - sophgo,sg2042-spifmc-nor
++          - const: sophgo,sg2044-spifmc-nor
+ 
+   reg:
+     maxItems: 1
