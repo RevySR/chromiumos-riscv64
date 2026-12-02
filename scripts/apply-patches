@@ -39,7 +39,10 @@ case ${1:-os} in
     chromium)
         src=$root/work/chromium/src
         apply_series "$src" 636a259b468eb8350d4c8c2c729872fe647a2e4b chromium
+        apply_series "$src/third_party/libyuv" 1e2e3a35993609da1d89ac170b907719d555f4b3 libyuv
+        apply_series "$src/third_party/pdfium" 65a1784fbce7c80d4e3e226f69d56e28de06425b pdfium
         apply_series "$src/third_party/swiftshader" cddb5c91b23ff70a1f607ea31610aa0d7f4b5ad5 swiftshader
+        apply_series "$src/v8" 87d7094b57ea42ac78cc43b88db46808eca9829f v8
         ;;
     kernel) apply_kernel ;;
     *) echo "usage: $0 [os|chromium|kernel]" >&2; exit 2 ;;

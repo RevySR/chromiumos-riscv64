@@ -4,6 +4,12 @@
 set -eo pipefail
 BOARD=riscv64-qemu
 BOARD_ROOT=/build/$BOARD
+if (( $# > 1 )); then
+    echo "usage: $0 [OUTPUT_IMAGE]" >&2
+    exit 2
+fi
+out=/var/lib/$BOARD
+output=$(realpath -m "${1:-$out/base.img}")
 GCLIENT_ROOT=/mnt/host/source
 SCRIPT_ROOT=$GCLIENT_ROOT/src/scripts
 FLAGS_jobs=-1
@@ -11,8 +17,7 @@ FLAGS_jobs=-1
 . "$BUILD_LIBRARY_DIR/build_image_util.sh"
 . "$BUILD_LIBRARY_DIR/base_image_util.sh"
 
-out=/var/lib/$BOARD
-mkdir -p "$out"
+mkdir -p "$out" "$(dirname "$output")"
 tmp=$(mktemp -d "$out/base.XXXXXXXX")
 trap 'rm -rf "$tmp"' EXIT
 rootfs=$tmp/rootfs
@@ -69,4 +74,4 @@ mv -T "$rootfs/usr/local" "$state/dev_image"
 mkdir -p "$rootfs"/{var,usr/local,mnt/stateful_partition}
 setup_symlinks_on_root . /var "$state"
 build_dlc --sysroot="$BOARD_ROOT" --rootfs="$rootfs" --stateful="$state" --board="$BOARD" --factory-install
-/mnt/port-image/write-disk "$rootfs" "$state" "$out/base.img"
+/mnt/port-image/write-disk "$rootfs" "$state" "$output"

@@ -1,0 +1,27 @@
+From 0851eef192ed2f6e5f1f8e974e09ab5c082b155a Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Wed, 2 Dec 2026 02:50:21 +0800
+Subject: [PATCH] tpm2-simulator: permit the RV64 inotify poll operation
+
+The inotify reader can poll again after seccomp TSYNC. RV64 glibc
+implements poll(fds, 1, -1) with ppoll(fds, 1, NULL, NULL, 0).
+Permit that call on the board, as the ARM and x86 policies permit poll.
+Keep the timeout, signal mask, and descriptor count restricted.
+---
+ seccomp/tpm2-simulator-arm64.policy | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/seccomp/tpm2-simulator-arm64.policy b/seccomp/tpm2-simulator-arm64.policy
+index 8ed7deedbd83..9fe48c8bbc3a 100644
+--- a/seccomp/tpm2-simulator-arm64.policy
++++ b/seccomp/tpm2-simulator-arm64.policy
+@@ -54,7 +54,8 @@ sysinfo: 1
+ mlock: 1
+ munlock: 1
+ 
+-# For base::FilePathWatcher
++# For base::FilePathWatcher. Its inotify reader polls one fd indefinitely.
++ppoll: arg1 == 1 && arg2 == 0 && arg3 == 0 && arg4 == 0
+ ioctl: arg1 == FIONREAD
+ 
+ # For Ti50 emulator

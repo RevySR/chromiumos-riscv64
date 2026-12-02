@@ -5,12 +5,27 @@ board=riscv64-qemu
 sysroot=/build/$board
 source=/mnt/host/source
 out=/var/lib/$board
+case $#:${1:-} in
+    0:) image=early.img ;;
+    1:--check-libraries) image=early-libraries.img ;;
+    *) echo "usage: $0 [--check-libraries]" >&2; exit 2 ;;
+esac
 mkdir -p "$out"
 tmp=$(mktemp -d "$out/build.XXXXXXXX")
 trap 'rm -rf "$tmp"' EXIT
 cd "$tmp"
 rootfs=$tmp/rootfs
 mkdir -p "$rootfs"/{etc/init,dev,proc,sys,tmp,run,var,root,mnt/stateful_partition}
+if [[ $image == early-libraries.img ]]; then
+    riscv64-cros-linux-gnu-clang --sysroot="$sysroot" -march=rv64gc -mabi=lp64d \
+        -O2 -Wall -Wextra -Werror /mnt/port-toolchain/rv64-library-check.c \
+        -o rv64-library-check -lcrypto -lgcrypt -ljpeg -lpng16 -lz -lzstd
+    riscv64-cros-linux-gnu-clang++ --sysroot="$sysroot" -march=rv64gc -mabi=lp64d \
+        -std=c++17 -stdlib=libc++ -O2 -I"$sysroot/usr/include/tensorflow" \
+        /mnt/port-toolchain/rv64-tflite-check.cc -ltensorflowlite -o rv64-tflite-check
+    lddtree --root="$sysroot" --copy-to-tree="$rootfs" --libdir=/lib64 --bindir=/usr/bin \
+        ./rv64-library-check ./rv64-tflite-check
+fi
 board_tools=()
 for path in /usr/bin/crossystem /usr/bin/modetest; do
     if [[ -x $sysroot$path ]]; then board_tools+=("$path"); fi
@@ -56,4 +71,4 @@ cros_set_lsb_release --defer-selinux-label --board="$board" --sysroot="$rootfs" 
     --build_number="$CHROMEOS_BUILD" --branch_number="$CHROMEOS_BRANCH" --patch_number="$CHROMEOS_PATCH"
 
 mkdir "$tmp/state"
-/mnt/port-image/write-disk "$rootfs" "$tmp/state" "$out/early.img"
+/mnt/port-image/write-disk "$rootfs" "$tmp/state" "$out/$image"

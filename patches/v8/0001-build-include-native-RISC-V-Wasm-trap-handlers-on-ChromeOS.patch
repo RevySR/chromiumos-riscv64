@@ -1,0 +1,46 @@
+From b71174b21bbcb72ff8e89c0456e4d3a23f2cbc08 Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Wed, 2 Dec 2026 03:54:29 +0800
+Subject: [PATCH] build: include native RISC-V Wasm trap handlers on ChromeOS
+
+V8 enables its POSIX trap handler for native RV64 Linux, including the
+ChromeOS device toolchain. GN distinguishes is_chromeos from is_linux,
+so the RV64 source list omitted both POSIX implementations even though
+the API and Wasm runtime reference them.
+
+Include the existing POSIX header and translation units for native RV64
+ChromeOS, as for RV64 Linux. Keep the x64 simulator selection intact.
+---
+ BUILD.gn | 12 ++++++------
+ 1 file changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/BUILD.gn b/BUILD.gn
+index d0531ca88958..e3829f753dcd 100644
+--- a/BUILD.gn
++++ b/BUILD.gn
+@@ -5857,9 +5857,9 @@ v8_header_set("v8_internal_headers") {
+     }
+ 
+     if (v8_enable_webassembly) {
+-      # Trap handling is enabled on riscv64 Linux and in simulators on
+-      # x64 on Linux.
+-      if ((current_cpu == "riscv64" && is_linux) ||
++      # Native riscv64 Linux and ChromeOS use the same POSIX trap handler.
++      # The x64 simulator runs on Linux.
++      if ((current_cpu == "riscv64" && (is_linux || is_chromeos)) ||
+           (current_cpu == "x64" && is_linux)) {
+         sources += [ "src/trap-handler/handler-inside-posix.h" ]
+       }
+@@ -7331,9 +7331,9 @@ v8_cluster_source_set("v8_base_without_compiler") {
+       "src/regexp/riscv/regexp-macro-assembler-riscv.cc",
+     ]
+     if (v8_enable_webassembly) {
+-      # Trap handling is enabled on riscv64 Linux and in simulators on
+-      # x64 on Linux.
+-      if ((current_cpu == "riscv64" && is_linux) ||
++      # Native riscv64 Linux and ChromeOS use the same POSIX trap handler.
++      # The x64 simulator runs on Linux.
++      if ((current_cpu == "riscv64" && (is_linux || is_chromeos)) ||
+           (current_cpu == "x64" && is_linux)) {
+         sources += [
+           "src/trap-handler/handler-inside-posix.cc",

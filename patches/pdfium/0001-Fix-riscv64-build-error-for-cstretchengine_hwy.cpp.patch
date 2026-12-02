@@ -1,0 +1,47 @@
+From 43e4ddeb2cc576caf667b552ee4fb829b9f9b53a Mon Sep 17 00:00:00 2001
+From: Levi Zim <rsworktech@outlook.com>
+Date: Wed, 4 Nov 2026 18:38:38 -0800
+Subject: [PATCH] Fix riscv64 build error for cstretchengine_hwy.cpp
+
+This CL fixes a build error of pdfium on riscv64.
+
+Use Rebind<uint8_t, D32> so the store descriptor matches the
+fractional-LMUL vector returned by U8FromU32 on RVV.
+
+Bug: 559426535
+Change-Id: I6b067bc8d56b4212ed8291d49f9ce2fb0a8a73c9
+Reviewed-on: https://pdfium-review.googlesource.com/c/pdfium/+/161950
+Commit-Queue: Lei Zhang <thestig@chromium.org>
+Reviewed-by: Lei Zhang <thestig@chromium.org>
+Reviewed-by: Andy Phan <andyphan@chromium.org>
+(cherry picked from commit 13af78b6e94df06c7e9969cbad0c4a5a59385d39)
+---
+ AUTHORS                              | 1 +
+ core/fxge/dib/cstretchengine_hwy.cpp | 2 +-
+ 2 files changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/AUTHORS b/AUTHORS
+index 3d447da56a44..9eb9ef5cb4d2 100644
+--- a/AUTHORS
++++ b/AUTHORS
+@@ -38,6 +38,7 @@ Justin Pierce <brkfstmnchr@gmail.com>
+ Ke Liu <stackexploit@gmail.com>
+ Kei Kamikawa <x00.x7f.x86@gmail.com>
+ LN Liberda <lauren@selfisekai.rocks>
++Levi Zim <rsworktech@outlook.com>
+ Luật Nguyễn <manhluat93.php@gmail.com>
+ Manuel Geißer <geisserml@gmail.com>
+ Matt Jolly <kangie@gentoo.org>
+diff --git a/core/fxge/dib/cstretchengine_hwy.cpp b/core/fxge/dib/cstretchengine_hwy.cpp
+index 064c618fbfde..0a39493033f7 100644
+--- a/core/fxge/dib/cstretchengine_hwy.cpp
++++ b/core/fxge/dib/cstretchengine_hwy.cpp
+@@ -171,7 +171,7 @@ inline void DoGroupImpl(const StretchHorzGroup& group,
+   // arm of `if constexpr` is still instantiated for every kBpp, so the
+   // kBpp == 4 arm's static_assert would otherwise fire for kBpp == 1 too.
+   if constexpr (kBpp == 1) {
+-    const hn::Full32<uint8_t> d8x4;
++    const hn::Rebind<uint8_t, D32> d8x4;
+     hn::StoreU(hn::U8FromU32(b16), d8x4, dest.data());
+   } else {
+     const auto g16 = hn::And(hn::ShiftRight<16>(g), m255);

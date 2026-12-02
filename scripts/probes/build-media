@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""Link a single RV64GC regression probe against R158's Chromium media libraries."""
+import argparse
+import hashlib
+import os
+from pathlib import Path
+import struct
+import subprocess
+import tempfile
+
+here = Path(__file__).resolve().parent
+root = here.parents[1]
+src = root / "work/chromium/src"
+out = src / "out/riscv64-ash"
+sdk = root / "work/sdk"
+board = sdk / "build/riscv64-qemu"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path, help="new guest executable")
+    exe = parser.parse_args().output.resolve()
+    exe.parent.mkdir(parents=True, exist_ok=True)
+    archives = [
+        out / "obj/third_party/libyuv" / name
+        for name in ("libyuv_internal.a", "libyuv_rvv.a")
+    ] + [
+        out / "obj/third_party/dav1d" / name
+        for name in ("libdav1d.a", "libdav1d_8bit.a", "libdav1d_10bit.a", "libdav1d_riscv.a")
+    ]
+    for archive in archives:
+        if not archive.is_file():
+            parser.error(f"scripts/build-ash must first produce {archive.relative_to(out)}")
+
+    detector_src = src / "third_party/libyuv/source/cpu_id.cc"
+    detector_obj = out / "obj/third_party/libyuv/libyuv_internal/cpu_id.o"
+    if not detector_obj.is_file() or detector_src.stat().st_mtime_ns > detector_obj.stat().st_mtime_ns:
+        parser.error("libyuv CPU detection is stale. Run scripts/build-ash third_party/libyuv:libyuv_internal")
+
+    with tempfile.TemporaryDirectory(dir=exe.parent) as temp:
+        scratch = Path(temp)
+        # Reuse the original packets from Chromium's pinned test instead of
+        # shipping a sample or requiring a host AV1 encoder and decoder.
+        sample = (src / "media/test/data/test-25fps.av1.ivf").read_bytes()
+        if sample[:4] != b"DKIF" or sample[8:12] != b"AV01":
+            raise ValueError("Expected an AV1 IVF stream")
+        end = 32
+        for _ in range(3):
+            end += 12 + struct.unpack_from("<I", sample, end)[0]
+        if end > len(sample):
+            raise ValueError("Truncated IVF packet")
+        (scratch / "three.ivf").write_bytes(sample[:end])
+
+        cc = [
+            src / "third_party/llvm-build/Release+Asserts/bin/clang",
+            "--target=riscv64-cros-linux-gnu", f"--sysroot={board}",
+            f"--gcc-toolchain={sdk / 'usr'}", "-march=rv64gc", "-mabi=lp64d",
+            "-O2", "-Wall", "-Wextra", "-Werror",
+        ]
+        # The three wrappers increment a counter then tail-call the original
+        # function. All decoding and pixel conversion use Chromium objects.
+        wrappers = ("I422ToARGBRow_C", "I422ToARGBRow_RVV", "dav1d_cdef_filter_8x8_8bpc_rvv")
+        subprocess.run([
+            *cc, "-fuse-ld=lld", "-no-pie", "-Wl,--gc-sections,--as-needed", "-s",
+            f"-I{src}/third_party/dav1d/libdav1d/include", f"-I{src}/third_party/libyuv/include",
+            here / "media-dispatch.c", here / "media-dispatch.S",
+            *(f"-Wl,--wrap={name}" for name in wrappers), *archives, "-lpthread", "-ldl", "-lm",
+            "-o", scratch / "media-check",
+        ], cwd=scratch, check=True)
+        os.replace(scratch / "media-check", exe)
+    print(f"{exe} SHA256 {hashlib.sha256(exe.read_bytes()).hexdigest()}", flush=True)
+
+
+if __name__ == "__main__":
+    main()

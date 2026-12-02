@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+"""Boot one early image and run the same probe binaries across the RISC-V profiles."""
+import argparse
+import base64
+import gzip
+import hashlib
+import os
+from pathlib import Path
+import re
+import runpy
+import shlex
+import subprocess
+import tempfile
+import time
+
+root = Path(__file__).resolve().parents[1]
+work = root / "work"
+read_serial = runpy.run_path(str(root / "scripts/check-display"))["wait_for_serial"]
+profiles = ("rva20", "rva22", "rva22v", "rva23")
+
+
+def build_pdfium(scratch):
+    """Use the generated GN compile command, writing only to the test directory."""
+    src = work / "chromium/src"
+    out = src / "out/riscv64-ash"
+    pdfium = Path("obj/third_party/pdfium/core/fxge/fxge/cstretchengine_hwy.o")
+    hwy = out / "obj/third_party/highway/libhwy/targets.o"
+    cxx = out / "obj/buildtools/third_party/libc++/libc++.a"
+    for dep in (hwy, cxx):
+        if not dep.exists():
+            raise RuntimeError(f"PDFium probe needs {dep.relative_to(out)} from scripts/build-ash")
+    command = subprocess.check_output(
+        [src / "third_party/ninja/ninja", "-t", "commands", "-s", pdfium],
+        cwd=out, text=True,
+    )
+    args = shlex.split(command)
+
+    def compile_object(source, dest):
+        invocation = args.copy()
+        invocation[invocation.index("-c") + 1] = (
+            os.path.relpath(source, out) if os.path.isabs(source) else str(source)
+        )
+        invocation[invocation.index("-o") + 1] = str(dest)
+        invocation[invocation.index("-MF") + 1] = str(dest) + ".d"
+        subprocess.run(invocation, cwd=out, check=True)
+
+    # The browser build may be running or may have left an object from before
+    # a source update. Validate it against the exact current compile command.
+    obj = scratch / pdfium.name
+    compile_object(args[args.index("-c") + 1], obj)
+    current = obj.read_bytes()
+    release_obj = out / pdfium
+    if release_obj.exists():
+        release = release_obj.read_bytes()
+        if release == current:
+            obj = scratch / "ninja-pdfium.o"
+            obj.write_bytes(release)
+            source = release_obj
+        else:
+            source = obj
+            print(f"Ninja object {release_obj} differs from the current compile", flush=True)
+    else:
+        source = obj
+    harness = scratch / "grayscale.o"
+    compile_object(root / "scripts/probes/pdfium-grayscale.cc", harness)
+    board = work / "sdk/build/riscv64-qemu"
+    exe = scratch / "pdfium-grayscale"
+    subprocess.run([
+        src / "third_party/llvm-build/Release+Asserts/bin/ld.lld",
+        "-m", "elf64lriscv", "--gc-sections", "-s", "-dynamic-linker",
+        "/lib/ld-linux-riscv64-lp64d.so.1", "-o", exe, board / "usr/lib64/crt1.o",
+        board / "usr/lib64/crti.o", harness, obj, hwy, cxx, board / "lib64/libc.so.6",
+        board / "lib64/ld-linux-riscv64-lp64d.so.1", board / "usr/lib64/crtn.o",
+    ], check=True)
+    print(f"PDFium object {source} SHA256 {hashlib.sha256(current).hexdigest()}", flush=True)
+    return exe
+
+
+def check_isa(profile, serial):
+    """Check the ratified named ISA features that QEMU reports in its DT."""
+    match = re.search(rb"^DT-ISA=rv64([a-z]+)_([a-z0-9_]+)$", serial, re.M)
+    if not match or b"DT-MMU=riscv,sv39" not in serial.splitlines():
+        raise RuntimeError(f"Missing RV64 ISA or Sv39 in the {profile} device tree")
+    letters = set(match[1].decode())
+    extensions = set(match[2].decode().split("_"))
+    required = set("zicsr zicntr ziccif ziccrse ziccamoa zicclsm zifencei "
+                   "svade ssccptr sstvecd sstvala".split())
+    if not set("imafdc") <= letters or not extensions & {"za128rs", "za64rs"}:
+        raise RuntimeError(f"Missing baseline ISA or reservation guarantee on {profile}")
+    if profile != "rva20":
+        required.update("za64rs zba zbb zbs zihpm zihintpause zic64b zicbom zicbop "
+                        "zicboz zfhmin zkt svpbmt svinval sscounterenw".split())
+    if profile == "rva23":
+        required.update("zvfhmin zvbb zvkt zihintntl zicond zimop zcmop zcb zfa zawrs "
+                        "supm svnapot sstc sscofpmf ssnpm ssu64xl sha ssstateen "
+                        "shcounterenw shvstvala shtvala shvstvecd shvsatpa shgatpa".split())
+        if "h" not in letters:
+            raise RuntimeError("Missing hypervisor extension on rva23")
+    if required - extensions:
+        raise RuntimeError(f"{profile} DT is missing {sorted(required - extensions)}")
+    if ("v" in letters) != (profile in ("rva22v", "rva23")):
+        raise RuntimeError(f"Unexpected DT vector ISA on {profile}")
+
+
+def boot(image, profile, binaries, guest_probes, log_dir):
+    env = dict(os.environ, GUEST_CPU_PROFILE=profile)
+    deadline = time.monotonic() + int(env.get("BOOT_TIMEOUT", "240"))
+    logfile = log_dir / f"qemu-cpu-{profile}.log"
+    with logfile.open("wb") as log, subprocess.Popen(
+        [root / "scripts/run-qemu", image], stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env,
+    ) as vm:
+        try:
+            def send(cmd):
+                vm.stdin.write(cmd.encode() + b"\n")
+                vm.stdin.flush()
+
+            sequence = 0
+
+            def run(cmd):
+                nonlocal sequence
+                sequence += 1
+                # An echoed command never contains its complete response marker.
+                marker = f"RV64-CMD-{sequence}-DONE"
+                send(f"{cmd}; printf '%s%s\\n' RV64-CMD- {sequence}-DONE")
+                return read_serial(vm, log, marker.encode(), deadline).replace(b"\r", b"")
+
+            read_serial(vm, log, b"bash-5.1# ", deadline)
+            run("/bin/busybox stty -echo; PS1=''; PS2=''; "
+                "until dbus-send --system --print-reply --dest=org.freedesktop.DBus "
+                "/ org.freedesktop.DBus.ListNames >/dev/null 2>&1; "
+                "do /bin/busybox sleep 0.1; done")
+            paths = []
+            base = "/mnt/stateful_partition"
+            for binary in binaries:
+                guest = f"{base}/{binary.name}"
+                payload = binary.read_bytes()
+                encoded = base64.b64encode(gzip.compress(payload, mtime=0)).decode()
+                # Keep each shell line below the serial console's line limit.
+                for offset in range(0, len(encoded), 2048):
+                    redirect = ">" if offset == 0 else ">>"
+                    chunk = encoded[offset:offset + 2048]
+                    run(f"printf '%s' '{chunk}' {redirect} {guest}.txt")
+                digest = hashlib.sha256(payload).hexdigest()
+                cmd = (f"/bin/busybox base64 -d {guest}.txt | /bin/busybox gzip -dc > {guest}; "
+                       f"/bin/busybox chmod 755 {guest}; /bin/busybox sha256sum {guest}")
+                data = run(cmd)
+                if f"{digest}  {guest}\n".encode() not in data:
+                    raise RuntimeError(f"Corrupt serial upload in {logfile}")
+                paths.append(guest)
+            cpu_node = "/proc/device-tree/cpus/cpu@0"
+            cmd = (f"cat /proc/cpuinfo; "
+                   f"isa=$(/bin/busybox tr -d '\\000' < {cpu_node}/riscv,isa); "
+                   f"mmu=$(/bin/busybox tr -d '\\000' < {cpu_node}/mmu-type); "
+                   "printf 'DT-ISA=%s\\nDT-MMU=%s\\n' \"$isa\" \"$mmu\"")
+            check_isa(profile, run(cmd))
+            for path in paths + guest_probes:
+                cmd = f"{shlex.quote(path)} {profile}; printf 'PROBE-STATUS=%s\\n' \"$?\""
+                data = run(cmd)
+                if b"PROBE-STATUS=0" not in data.splitlines():
+                    raise RuntimeError(f"{path} failed on {profile}. See {logfile}")
+            send("sync; poweroff -f")
+            read_serial(vm, log, b"reboot: Power down", deadline)
+            if vm.wait(timeout=20) != 0:
+                raise RuntimeError(f"QEMU failed on {profile}. See {logfile}")
+        finally:
+            if vm.poll() is None:
+                vm.kill()
+    print(f"{profile} passed. UART {logfile}", flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--image", type=Path, default=work / "sdk/var/lib/riscv64-qemu/early.img")
+    parser.add_argument("--pdfium", action="store_true", help="exercise the Chromium PDFium grayscale object")
+    parser.add_argument("--media", action="store_true", help="exercise the Chromium media objects")
+    parser.add_argument("--guest-probe", action="append", default=[], metavar="/GUEST/PATH",
+                        help="additional executable on the image; receives the profile name")
+    parser.add_argument("--log-dir", type=Path, default=work / "logs")
+    args = parser.parse_args()
+    for path in args.guest_probe:
+        if not path.startswith("/") or any(c in path for c in "\x00\r\n"):
+            parser.error(f"expected an absolute guest executable path, got {path!r}")
+    build = work / "build/cpu-profiles"
+    build.mkdir(parents=True, exist_ok=True)
+    args.log_dir.mkdir(parents=True, exist_ok=True)
+    image = args.image.resolve(strict=True)
+    with tempfile.TemporaryDirectory(prefix="probes-", dir=build) as tmp:
+        scratch = Path(tmp)
+        cpu = scratch / "riscv-cpu"
+        subprocess.run([os.environ.get("RISCV_CC", "riscv64-linux-gnu-gcc"), "-Os", "-s",
+                        "-march=rv64gc", "-mabi=lp64d", "-Wall", "-Wextra", "-Werror",
+                        root / "scripts/probes/riscv-cpu.c", "-o", cpu], check=True)
+        binaries = [cpu]
+        if args.pdfium:
+            binaries.append(build_pdfium(scratch))
+        if args.media:
+            media = scratch / "media-check"
+            subprocess.run([root / "scripts/probes/build-media", media], check=True)
+            binaries.append(media)
+        for profile in profiles:
+            boot(image, profile, binaries, args.guest_probe, args.log_dir)
+
+
+if __name__ == "__main__":
+    main()

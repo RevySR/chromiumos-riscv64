@@ -1,0 +1,48 @@
+From 8a2e29e4570250311647b2a6ded49f25c72ef9de Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Wed, 2 Dec 2026 04:21:57 +0800
+Subject: [PATCH] cbmem: discover the RISC-V coreboot table from the device
+ tree
+
+RISC-V platforms can publish the coreboot table with the same
+"coreboot" device tree binding used on ARM. When the sysfs backend
+is unavailable, look for that binding before accessing table memory.
+
+On QEMU virt with OpenSBI there is no coreboot node. The legacy BIOS
+address scan can map an absent physical range and fault when testing
+its signature. Use the existing missing-node error path on RISC-V.
+---
+ util/cbmem/devmem_drv.c | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/util/cbmem/devmem_drv.c b/util/cbmem/devmem_drv.c
+index 249f44a4cd33..70f4c95646a7 100644
+--- a/util/cbmem/devmem_drv.c
++++ b/util/cbmem/devmem_drv.c
+@@ -239,7 +239,7 @@ static int parse_cbtable(uint64_t address, size_t table_size)
+ 	return -1;
+ }
+ 
+-#if defined(__arm__) || defined(__aarch64__)
++#if defined(__arm__) || defined(__aarch64__) || defined(__riscv)
+ static void dt_update_cells(const char *name, int *addr_cells_ptr, int *size_cells_ptr)
+ {
+ 	if (*addr_cells_ptr >= 0 && *size_cells_ptr >= 0)
+@@ -349,7 +349,7 @@ static char *dt_find_compat(const char *parent, const char *compat, int *addr_ce
+ 	closedir(dir);
+ 	return ret;
+ }
+-#endif /* defined(__arm__) || defined(__aarch64__) */
++#endif /* defined(__arm__) || defined(__aarch64__) || defined(__riscv) */
+ 
+ bool cbmem_devmem_init(bool writeable)
+ {
+@@ -359,7 +359,7 @@ bool cbmem_devmem_init(bool writeable)
+ 		return false;
+ 	}
+ 
+-#if defined(__arm__) || defined(__aarch64__)
++#if defined(__arm__) || defined(__aarch64__) || defined(__riscv)
+ 	int addr_cells, size_cells;
+ 	char *coreboot_node =
+ 		dt_find_compat("/proc/device-tree", "coreboot", &addr_cells, &size_cells);

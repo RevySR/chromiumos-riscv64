@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Wait for the native Ash login event and save the guest display for inspection."""
+
+import argparse
+import os
+from pathlib import Path
+import runpy
+import select
+import shutil
+import subprocess
+import tempfile
+import time
+
+
+def main():
+    root = Path(__file__).resolve().parents[1]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("image", type=Path, help="complete R158 raw development image")
+    parser.add_argument("--log-dir", type=Path, default=root / "work/logs")
+    parser.add_argument("--settle", type=int, default=60, help="seconds to render after the login event")
+    args = parser.parse_args()
+    if args.settle < 0:
+        parser.error("--settle must be nonnegative")
+    image = args.image.resolve(strict=True)
+    logs = args.log_dir.resolve()
+    logs.mkdir(parents=True, exist_ok=True)
+    env = dict(os.environ)
+    if "KERNEL" in env:
+        env["KERNEL"] = str(Path(env["KERNEL"]).resolve(strict=True))
+    env["DISPLAY_BACKEND"] = "none"
+    read = runpy.run_path(str(root / "scripts/check-display"))["wait_for_serial"]
+    start = time.monotonic()
+    timeout = int(env.get("BOOT_TIMEOUT", "420"))
+    tmp = root / "work/tmp"
+    tmp.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=tmp) as scratch, (logs / "oobe.log").open("wb") as log:
+        with subprocess.Popen([root / "scripts/run-qemu", image, "loglevel=7 -- --verbose"],
+                              cwd=scratch, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, env=env) as vm:
+            try:
+                read(vm, log, b"init: Handling login-prompt-visible event", start + timeout)
+                event = time.monotonic() - start
+                end = time.monotonic() + args.settle
+                while time.monotonic() < end:
+                    if select.select([vm.stdout], [], [], max(0, end - time.monotonic()))[0]:
+                        data = os.read(vm.stdout.fileno(), 16384)
+                        if not data:
+                            raise RuntimeError("QEMU exited before capture")
+                        log.write(data)
+                deadline = time.monotonic() + 25
+                vm.stdin.write(b"\x01c")
+                vm.stdin.flush()
+                read(vm, log, b"(qemu) ", deadline)
+                vm.stdin.write(b"screendump oobe.ppm\n")
+                vm.stdin.flush()
+                read(vm, log, b"(qemu) ", deadline)
+                frame = Path(scratch) / "oobe.ppm"
+                with frame.open("rb") as fp:
+                    magic = fp.readline().strip()
+                    width, height = map(int, fp.readline().split())
+                    maximum = fp.readline().strip()
+                    if (magic != b"P6" or maximum != b"255" or min(width, height) < 1 or
+                            frame.stat().st_size != fp.tell() + 3 * width * height):
+                        raise RuntimeError("Incomplete QEMU screenshot")
+                shutil.copyfile(frame, logs / "oobe.ppm")
+                vm.stdin.write(b"quit\n")
+                vm.stdin.flush()
+                if vm.wait(timeout=15):
+                    raise RuntimeError("QEMU returned an error")
+            finally:
+                if vm.poll() is None:
+                    vm.kill()
+    print(f"login-prompt-visible after {event:.1f}s. Inspect the {width}x{height} screen at {logs / 'oobe.ppm'}")
+
+
+if __name__ == "__main__":
+    main()

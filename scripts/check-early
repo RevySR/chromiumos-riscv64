@@ -30,9 +30,10 @@ test "$(cat /run/chromeos-config/v1/name)" = riscv64-qemu
 test "$(rootdev)" = /dev/vda3
 test -s /usr/sbin/partition_vars.json
 test -s /usr/sbin/write_gpt.sh
-/bin/busybox grep -Eq '^(/dev/root|/dev/vda3) / erofs ro[, ]' /proc/mounts
+/bin/busybox grep -Eq '^(/dev/root|/dev/vda3) / erofs ro,([^ ]*,)?seclabel([, ]|$)' /proc/mounts
 /bin/busybox grep -Eq '^/dev/vda1 /mnt/stateful_partition ext4 rw[, ]' /proc/mounts
 test "$(cat /sys/fs/selinux/enforce)" = 1
+test "$(/bin/busybox tr -d '\\000' </proc/1/attr/current)" = u:r:cros_init:s0
 if ! test -r /sys/kernel/security/lsm; then
     mount -n -t securityfs -o nodev,noexec,nosuid securityfs /sys/kernel/security
 fi
@@ -48,6 +49,11 @@ if cat "$testdir/link" >/dev/null 2>&1; then exit 1; fi
 test "$(cat "$testdir/value")" = rv64-ok
 test -c /dev/dri/card0
 test -c /dev/vtpmx
+test -d /sys/class/thermal
+test -d /sys/fs/pstore
+/bin/busybox grep -qw pstore /proc/filesystems
+test -r /sys/bus/usb/devices/usb1/idVendor
+test -d /dev/bus/usb
 if test -x /usr/bin/crossystem; then
     test "$(crossystem arch)" = riscv
     test "$(crossystem mainfw_type)" = nonchrome

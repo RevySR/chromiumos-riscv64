@@ -18,16 +18,35 @@ kernel=${KERNEL:-$root/work/sdk/build/riscv64-qemu/boot/vmlinuz}
 if [[ -z ${KERNEL:-} && ! -f $kernel ]]; then
     kernel=$root/work/build/kernel/arch/riscv/boot/Image
 fi
+case ${GUEST_CPU_PROFILE:-} in
+    '') cpu=rv64 ;;
+    rva20)
+        # QEMU 10 lacks an RVA20S64 model. Start with RV64I and select
+        # the scalar ISA and supervisor MMU. Priv 1.12 advertises Sstvala
+        # and Za64rs, which satisfies RVA20's 128-byte reservation bound.
+        cpu=rv64i,m=on,a=on,f=on,d=on,c=on,s=on,u=on,zicsr=on,zicntr=on,zifencei=on
+        cpu+=,priv_spec=v1.12.0,mmu=on,pmp=on,sv39=on,svade=on
+        ;;
+    rva22)  cpu=rva22s64,v=off ;;
+    rva22v) cpu=rva22s64,v=on,vlen=128 ;;
+    rva23)  cpu=rva23s64,vlen=128 ;;
+    *) echo "GUEST_CPU_PROFILE must be rva20, rva22, rva22v or rva23." >&2; exit 2 ;;
+esac
 case ${GUEST_NETWORK:-none} in
     none) network=(-nic none) ;;
     user) network=(-netdev user,id=net0 -device virtio-net-pci,netdev=net0) ;;
     isolated) network=(-netdev user,id=net0,restrict=on -device virtio-net-pci,netdev=net0) ;;
     *) echo "GUEST_NETWORK must be none, isolated or user." >&2; exit 2 ;;
 esac
+case ${GUEST_POINTER:-mouse} in
+    mouse) pointer=virtio-mouse-pci ;;
+    tablet) pointer=virtio-tablet-pci ;;
+    *) echo "GUEST_POINTER must be mouse or tablet." >&2; exit 2 ;;
+esac
 # Use a temporary disk overlay by default for a repeatable development boot.
 # QEMU's -drive option treats doubled commas as literal filename characters.
-exec qemu-system-riscv64 -machine virt -cpu rv64 -m "${MEMORY:-4096}" -smp "${CPUS:-4}" \
+exec qemu-system-riscv64 -machine virt -cpu "$cpu" -m "${MEMORY:-4096}" -smp "${CPUS:-4}" \
     -bios default -kernel "$kernel" -append "console=ttyS0 root=/dev/vda3 rootwait ro ${2:-}" \
     -drive "if=none,id=os,file=${image//,/,,},${disk_options}" -device virtio-blk-pci,drive=os \
-    -device virtio-gpu-pci -device virtio-keyboard-pci -device virtio-tablet-pci \
-    "${network[@]}" -display "${DISPLAY_BACKEND:-none}" -serial mon:stdio -no-reboot
+    -device virtio-gpu-pci -device virtio-keyboard-pci -device "$pointer" \
+    "${network[@]}" -device nec-usb-xhci -display "${DISPLAY_BACKEND:-none}" -serial mon:stdio -no-reboot
