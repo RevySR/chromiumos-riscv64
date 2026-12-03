@@ -5,6 +5,12 @@ if (( $# != 3 )); then
     echo "usage: $0 GPT_DISK EFI_STUB_KERNEL OUTPUT_FAT" >&2
     exit 2
 fi
+case ${IMAGE_BOARD-generic} in
+    generic) console= ;;
+    qemu|sg2042) console=" console=ttyS0,115200" ;;
+    sg2044) console=" console=ttyS1,115200" ;;
+    *) echo "Unknown image board: $IMAGE_BOARD" >&2; exit 2 ;;
+esac
 disk=$(realpath -e "$1")
 kernel=$(realpath -e "$2")
 output=$(realpath -m "$3")
@@ -68,7 +74,7 @@ CONF
 cat > chromiumos.conf <<CONF
 title ChromiumOS
 linux /EFI/ChromiumOS/linux.efi
-options root=PARTUUID=${root_uuid,,} rootwait ro
+options root=PARTUUID=${root_uuid,,} rootwait ro$console
 CONF
 mmd -i esp.fat ::/EFI ::/EFI/BOOT ::/EFI/ChromiumOS ::/loader ::/loader/entries
 mcopy -i esp.fat "$loader" ::/EFI/BOOT/BOOTRISCV64.EFI

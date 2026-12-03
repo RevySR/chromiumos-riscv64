@@ -1,0 +1,77 @@
+#!/bin/bash
+# Build the riscv64 UEFI disk from the pinned sources or cached board packages.
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+cd "$root"
+
+usage() {
+    echo "Usage: scripts/build-image [--board generic|qemu|sg2042|sg2044|all] [--incremental|--from-packages]"
+    echo "  Default          Sync sources, build board packages and assemble a UEFI disk."
+    echo "  --board BOARD    Select the boot profile. Defaults to IMAGE_BOARD or generic."
+    echo "                   Use all to produce QEMU, SG2042 and SG2044 disks together."
+    echo "  --incremental    Rebuild Ash and update packages in a prepared checkout and SDK."
+    echo "  --from-packages  Assemble a UEFI disk offline using the populated board SDK."
+    echo "  Run the default build to refresh sources, toolchains and browser dependencies."
+}
+
+target=${IMAGE_BOARD-generic}
+mode=full
+while (( $# )); do
+    case $1 in
+        --board)
+            if (( $# < 2 )); then usage >&2; exit 2; fi
+            target=$2
+            shift 2
+            ;;
+        --incremental|--from-packages)
+            if [[ $mode != full ]]; then usage >&2; exit 2; fi
+            mode=$1
+            shift
+            ;;
+        --help) usage; exit 0 ;;
+        *) usage >&2; exit 2 ;;
+    esac
+done
+case $target in
+    generic|qemu|sg2042|sg2044|all) ;;
+    *) echo "Unknown board: '$target'. Expected generic, qemu, sg2042, sg2044 or all." >&2; exit 2 ;;
+esac
+
+if [[ $mode == full ]]; then
+    scripts/sync
+    scripts/setup-board
+    scripts/sync-chromium
+    scripts/cache-perfetto
+    scripts/sdk --network /mnt/port-toolchain/build-runtimes
+    scripts/sdk --network /mnt/port-toolchain/build-packages browser-deps
+else
+    board=work/sdk/build/riscv64
+    if [[ ! -f $board/etc/make.conf.board_setup || ! -d $board/packages ]]; then
+        echo "Missing riscv64 SDK or binary packages. Run scripts/build-image first." >&2
+        exit 1
+    fi
+    if [[ $mode == --incremental && ! -x work/chromium/src/buildtools/linux64/gn ]]; then
+        echo "Missing prepared Chromium checkout. Run scripts/build-image first." >&2
+        exit 1
+    fi
+fi
+if [[ $mode != --from-packages ]]; then
+    scripts/build-ash
+    # The package version can stay the same after local browser changes.
+    scripts/sdk --network /mnt/port-toolchain/build-packages --usepkg=n chromeos-base/chromeos-chrome
+    scripts/sdk --network /mnt/port-toolchain/build-packages
+fi
+
+images=$root/work/sdk/var/lib/riscv64/images
+mkdir -p "$images"
+dir=$(mktemp -d "$images/$target.XXXXXXXX")
+trap 'rmdir "$dir"' EXIT
+sdk_dir=/var/lib/riscv64/images/${dir##*/}
+if [[ $target == all ]]; then
+    scripts/sdk /mnt/port-image/build-base --all-boards "$sdk_dir/disks"
+    printf '%s\n' "$dir/disks/"{qemu,sg2042,sg2044}.img
+else
+    scripts/sdk env IMAGE_BOARD="$target" /mnt/port-image/build-base "$sdk_dir/base.img"
+    echo "$dir/base.img"
+fi
+trap - EXIT

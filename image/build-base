@@ -4,15 +4,24 @@
 set -eo pipefail
 BOARD=riscv64
 BOARD_ROOT=/build/$BOARD
-if (( $# > 1 )); then
-    echo "usage: $0 [OUTPUT_IMAGE]" >&2
+out=/var/lib/$BOARD
+all_boards=false
+if [[ ${1:-} == --all-boards && $# == 2 ]]; then
+    all_boards=true
+    output=$(realpath -m "$2")
+    if [[ -e $output || -L $2 ]]; then
+        echo "Expected a new output directory: $2" >&2
+        exit 1
+    fi
+elif [[ ${1:-} != --all-boards && $# -le 1 ]]; then
+    output=$(realpath -m "${1:-$out/base.img}")
+else
+    echo "usage: $0 [OUTPUT_IMAGE] | --all-boards NEW_DIRECTORY" >&2
     exit 2
 fi
-out=/var/lib/$BOARD
-output=$(realpath -m "${1:-$out/base.img}")
 GCLIENT_ROOT=/mnt/host/source
 SCRIPT_ROOT=$GCLIENT_ROOT/src/scripts
-FLAGS_jobs=-1
+FLAGS_jobs=${PACKAGE_JOBS:-3}
 . "$SCRIPT_ROOT/build_library/build_common.sh"
 . "$BUILD_LIBRARY_DIR/build_image_util.sh"
 . "$BUILD_LIBRARY_DIR/base_image_util.sh"
@@ -74,4 +83,13 @@ mv -T "$rootfs/usr/local" "$state/dev_image"
 mkdir -p "$rootfs"/{var,usr/local,mnt/stateful_partition}
 setup_symlinks_on_root . /var "$state"
 build_dlc --sysroot="$BOARD_ROOT" --rootfs="$rootfs" --stateful="$state" --board="$BOARD" --factory-install
-/mnt/port-image/write-disk "$rootfs" "$state" "$output" "$rootfs/boot/vmlinuz"
+if [[ $all_boards == true ]]; then
+    mkdir "$tmp/disks"
+    for target in qemu sg2042 sg2044; do
+        IMAGE_BOARD=$target /mnt/port-image/write-disk "$rootfs" "$state" \
+            "$tmp/disks/$target.img" "$rootfs/boot/vmlinuz"
+    done
+    mv -T "$tmp/disks" "$output"
+else
+    /mnt/port-image/write-disk "$rootfs" "$state" "$output" "$rootfs/boot/vmlinuz"
+fi
