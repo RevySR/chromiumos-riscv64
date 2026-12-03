@@ -37,8 +37,12 @@ else
     rm "$args"
 fi
 trap - EXIT
-# The SDK's Portage user reads the public arguments when packaging Chrome.
-if [[ -z $key_args ]]; then chmod a+r "$out/args.gn"; fi
+# Protect matching outputs from older builds that left args.gn readable.
+if [[ -n $key_args ]]; then
+    chmod 600 "$out/args.gn"
+else
+    chmod a+r "$out/args.gn"
+fi
 buildtools/linux64/gn gen "$out"
 if (( $# == 0 )); then set -- section_embedded_chrome_binary; fi
 exec third_party/ninja/ninja -j"${JOBS:-8}" -C "$out" "$@"

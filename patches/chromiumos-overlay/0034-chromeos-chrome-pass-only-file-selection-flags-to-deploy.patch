@@ -1,0 +1,134 @@
+From 86f71a380ab00643de07a99f301bb919642d658b Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Thu, 3 Dec 2026 22:21:59 +0800
+Subject: [PATCH] chromeos-chrome: pass only file selection flags to
+ deploy_chrome
+
+Validate the local binary and read GN arguments during src_install,
+when Portage can access a mode-0600 args.gn. Parse the same GN syntax
+as deploy_chrome and pass only the three boolean flags used for file
+selection. Keep private GN values out of the Portage environment,
+installer arguments and build logs.
+
+Change-Id: I247ee52ebad6bfd0dd2aba253736a0e82b8c3006
+---
+ ...hromeos-chrome-158.0.8127.123_rc-r1.ebuild | 10 ++++----
+ ...hromeos-chrome-158.0.8127.123_rc-r2.ebuild | 10 ++++----
+ .../chromeos-chrome-9999.ebuild               | 10 ++++----
+ .../files/local-binary-staging-args.py        | 23 +++++++++++++++++++
+ 4 files changed, 38 insertions(+), 15 deletions(-)
+ create mode 100644 chromeos-base/chromeos-chrome/files/local-binary-staging-args.py
+
+diff --git a/chromeos-base/chromeos-chrome/chromeos-chrome-158.0.8127.123_rc-r1.ebuild b/chromeos-base/chromeos-chrome/chromeos-chrome-158.0.8127.123_rc-r1.ebuild
+index d199c0a9a305..8442976de2f8 100644
+--- a/chromeos-base/chromeos-chrome/chromeos-chrome-158.0.8127.123_rc-r1.ebuild
++++ b/chromeos-base/chromeos-chrome/chromeos-chrome-158.0.8127.123_rc-r1.ebuild
+@@ -965,11 +965,7 @@ src_configure() {
+ 	# Stage an independently built device binary using the same installer
+ 	# as a local source build. Its build directory may be read-only.
+ 	if [[ ${CHROME_ORIGIN} == LOCAL_BINARY && -n ${CHROME_BINARY_DIR} ]]; then
+-		[[ -x ${CHROME_BINARY_DIR}/chrome && -f ${CHROME_BINARY_DIR}/args.gn ]] ||
+-			die "Incomplete Chrome build: ${CHROME_BINARY_DIR}"
+-		GN_ARGS=$(cat "${CHROME_BINARY_DIR}/args.gn") || die
+-		export GN_ARGS
+-		return
++		return 0
+ 	fi
+ 
+ 	# Ensure IUSE matches the expectation.
+@@ -1405,6 +1401,10 @@ src_install() {
+ 	local from="${CHROME_CACHE_DIR}/src/${BUILD_OUT}/${BUILDTYPE}"
+ 	if [[ ${CHROME_ORIGIN} == LOCAL_BINARY && -n ${CHROME_BINARY_DIR} ]]; then
+ 		from=${CHROME_BINARY_DIR}
++		[[ -x ${from}/chrome && -f ${from}/args.gn ]] ||
++			die "Incomplete Chrome build: ${from}"
++		GN_ARGS=$(PYTHONPATH="${CHROME_ROOT}/src/third_party" \
++			python3 "${FILESDIR}/local-binary-staging-args.py" "${from}/args.gn") || die
+ 	fi
+ 
+ 	# Override default strip flags and lose the '-R .comment'
+diff --git a/chromeos-base/chromeos-chrome/chromeos-chrome-158.0.8127.123_rc-r2.ebuild b/chromeos-base/chromeos-chrome/chromeos-chrome-158.0.8127.123_rc-r2.ebuild
+index d7c9743157b0..e8a553aa092f 100644
+--- a/chromeos-base/chromeos-chrome/chromeos-chrome-158.0.8127.123_rc-r2.ebuild
++++ b/chromeos-base/chromeos-chrome/chromeos-chrome-158.0.8127.123_rc-r2.ebuild
+@@ -965,11 +965,7 @@ src_configure() {
+ 	# Stage an independently built device binary using the same installer
+ 	# as a local source build. Its build directory may be read-only.
+ 	if [[ ${CHROME_ORIGIN} == LOCAL_BINARY && -n ${CHROME_BINARY_DIR} ]]; then
+-		[[ -x ${CHROME_BINARY_DIR}/chrome && -f ${CHROME_BINARY_DIR}/args.gn ]] ||
+-			die "Incomplete Chrome build: ${CHROME_BINARY_DIR}"
+-		GN_ARGS=$(cat "${CHROME_BINARY_DIR}/args.gn") || die
+-		export GN_ARGS
+-		return
++		return 0
+ 	fi
+ 
+ 	# Ensure IUSE matches the expectation.
+@@ -1405,6 +1401,10 @@ src_install() {
+ 	local from="${CHROME_CACHE_DIR}/src/${BUILD_OUT}/${BUILDTYPE}"
+ 	if [[ ${CHROME_ORIGIN} == LOCAL_BINARY && -n ${CHROME_BINARY_DIR} ]]; then
+ 		from=${CHROME_BINARY_DIR}
++		[[ -x ${from}/chrome && -f ${from}/args.gn ]] ||
++			die "Incomplete Chrome build: ${from}"
++		GN_ARGS=$(PYTHONPATH="${CHROME_ROOT}/src/third_party" \
++			python3 "${FILESDIR}/local-binary-staging-args.py" "${from}/args.gn") || die
+ 	fi
+ 
+ 	# Override default strip flags and lose the '-R .comment'
+diff --git a/chromeos-base/chromeos-chrome/chromeos-chrome-9999.ebuild b/chromeos-base/chromeos-chrome/chromeos-chrome-9999.ebuild
+index 6b77d0864f83..35d2e9f76a28 100644
+--- a/chromeos-base/chromeos-chrome/chromeos-chrome-9999.ebuild
++++ b/chromeos-base/chromeos-chrome/chromeos-chrome-9999.ebuild
+@@ -965,11 +965,7 @@ src_configure() {
+ 	# Stage an independently built device binary using the same installer
+ 	# as a local source build. Its build directory may be read-only.
+ 	if [[ ${CHROME_ORIGIN} == LOCAL_BINARY && -n ${CHROME_BINARY_DIR} ]]; then
+-		[[ -x ${CHROME_BINARY_DIR}/chrome && -f ${CHROME_BINARY_DIR}/args.gn ]] ||
+-			die "Incomplete Chrome build: ${CHROME_BINARY_DIR}"
+-		GN_ARGS=$(cat "${CHROME_BINARY_DIR}/args.gn") || die
+-		export GN_ARGS
+-		return
++		return 0
+ 	fi
+ 
+ 	# Ensure IUSE matches the expectation.
+@@ -1405,6 +1401,10 @@ src_install() {
+ 	local from="${CHROME_CACHE_DIR}/src/${BUILD_OUT}/${BUILDTYPE}"
+ 	if [[ ${CHROME_ORIGIN} == LOCAL_BINARY && -n ${CHROME_BINARY_DIR} ]]; then
+ 		from=${CHROME_BINARY_DIR}
++		[[ -x ${from}/chrome && -f ${from}/args.gn ]] ||
++			die "Incomplete Chrome build: ${from}"
++		GN_ARGS=$(PYTHONPATH="${CHROME_ROOT}/src/third_party" \
++			python3 "${FILESDIR}/local-binary-staging-args.py" "${from}/args.gn") || die
+ 	fi
+ 
+ 	# Override default strip flags and lose the '-R .comment'
+diff --git a/chromeos-base/chromeos-chrome/files/local-binary-staging-args.py b/chromeos-base/chromeos-chrome/files/local-binary-staging-args.py
+new file mode 100644
+index 000000000000..9c7b826925ed
+--- /dev/null
++++ b/chromeos-base/chromeos-chrome/files/local-binary-staging-args.py
+@@ -0,0 +1,23 @@
++# Copyright 2026 The ChromiumOS Authors
++# Use of this source code is governed by a BSD-style license that can be
++# found in the LICENSE file.
++
++"""Read only the GN flags used for file selection by deploy_chrome."""
++
++from pathlib import Path
++import sys
++
++from chromite.third_party.gn_helpers import gn_helpers
++
++
++try:
++    settings = gn_helpers.FromGNArgs(Path(sys.argv[1]).read_text())
++except (OSError, ValueError, gn_helpers.GNError):
++    # A parser diagnostic can contain a private argument value.
++    sys.exit("Unable to read GN assignments from the local Chrome build.")
++
++for name in ("enable_nacl", "is_chrome_branded", "is_component_build"):
++    value = settings.get(name, False)
++    if not isinstance(value, bool):
++        sys.exit(f"Expected a boolean GN staging argument for {name}.")
++    print(f"{name}={'true' if value else 'false'}")
