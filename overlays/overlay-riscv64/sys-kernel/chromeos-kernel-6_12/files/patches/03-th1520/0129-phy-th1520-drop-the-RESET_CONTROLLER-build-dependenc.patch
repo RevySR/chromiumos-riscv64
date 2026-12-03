@@ -1,0 +1,30 @@
+From ca67b2d01b6f8649d711732d7a16230108476026 Mon Sep 17 00:00:00 2001
+From: Icenowy Zheng <zhengxingda@iscas.ac.cn>
+Date: Thu, 3 Dec 2026 00:38:11 +0800
+Subject: [PATCH] phy: th1520: drop the RESET_CONTROLLER build dependency
+
+RevyOS updates the TH1520 USB PHY driver to the v6 series. The reset
+consumer API supplies stubs when reset controllers are disabled, so
+the driver can be built in those configurations. Keep its runtime
+checks for the required bus and PHY resets.
+
+RevyOS-commit: b4f042ed04a6fbe2de260235ca6259ad871b878e
+Link: https://lore.kernel.org/r/20261203-b4-th1520-usb-phy-v6-2-2f78f81d6d78@iscas.ac.cn
+Signed-off-by: Icenowy Zheng <zhengxingda@iscas.ac.cn>
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+---
+ drivers/phy/thead/Kconfig | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/drivers/phy/thead/Kconfig b/drivers/phy/thead/Kconfig
+index ba0ceac54c1b..22717ae80ca4 100644
+--- a/drivers/phy/thead/Kconfig
++++ b/drivers/phy/thead/Kconfig
+@@ -5,7 +5,6 @@ config PHY_TH1520_USB
+ 	depends on COMMON_CLK
+ 	depends on HAS_IOMEM
+ 	depends on OF
+-	depends on RESET_CONTROLLER
+ 	select GENERIC_PHY
+ 	select REGMAP_MMIO
+ 	help

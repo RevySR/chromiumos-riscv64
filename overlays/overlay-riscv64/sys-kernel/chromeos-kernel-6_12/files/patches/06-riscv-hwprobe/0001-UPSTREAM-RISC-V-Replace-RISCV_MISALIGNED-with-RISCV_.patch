@@ -1,0 +1,117 @@
+From db09b745da7bcbc243bffa2272a29c44b09ccf75 Mon Sep 17 00:00:00 2001
+From: Jesse Taube <jesse@rivosinc.com>
+Date: Thu, 17 Oct 2024 12:00:20 -0700
+Subject: [PATCH 01/15] UPSTREAM: RISC-V: Replace RISCV_MISALIGNED with
+ RISCV_SCALAR_MISALIGNED
+
+Replace RISCV_MISALIGNED with RISCV_SCALAR_MISALIGNED to allow
+for the addition of RISCV_VECTOR_MISALIGNED in a later patch.
+
+Signed-off-by: Jesse Taube <jesse@rivosinc.com>
+Reviewed-by: Conor Dooley <conor.dooley@microchip.com>
+Reviewed-by: Charlie Jenkins <charlie@rivosinc.com>
+Reviewed-by: Evan Green <evan@rivosinc.com>
+Link: https://lore.kernel.org/r/20241017-jesse_unaligned_vector-v10-3-5b33500160f8@rivosinc.com
+Signed-off-by: Palmer Dabbelt <palmer@rivosinc.com>
+(cherry picked from commit c05a62c92516d7679c819f8a5177cf84c8668954)
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit faa9fbcbd0b2d3f970ac98fbd156c8726ecc7d9b)
+---
+ arch/riscv/Kconfig                    | 6 +++---
+ arch/riscv/include/asm/cpufeature.h   | 2 +-
+ arch/riscv/include/asm/entry-common.h | 2 +-
+ arch/riscv/kernel/Makefile            | 4 ++--
+ arch/riscv/kernel/fpu.S               | 4 ++--
+ 5 files changed, 9 insertions(+), 9 deletions(-)
+
+diff --git a/arch/riscv/Kconfig b/arch/riscv/Kconfig
+index d0819707fd39..ea3be22bc2e1 100644
+--- a/arch/riscv/Kconfig
++++ b/arch/riscv/Kconfig
+@@ -783,7 +783,7 @@ config THREAD_SIZE_ORDER
+ 	  Specify the Pages of thread stack size (from 4KB to 64KB), which also
+ 	  affects irq stack size, which is equal to thread stack size.
+ 
+-config RISCV_MISALIGNED
++config RISCV_SCALAR_MISALIGNED
+ 	bool
+ 	select SYSCTL_ARCH_UNALIGN_ALLOW
+ 	help
+@@ -800,7 +800,7 @@ choice
+ 
+ config RISCV_PROBE_UNALIGNED_ACCESS
+ 	bool "Probe for hardware unaligned access support"
+-	select RISCV_MISALIGNED
++	select RISCV_SCALAR_MISALIGNED
+ 	help
+ 	  During boot, the kernel will run a series of tests to determine the
+ 	  speed of unaligned accesses. This probing will dynamically determine
+@@ -811,7 +811,7 @@ config RISCV_PROBE_UNALIGNED_ACCESS
+ 
+ config RISCV_EMULATED_UNALIGNED_ACCESS
+ 	bool "Emulate unaligned access where system support is missing"
+-	select RISCV_MISALIGNED
++	select RISCV_SCALAR_MISALIGNED
+ 	help
+ 	  If unaligned memory accesses trap into the kernel as they are not
+ 	  supported by the system, the kernel will emulate the unaligned
+diff --git a/arch/riscv/include/asm/cpufeature.h b/arch/riscv/include/asm/cpufeature.h
+index 0fee7c8f6b60..2921fd87b703 100644
+--- a/arch/riscv/include/asm/cpufeature.h
++++ b/arch/riscv/include/asm/cpufeature.h
+@@ -61,7 +61,7 @@ void riscv_user_isa_enable(void);
+ #define __RISCV_ISA_EXT_SUPERSET_VALIDATE(_name, _id, _sub_exts, _validate) \
+ 	_RISCV_ISA_EXT_DATA(_name, _id, _sub_exts, ARRAY_SIZE(_sub_exts), _validate)
+ 
+-#if defined(CONFIG_RISCV_MISALIGNED)
++#if defined(CONFIG_RISCV_SCALAR_MISALIGNED)
+ bool check_unaligned_access_emulated_all_cpus(void);
+ void check_unaligned_access_emulated(struct work_struct *work __always_unused);
+ void unaligned_emulation_finish(void);
+diff --git a/arch/riscv/include/asm/entry-common.h b/arch/riscv/include/asm/entry-common.h
+index 2293e535f865..0a4e3544c877 100644
+--- a/arch/riscv/include/asm/entry-common.h
++++ b/arch/riscv/include/asm/entry-common.h
+@@ -25,7 +25,7 @@ static inline void arch_exit_to_user_mode_prepare(struct pt_regs *regs,
+ void handle_page_fault(struct pt_regs *regs);
+ void handle_break(struct pt_regs *regs);
+ 
+-#ifdef CONFIG_RISCV_MISALIGNED
++#ifdef CONFIG_RISCV_SCALAR_MISALIGNED
+ int handle_misaligned_load(struct pt_regs *regs);
+ int handle_misaligned_store(struct pt_regs *regs);
+ #else
+diff --git a/arch/riscv/kernel/Makefile b/arch/riscv/kernel/Makefile
+index 5a6cc6d2a9ac..417b61c10d3e 100644
+--- a/arch/riscv/kernel/Makefile
++++ b/arch/riscv/kernel/Makefile
+@@ -74,8 +74,8 @@ obj-y	+= probes/
+ obj-y	+= tests/
+ obj-$(CONFIG_MMU) += vdso.o vdso/
+ 
+-obj-$(CONFIG_RISCV_MISALIGNED)	+= traps_misaligned.o
+-obj-$(CONFIG_RISCV_MISALIGNED)	+= unaligned_access_speed.o
++obj-$(CONFIG_RISCV_SCALAR_MISALIGNED)	+= traps_misaligned.o
++obj-$(CONFIG_RISCV_SCALAR_MISALIGNED)	+= unaligned_access_speed.o
+ obj-$(CONFIG_RISCV_PROBE_UNALIGNED_ACCESS)	+= copy-unaligned.o
+ 
+ obj-$(CONFIG_FPU)		+= fpu.o
+diff --git a/arch/riscv/kernel/fpu.S b/arch/riscv/kernel/fpu.S
+index 327cf527dd7e..f74f6b60e347 100644
+--- a/arch/riscv/kernel/fpu.S
++++ b/arch/riscv/kernel/fpu.S
+@@ -170,7 +170,7 @@ SYM_FUNC_END(__fstate_restore)
+ 	__access_func(f31)
+ 
+ 
+-#ifdef CONFIG_RISCV_MISALIGNED
++#ifdef CONFIG_RISCV_SCALAR_MISALIGNED
+ 
+ /*
+  * Disable compressed instructions set to keep a constant offset between FP
+@@ -224,4 +224,4 @@ SYM_FUNC_START(get_f64_reg)
+ 	fp_access_epilogue
+ SYM_FUNC_END(get_f64_reg)
+ 
+-#endif /* CONFIG_RISCV_MISALIGNED */
++#endif /* CONFIG_RISCV_SCALAR_MISALIGNED */

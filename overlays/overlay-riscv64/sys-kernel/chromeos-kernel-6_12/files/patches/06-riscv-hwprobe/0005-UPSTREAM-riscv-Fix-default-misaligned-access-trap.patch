@@ -1,0 +1,47 @@
+From f7c21f80a21e297e97a7da523b9c5b72dc364e0c Mon Sep 17 00:00:00 2001
+From: Charlie Jenkins <charlie@rivosinc.com>
+Date: Fri, 8 Nov 2024 15:47:36 -0800
+Subject: [PATCH 05/15] UPSTREAM: riscv: Fix default misaligned access trap
+
+Commit d1703dc7bc8e ("RISC-V: Detect unaligned vector accesses
+supported") removed the default handlers for handle_misaligned_load()
+and handle_misaligned_store(). When the kernel is compiled without
+RISCV_SCALAR_MISALIGNED, these handlers are never defined, causing
+compilation errors.
+
+Signed-off-by: Charlie Jenkins <charlie@rivosinc.com>
+Fixes: d1703dc7bc8e ("RISC-V: Detect unaligned vector accesses supported")
+Reviewed-by: Jesse Taube <mr.bossman075@gmail.com>
+Link: https://lore.kernel.org/r/20241108-fix_handle_misaligned_load-v2-1-91d547ce64db@rivosinc.com
+Signed-off-by: Palmer Dabbelt <palmer@rivosinc.com>
+(cherry picked from commit 0eb512779d642b21ced83778287a0f7a3ca8f2a1)
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
+(cherry picked from commit 5e685399b145d2f8e591519bcb7dfc8ed5f411e3)
+---
+ arch/riscv/include/asm/entry-common.h | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)
+
+diff --git a/arch/riscv/include/asm/entry-common.h b/arch/riscv/include/asm/entry-common.h
+index 7b32d2b08bb6..b28ccc6cdeea 100644
+--- a/arch/riscv/include/asm/entry-common.h
++++ b/arch/riscv/include/asm/entry-common.h
+@@ -25,7 +25,19 @@ static inline void arch_exit_to_user_mode_prepare(struct pt_regs *regs,
+ void handle_page_fault(struct pt_regs *regs);
+ void handle_break(struct pt_regs *regs);
+ 
++#ifdef CONFIG_RISCV_MISALIGNED
+ int handle_misaligned_load(struct pt_regs *regs);
+ int handle_misaligned_store(struct pt_regs *regs);
++#else
++static inline int handle_misaligned_load(struct pt_regs *regs)
++{
++	return -1;
++}
++
++static inline int handle_misaligned_store(struct pt_regs *regs)
++{
++	return -1;
++}
++#endif
+ 
+ #endif /* _ASM_RISCV_ENTRY_COMMON_H */

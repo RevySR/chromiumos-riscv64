@@ -1,7 +1,8 @@
 # Patch paths are relative to overlays/overlay-riscv64/sys-kernel/chromeos-kernel-6_12/files/patches/.
 # The existing ChromiumOS LSM patch is outside this series.
 # ChromiumOS base c4171a445c06fe4798b6a0e93742f91cd4681b7b.
-# revyos = https://github.com/revyos/linux (revyos/6.12.y at aac93c68f61ff292450967e84171cba98f090a10, based on Linux 6.12.119 e2e4b92c2b2a3ae78423cb343951cb5d2241b405).
+# revyos = https://github.com/revyos/linux (revyos/6.12.y). The original imports use aac93c68f61ff292450967e84171cba98f090a10, based on Linux 6.12.119 e2e4b92c2b2a3ae78423cb343951cb5d2241b405.
+# The 06-riscv-hwprobe group and the v6 TH1520 USB PHY delta (03-th1520/0129) use 8d05fed3fe144d9d5e3c40244a3c6696e9470b64, based on Linux 6.12.120 fa3ff5a9ce6f5ada4510bda0d8b891018a0be4b7.
 # stable = https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git (v6.12.100..v6.12.120). See stable-riscv-6.12.100-120.tsv for the arch-specific review.
 # same means the donor and exported changes have the same stable Git patch ID.
 # recontextualized means identical edited lines and paths with different patch context. adapted means the edits differ.
@@ -191,6 +192,7 @@ patch	project	source_commit	change
 03-th1520/0126-RUYI-riscv-dts-thead-retain-Lichee-Pi-4A-USB-power-a.patch	revyos	a47c6e7439d99602bc24fcdf264cdb0c8ea30fc3	same
 03-th1520/0127-RUYI-pwm-add-a-C-driver-for-the-T-HEAD-TH1520-PWM-co.patch	revyos	7630745dc983f005a912ed591e19e9dee02cee90	same
 03-th1520/0128-pmdomain-thead-select-the-auxiliary-bus-for-TH1520.patch	local	-	local
+03-th1520/0129-phy-th1520-drop-the-RESET_CONTROLLER-build-dependenc.patch	revyos	b4f042ed04a6fbe2de260235ca6259ad871b878e	adapted
 04-sophgo/0001-UPSTREAM-riscv-sophgo-dts-add-power-key-for-pioneer-.patch	revyos	854a0b0206a5e6cc1854af5e69c1034446012025	same
 04-sophgo/0002-UPSTREAM-dt-bindings-serial-snps-dw-apb-uart-merge-d.patch	revyos	91b295af86cfa1d76ca13c6311fd122916345620	same
 04-sophgo/0003-UPSTREAM-dt-bindings-serial-snps-dw-apb-uart-Add-Sop.patch	revyos	1e0249575c7cd420bab3b687f96f2a987f9b5796	same
@@ -356,3 +358,18 @@ patch	project	source_commit	change
 04-sophgo/0163-UPSTREAM-perf-vendor-events-riscv-add-T-HEAD-C920V2-.patch	revyos	2ff03258747ad05ebfb67de681603dc7fc76c22b	same
 04-sophgo/0164-irqchip-riscv-imsic-propagate-PCI-MSI-masking-during.patch	local	-	local
 05-pci-gpu/0001-REVYOS-HACK-xe-force-DG1-DG2-ATS-PVC-use-xe-driver.patch	revyos	855736a04dede87cb256c946c23c74cfbdaffd26	same
+06-riscv-hwprobe/0001-UPSTREAM-RISC-V-Replace-RISCV_MISALIGNED-with-RISCV_.patch	revyos	faa9fbcbd0b2d3f970ac98fbd156c8726ecc7d9b	same
+06-riscv-hwprobe/0002-UPSTREAM-RISC-V-Detect-unaligned-vector-accesses-sup.patch	revyos	09bec529ef18c8b86ae4d9cc581fac1afc12668d	adapted
+06-riscv-hwprobe/0003-UPSTREAM-RISC-V-Report-vector-unaligned-access-speed.patch	revyos	5961728a96fdf76b22a847f2412d07435f3009de	same
+06-riscv-hwprobe/0004-UPSTREAM-RISC-V-hwprobe-Document-unaligned-vector-pe.patch	revyos	4b99bca3c79dbd45350d1f2a1d07f7b54d4dd476	adapted
+06-riscv-hwprobe/0005-UPSTREAM-riscv-Fix-default-misaligned-access-trap.patch	revyos	5e685399b145d2f8e591519bcb7dfc8ed5f411e3	same
+06-riscv-hwprobe/0006-UPSTREAM-riscv-Fix-the-__riscv_copy_vec_words_unalig.patch	revyos	cd852e5dab55c9d7310952e613d9523541342704	same
+06-riscv-hwprobe/0007-UPSTREAM-riscv-Fix-missing-__free_pages-in-check_vec.patch	revyos	b735a577a9e33739b39a9f655c475cf7f6ec41df	same
+06-riscv-hwprobe/0008-UPSTREAM-riscv-Annotate-unaligned-access-init-functi.patch	revyos	791616928fecd8ce585c124a737c54057e83cbb2	same
+06-riscv-hwprobe/0009-UPSTREAM-riscv-Fix-riscv_online_cpu_vec.patch	revyos	06e69b4196de2da02e1bd26bd6a8c280f0345378	same
+06-riscv-hwprobe/0010-UPSTREAM-riscv-Fix-check_unaligned_access_all_cpus.patch	revyos	2bf292d2e88470d9cebaae4b7978ad2fb65aea7f	same
+06-riscv-hwprobe/0011-UPSTREAM-riscv-Change-check_unaligned_access_speed_a.patch	revyos	30dc044cc5f84773e26c3ef0747687ee0ae81e7e	same
+06-riscv-hwprobe/0012-UPSTREAM-riscv-Fix-set-up-of-cpu-hotplug-callbacks.patch	revyos	8c7e576e87ac78ef57b13fc24586388a99755859	same
+06-riscv-hwprobe/0013-UPSTREAM-riscv-Fix-set-up-of-vector-cpu-hotplug-call.patch	revyos	7364f934612fa7636bfbb7b32c74d67fcb60d84e	same
+06-riscv-hwprobe/0014-BACKPORT-riscv-unaligned-stop-using-kthread-for-chec.patch	revyos	77951a7894d65d4e6a6fd677115178f2c62ee03d	same
+06-riscv-hwprobe/0015-BACKPORT-riscv-hwprobe-initialize-pair-value-in-hwpr.patch	revyos	30dc6e15d80d225869cb3cd1b7e60d4070d2809d	same
