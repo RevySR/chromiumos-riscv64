@@ -1,0 +1,114 @@
+From eb83c500efd8ff4d2bd732c97e4ead2779b2dcdc Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Thu, 3 Dec 2026 22:21:50 +0800
+Subject: [PATCH] sandbox: match the RV64 rename and quota syscall ABI
+
+RV64 has renameat2, but Linux leaves the old renameat slot unused.
+Use the UAPI name quotactl_fd for syscall 443. Guard the filesystem
+classification and exercise the broker command set with renameat2.
+
+On ABIs with only renameat2, libc implements rename() with AT_FDCWD
+and zero flags. Allow only those arguments when the existing broker
+policy grants COMMAND_RENAME. Keep the baseline policy for other
+arguments and commands.
+---
+ .../linux/seccomp-bpf-helpers/syscall_sets.cc   |  2 ++
+ .../syscall_broker/broker_process_unittest.cc   |  7 +++++--
+ .../system_headers/riscv64_linux_syscalls.h     |  8 ++------
+ sandbox/policy/linux/bpf_broker_policy_linux.cc | 17 +++++++++++++++++
+ 4 files changed, 26 insertions(+), 8 deletions(-)
+
+diff --git a/sandbox/linux/seccomp-bpf-helpers/syscall_sets.cc b/sandbox/linux/seccomp-bpf-helpers/syscall_sets.cc
+index 18d8fe6c3a94..0beafdc27683 100644
+--- a/sandbox/linux/seccomp-bpf-helpers/syscall_sets.cc
++++ b/sandbox/linux/seccomp-bpf-helpers/syscall_sets.cc
+@@ -161,7 +161,9 @@ bool SyscallSets::IsFileSystem(int sysno) {
+ #endif
+     case __NR_openat:
+     case __NR_readlinkat:
++#if defined(__NR_renameat)
+     case __NR_renameat:
++#endif
+     case __NR_renameat2:
+ #if defined(__i386__) || defined(__arm__) || \
+     (defined(ARCH_CPU_MIPS_FAMILY) && defined(ARCH_CPU_32_BITS))
+diff --git a/sandbox/linux/syscall_broker/broker_process_unittest.cc b/sandbox/linux/syscall_broker/broker_process_unittest.cc
+index a62f8f90714d..9a3d150ba944 100644
+--- a/sandbox/linux/syscall_broker/broker_process_unittest.cc
++++ b/sandbox/linux/syscall_broker/broker_process_unittest.cc
+@@ -2401,9 +2401,12 @@ TEST(BrokerProcess, IsSyscallAllowed) {
+ #endif
+        }},
+       {COMMAND_RENAME,
+-       {__NR_renameat,
++       {__NR_renameat2,
++#if defined(__NR_renameat)
++        __NR_renameat,
++#endif
+ #if defined(__NR_rename) && !BUILDFLAG(IS_ANDROID)
+-        __NR_rename
++        __NR_rename,
+ #endif
+        }},
+       {COMMAND_UNLINK,
+diff --git a/sandbox/linux/system_headers/riscv64_linux_syscalls.h b/sandbox/linux/system_headers/riscv64_linux_syscalls.h
+index 93460d7a50a1..f7a35ba735c0 100644
+--- a/sandbox/linux/system_headers/riscv64_linux_syscalls.h
++++ b/sandbox/linux/system_headers/riscv64_linux_syscalls.h
+@@ -159,10 +159,6 @@
+ #define __NR_linkat 37
+ #endif
+ 
+-#if !defined(__NR_renameat)
+-#define __NR_renameat 38
+-#endif
+-
+ #if !defined(__NR_umount2)
+ #define __NR_umount2 39
+ #endif
+@@ -1207,8 +1203,8 @@
+ #define __NR_mount_setattr 442
+ #endif
+ 
+-#if !defined(__NR_quotactl_path)
+-#define __NR_quotactl_path 443
++#if !defined(__NR_quotactl_fd)
++#define __NR_quotactl_fd 443
+ #endif
+ 
+ #if !defined(__NR_landlock_create_ruleset)
+diff --git a/sandbox/policy/linux/bpf_broker_policy_linux.cc b/sandbox/policy/linux/bpf_broker_policy_linux.cc
+index 61e5f95f65e1..fc3bb3e55feb 100644
+--- a/sandbox/policy/linux/bpf_broker_policy_linux.cc
++++ b/sandbox/policy/linux/bpf_broker_policy_linux.cc
+@@ -4,6 +4,8 @@
+ 
+ #include "sandbox/policy/linux/bpf_broker_policy_linux.h"
+ 
++#include <fcntl.h>
++
+ #include "sandbox/linux/bpf_dsl/bpf_dsl.h"
+ #include "sandbox/linux/syscall_broker/broker_command.h"
+ #include "sandbox/linux/system_headers/linux_syscalls.h"
+@@ -75,6 +77,21 @@ ResultExpr BrokerProcessPolicy::EvaluateSyscall(int sysno) const {
+         return Allow();
+       break;
+ #endif
++#if !defined(__NR_rename) && !defined(__NR_renameat) && defined(__NR_renameat2)
++    case __NR_renameat2:
++      // On this ABI libc implements rename() with two AT_FDCWD arguments
++      // and zero flags. Preserve the ordinary rename contract.
++      if (allowed_command_set_.test(syscall_broker::COMMAND_RENAME)) {
++        const bpf_dsl::Arg<int> olddirfd(0);
++        const bpf_dsl::Arg<int> newdirfd(2);
++        const bpf_dsl::Arg<unsigned int> flags(4);
++        return bpf_dsl::If(bpf_dsl::AllOf(olddirfd == AT_FDCWD,
++                                          newdirfd == AT_FDCWD, flags == 0),
++                           Allow())
++            .Else(BPFBasePolicy::EvaluateSyscall(sysno));
++      }
++      break;
++#endif
+ #if defined(__NR_stat)
+     case __NR_stat:
+       if (allowed_command_set_.test(syscall_broker::COMMAND_STAT))
