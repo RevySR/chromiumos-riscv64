@@ -1,0 +1,148 @@
+From 35639c44b01c725323aa8d9bb10991356624e713 Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Thu, 3 Dec 2026 22:21:22 +0800
+Subject: [PATCH] dlc: opt in to offline ext image generation
+
+Use mke2fs -d only when the caller sets CROS_DLC_USE_MKE2FS=1 for
+a build without loop devices. Preserve the mounted ext2 and ext4
+workflow for other callers, including the existing e2fsck, resize
+and verity stages. Cover both population methods in the tests.
+---
+ lib/dlc_lib.py          | 29 +++++++++++++------
+ lib/dlc_lib_unittest.py | 64 ++++++++++++++++++++++++++++++++++++++++-
+ 2 files changed, 83 insertions(+), 10 deletions(-)
+
+diff --git a/lib/dlc_lib.py b/lib/dlc_lib.py
+index d596a632fc0c..4cb7573c8f86 100644
+--- a/lib/dlc_lib.py
++++ b/lib/dlc_lib.py
+@@ -841,24 +841,35 @@ class DlcGenerator:
+         if ext_type not in (EXT2_TYPE, EXT4_TYPE):
+             raise Error("Unsupported ext type given: %s" % ext_type)
+ 
+-        with osutils.TempDir(prefix="dlc_", sudo_rm=True) as temp_dir:
+-            image_root = os.path.join(temp_dir, "image-root")
++        offline = os.environ.get("CROS_DLC_USE_MKE2FS") == "1"
++        with osutils.TempDir(prefix="dlc_", sudo_rm=offline) as temp_dir:
+             preallocated_bytes = (
+                 self.ebuild_params.pre_allocated_blocks * self._BLOCK_SIZE
+             )
+             osutils.AllocateFile(
+                 self.dest_image, preallocated_bytes, makedirs=True
+             )
+-            # Populate the tree with the same owners and modes used by the DLC.
+-            # mke2fs can copy it directly into the image without a loop mount.
+-            self.SetupDlcImageFiles(image_root, sudo=True)
+             mkfs = [f"/sbin/mkfs.{ext_type}", "-b", str(self._BLOCK_SIZE)]
+             if ext_type == EXT4_TYPE:
+                 mkfs.extend(["-O", "^has_journal"])
+-            cros_build_lib.sudo_run(
+-                [*mkfs, "-d", image_root, self.dest_image],
+-                capture_output=True,
+-            )
++            if offline:
++                image_root = os.path.join(temp_dir, "image-root")
++                self.SetupDlcImageFiles(image_root, sudo=True)
++                cros_build_lib.sudo_run(
++                    [*mkfs, "-d", image_root, self.dest_image],
++                    capture_output=True,
++                )
++            else:
++                cros_build_lib.run([*mkfs, self.dest_image], capture_output=True)
++                mount_point = os.path.join(temp_dir, "mount_point")
++                osutils.SafeMakedirs(mount_point)
++                with osutils.MountDirContext(
++                    self.dest_image,
++                    mount_point,
++                    fs_type=ext_type,
++                    mount_opts=("loop", "rw"),
++                ):
++                    self.SetupDlcImageFiles(mount_point, sudo=True)
+ 
+             # Shrink to minimum size.
+             cros_build_lib.run(
+diff --git a/lib/dlc_lib_unittest.py b/lib/dlc_lib_unittest.py
+index 788ed5aa51c2..a20efb715a18 100644
+--- a/lib/dlc_lib_unittest.py
++++ b/lib/dlc_lib_unittest.py
+@@ -574,6 +574,67 @@ class DlcGeneratorTest(
+         self.assertCommandContains(["find"])
+ 
+     def testCreateExt2Image(self) -> None:
++        """Test CreateExtImage to create ext2 DLC."""
++        mount_mock = self.PatchObject(
++            osutils, "MountDirContext", side_effect=osutils.MountDirContext
++        )
++        umount_mock = self.PatchObject(osutils, "UmountDir")
++
++        self.GetDlcGenerator().CreateExtImage(dlc_lib.EXT2_TYPE)
++        self.assertCommandContains(["/sbin/mkfs.ext2", "-b", "4096"])
++        self.assertCommandContains(["/sbin/e2fsck", "-y", "-f"])
++        self.assertCommandContains(["/sbin/resize2fs", "-M"])
++        self.assertCommandContains(
++            [
++                "cp",
++                "-dR",
++                partial_mock.HasString("src/."),
++                partial_mock.HasString("root"),
++            ]
++        )
++        mount_mock.assert_called_once_with(
++            mock.ANY,
++            partial_mock.HasString("mount_point"),
++            fs_type=dlc_lib.EXT2_TYPE,
++            mount_opts=("loop", "rw"),
++        )
++        umount_mock.assert_called_once_with(
++            partial_mock.HasString("mount_point")
++        )
++
++    def testCreateExt4Image(self) -> None:
++        """Test CreateExtImage to create ext4 DLC."""
++        mount_mock = self.PatchObject(
++            osutils, "MountDirContext", side_effect=osutils.MountDirContext
++        )
++        umount_mock = self.PatchObject(osutils, "UmountDir")
++
++        self.GetDlcGenerator().CreateExtImage(dlc_lib.EXT4_TYPE)
++        self.assertCommandContains(
++            ["/sbin/mkfs.ext4", "-b", "4096", "-O", "^has_journal"]
++        )
++        self.assertCommandContains(["/sbin/e2fsck", "-y", "-f"])
++        self.assertCommandContains(["/sbin/resize2fs", "-M"])
++        self.assertCommandContains(
++            [
++                "cp",
++                "-dR",
++                partial_mock.HasString("src/."),
++                partial_mock.HasString("root"),
++            ]
++        )
++        mount_mock.assert_called_once_with(
++            mock.ANY,
++            partial_mock.HasString("mount_point"),
++            fs_type=dlc_lib.EXT4_TYPE,
++            mount_opts=("loop", "rw"),
++        )
++        umount_mock.assert_called_once_with(
++            partial_mock.HasString("mount_point")
++        )
++
++    @mock.patch.dict(os.environ, {"CROS_DLC_USE_MKE2FS": "1"})
++    def testCreateOfflineExt2Image(self) -> None:
+         """Test CreateExtImage to create ext2 DLC."""
+         self.GetDlcGenerator().CreateExtImage(dlc_lib.EXT2_TYPE)
+         self.assertCommandContains(
+@@ -596,7 +657,8 @@ class DlcGeneratorTest(
+             ]
+         )
+ 
+-    def testCreateExt4Image(self) -> None:
++    @mock.patch.dict(os.environ, {"CROS_DLC_USE_MKE2FS": "1"})
++    def testCreateOfflineExt4Image(self) -> None:
+         """Test CreateExtImage to create ext4 DLC."""
+         self.GetDlcGenerator().CreateExtImage(dlc_lib.EXT4_TYPE)
+         self.assertCommandContains(
+-- 
+2.47.3
+

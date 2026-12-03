@@ -82,7 +82,8 @@ mv -T "$rootfs/var" "$state/var_overlay"
 mv -T "$rootfs/usr/local" "$state/dev_image"
 mkdir -p "$rootfs"/{var,usr/local,mnt/stateful_partition}
 setup_symlinks_on_root . /var "$state"
-build_dlc --sysroot="$BOARD_ROOT" --rootfs="$rootfs" --stateful="$state" --board="$BOARD" --factory-install
+CROS_DLC_USE_MKE2FS=1 build_dlc --sysroot="$BOARD_ROOT" --rootfs="$rootfs" \
+    --stateful="$state" --board="$BOARD" --factory-install
 if [[ $all_boards == true ]]; then
     mkdir "$tmp/disks"
     for target in qemu sg2042 sg2044; do
