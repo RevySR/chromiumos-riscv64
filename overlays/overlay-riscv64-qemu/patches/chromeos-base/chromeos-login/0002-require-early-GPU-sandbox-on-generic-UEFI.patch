@@ -1,0 +1,18 @@
+Subject: [PATCH] login: require GPU sandbox startup on early-sandbox boards
+
+A generic UEFI boot reports nonchrome firmware. Keep that firmware
+identity for the rest of the system, but apply the fatal GPU policy to
+this board when it requests early sandbox startup. Generate one value
+for the existing Chromium switch.
+
+--- a/chromium_command_builder.cc
++++ b/chromium_command_builder.cc
+@@ -560,7 +560,7 @@
+   }
+ 
+   AddArg(std::string("--gpu-sandbox-failures-fatal=") +
+-         (is_chrome_os_hardware() &&
++         ((is_chrome_os_hardware() || UseFlagIsSet("gpu_sandbox_start_early")) &&
+                   !UseFlagIsSet("gpu_sandbox_failures_not_fatal")
+               ? "yes"
+               : "no"));

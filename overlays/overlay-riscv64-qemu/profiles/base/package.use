@@ -6,6 +6,8 @@ x11-libs/libdrm video_cards_amdgpu video_cards_radeon
 media-sound/adhd -cras-ml
 # The base device image ships the browser and its runtime data.
 chromeos-base/chromeos-chrome chrome_media hevc_codec vaapi v4l2_codec -autotest -build_tests
+# Install the GPU filter before Mesa starts its worker threads.
+chromeos-base/libchromeos-use-flags gpu_sandbox_start_early -gpu_sandbox_failures_not_fatal
 # The PCI GPU firmware package owns the graphics firmware directories.
 sys-kernel/linux-firmware linux_firmware_rtl8125b-2 linux_firmware_ice -video_cards_amdgpu -video_cards_radeon
 # Linux 6.12 enables AMD DCN display support on RISC-V with GCC.

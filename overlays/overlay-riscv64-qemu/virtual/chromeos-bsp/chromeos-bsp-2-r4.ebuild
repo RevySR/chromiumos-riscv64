@@ -5,7 +5,8 @@ LICENSE="metapackage"
 KEYWORDS="-* riscv"
 RDEPEND="
 	chromeos-base/chromeos-config-bsp
-	>=chromeos-base/chromeos-login-0.0.2-r6156
+	>=chromeos-base/chromeos-login-0.0.2-r6157
+	chromeos-base/libchromeos-use-flags[gpu_sandbox_start_early,-gpu_sandbox_failures_not_fatal]
 	chromeos-base/v4l2-codec-rules
 	media-libs/libv4l[utils]
 	>=media-libs/minigbm-0.0.1-r811

@@ -1,0 +1,31 @@
+From 2e270aaed319466799364d164fe824afbfa68be8 Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Thu, 3 Dec 2026 15:58:32 +0800
+Subject: [PATCH] chromeos-chrome: revbump the RV64 device browser for GPU
+ sandboxing
+
+Package the board build with the GPU sandbox startup check even when an
+older R158 Chrome binary is already installed in the board sysroot.
+
+Change-Id: I3d7f85f4a8a403904765f153011b54fd3af889c5
+---
+ ...rc-r1.ebuild => chromeos-chrome-158.0.8127.123_rc-r2.ebuild} | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+ copy chromeos-base/chromeos-chrome/{chromeos-chrome-158.0.8127.123_rc-r1.ebuild => chromeos-chrome-158.0.8127.123_rc-r2.ebuild} (99%)
+
+diff --git a/chromeos-base/chromeos-chrome/chromeos-chrome-158.0.8127.123_rc-r1.ebuild b/chromeos-base/chromeos-chrome/chromeos-chrome-158.0.8127.123_rc-r2.ebuild
+similarity index 99%
+copy from chromeos-base/chromeos-chrome/chromeos-chrome-158.0.8127.123_rc-r1.ebuild
+copy to chromeos-base/chromeos-chrome/chromeos-chrome-158.0.8127.123_rc-r2.ebuild
+index d199c0a9a305..d7c9743157b0 100644
+--- a/chromeos-base/chromeos-chrome/chromeos-chrome-158.0.8127.123_rc-r1.ebuild
++++ b/chromeos-base/chromeos-chrome/chromeos-chrome-158.0.8127.123_rc-r2.ebuild
+@@ -27,7 +27,7 @@ SRC_URI=""
+ 
+ LICENSE="BSD-Google chrome_internal? ( Google-TOS )"
+ SLOT="0/${PVR}"
+-KEYWORDS="*"
++KEYWORDS="-* riscv"
+ IUSE="
+ 	afdo_generate
+ 	+afdo_use
