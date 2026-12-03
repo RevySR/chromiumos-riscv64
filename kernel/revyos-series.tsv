@@ -1,4 +1,4 @@
-# Patch paths are relative to overlays/overlay-riscv64-qemu/sys-kernel/chromeos-kernel-6_12/files/patches/.
+# Patch paths are relative to overlays/overlay-riscv64/sys-kernel/chromeos-kernel-6_12/files/patches/.
 # The existing ChromiumOS LSM patch is outside this series.
 # ChromiumOS base c4171a445c06fe4798b6a0e93742f91cd4681b7b.
 # revyos = https://github.com/revyos/linux (revyos/6.12.y at aac93c68f61ff292450967e84171cba98f090a10, based on Linux 6.12.119 e2e4b92c2b2a3ae78423cb343951cb5d2241b405).

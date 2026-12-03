@@ -4,7 +4,7 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 work=$root/work
 src=$work/chromium/src
-board=$work/sdk/build/riscv64-qemu
+board=$work/sdk/build/riscv64
 out=out/riscv64-ash
 export XDG_CACHE_HOME=$work/cache TMPDIR=$work/tmp
 export CIPD_CACHE_DIR=$work/cache/cipd VPYTHON_VIRTUALENV_ROOT=$work/cache/vpython

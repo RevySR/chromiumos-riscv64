@@ -11,7 +11,7 @@ import time
 
 def main():
     root = Path(__file__).resolve().parents[1]
-    output = root / "work/sdk/var/lib/riscv64-qemu"
+    output = root / "work/sdk/var/lib/riscv64"
     image = Path(sys.argv[1]) if len(sys.argv) == 2 else output / "early.img"
     if len(sys.argv) > 2:
         sys.exit(f"usage: {sys.argv[0]} [early.img]")
@@ -24,7 +24,7 @@ test "$(uname -m)" = riscv64
 test "$(cat /proc/1/comm)" = init
 /sbin/init --version
 test "$(crosid -f CONFIG_INDEX)" = 0
-test "$(cat /run/chromeos-config/v1/name)" = riscv64-qemu
+test "$(cat /run/chromeos-config/v1/name)" = riscv64
 root_part=$(rootdev)
 state_part=$(rootdev /mnt/stateful_partition)
 test "$(cat "/sys/class/block/${root_part##*/}/partition")" = 3

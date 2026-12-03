@@ -8,14 +8,14 @@ if (( EUID == 0 )); then
 fi
 root=$(cd "$(dirname "$0")/.." && pwd)
 sdk=$root/work/sdk
-board=$sdk/build/riscv64-qemu
+board=$sdk/build/riscv64
 triple=riscv64-cros-linux-gnu
 runtime=/usr/riscv64-linux-gnu
 gccdir=$(dirname "$(riscv64-linux-gnu-gcc -print-libgcc-file-name)")
 version=$(riscv64-linux-gnu-gcc -dumpversion)
 [[ -f $board/etc/make.conf.board_setup && -f $runtime/lib/libc.so.6 ]]
 mkdir -p "$sdk/opt/riscv64-bootstrap/gcc" "$board/usr/include" "$board/usr/lib64" "$board/lib"
-if [[ ! -f $sdk/opt/riscv64-bootstrap/.seeded ]]; then
+if [[ ! -f $board/build/.port-libc-seeded && ! -s $board/lib64/libc.so.6 ]]; then
     cp -a --no-preserve=ownership "$runtime/include/." "$board/usr/include/"
     cp -a --no-preserve=ownership "$runtime/lib/." "$board/usr/lib64/"
     cp "$gccdir"/crt*.o "$gccdir"/libgcc* "$gccdir"/libatomic.a "$sdk/opt/riscv64-bootstrap/gcc/"
@@ -24,7 +24,12 @@ if [[ ! -f $sdk/opt/riscv64-bootstrap/.seeded ]]; then
     ln -sf ../usr/lib64/ld-linux-riscv64-lp64d.so.1 "$board/lib/ld-linux-riscv64-lp64d.so.1"
     sed -i 's|/usr/riscv64-linux-gnu/lib/|/usr/lib64/|g' "$board/usr/lib64/libc.so"
     printf '%s\n' "$version" > "$sdk/opt/riscv64-bootstrap/cxx-version"
-    touch "$sdk/opt/riscv64-bootstrap/.seeded"
+    # The SDK may already have a native cross toolchain for another
+    # sysroot. Install its matching libc before reusing those drivers.
+    if [[ -e $sdk/opt/riscv64-bootstrap/.native-drivers ]]; then
+        "$root/scripts/sdk" install_toolchain --sysroot=/build/riscv64 --toolchain="$triple"
+    fi
+    touch "$board/build/.port-libc-seeded"
 fi
 # The Debian bootstrap loader searches multiarch paths. Point them at the
 # library directories used by Portage when target tools run during builds.

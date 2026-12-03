@@ -15,7 +15,7 @@ if [[ ! -f $sdk/etc/cros_chroot_version ]]; then
 fi
 browser_mounts=()
 if [[ -d $work/chromium/src ]]; then
-    icu_cache=$sdk/var/cache/chromeos-chrome/chrome-src/src/out_icu_riscv64-qemu
+    icu_cache=$sdk/var/cache/chromeos-chrome/chrome-src/src/out_icu_riscv64
     mkdir -p "$work/chromium/src/c_icu" "$icu_cache"
     browser_mounts=(--ro-bind "$work/chromium" /mnt/chromium
                     --bind "$icu_cache" /mnt/chromium/src/c_icu)
@@ -28,7 +28,7 @@ fi
 if (( $# == 0 )); then set -- /bin/bash; fi
 
 # Empty mount points are not tracked by git in the upstream checkout.
-mkdir -p "$work/chromiumos/src/overlays/overlay-riscv64-qemu" \
+mkdir -p "$work/chromiumos/src/overlays/overlay-riscv64" \
     "$work/chromiumos/src/third_party/kernel/v6.12/chromeos/config/chromeos/riscv"
 
 # Keep /build and intermediate Portage state in the local SDK. Nothing in
@@ -39,7 +39,7 @@ exec unshare --user --map-auto --map-root-user bwrap \
     "${browser_mounts[@]}" \
     --ro-bind "$root/image" /mnt/port-image \
     --ro-bind "$root/toolchain" /mnt/port-toolchain \
-    --ro-bind "$root/overlays/overlay-riscv64-qemu" "$cros/src/overlays/overlay-riscv64-qemu" \
+    --ro-bind "$root/overlays/overlay-riscv64" "$cros/src/overlays/overlay-riscv64" \
     --ro-bind "$root/kernel/riscv" "$cros/src/third_party/kernel/v6.12/chromeos/config/chromeos/riscv" \
     --dev /dev --proc /proc --perms 1777 --tmpfs /tmp --tmpfs /run --perms 1777 --tmpfs /dev/shm --chdir / \
     --cap-drop ALL --cap-add CAP_CHOWN --cap-add CAP_DAC_OVERRIDE --cap-add CAP_FOWNER --cap-add CAP_FSETID \

@@ -9,13 +9,13 @@ CC="riscv64-cros-linux-gnu-clang"
 CXX="riscv64-cros-linux-gnu-clang++"
 LD="riscv64-cros-linux-gnu-ld.lld"
 BOARD_COMPILER_FLAGS="-march=rv64gc -mabi=lp64d"
-CHROMEOS_KERNEL_SPLITCONFIG="chromiumos-riscv64-qemu"
+CHROMEOS_KERNEL_SPLITCONFIG="chromiumos-riscv64"
 VIDEO_CARDS="virgl llvmpipe"
 USE="kernel-6_12 device_tree unibuild has_chromeos_config_bsp drm_atomic"
 USE="${USE} -video_capture_use_gpu_memory_buffer"
-# QEMU virt has no ChromeOS camera HAL.
+# The generic board does not supply a ChromeOS camera HAL.
 USE="${USE} -arc-camera3 -camera_diagnostics"
-# The emulated board has no factory component qualification data.
+# The generic board has no factory component qualification data.
 USE="${USE} -racc -rmad -diagnostics -diagnostics-minidiag tty_console_ttyS0"
 # Use the release VM implementation for encrypted state and cryptohome.
 USE="${USE} -tpm tpm2 tpm2_simulator tpm2_simulator_manufacturer vtpm_proxy"

@@ -2,7 +2,7 @@ chromeos:
   devices:
     - skus:
         - config:
-            name: riscv64-qemu
+            name: riscv64
             brand-code: ZZCR
             identity:
               platform-name: Generic

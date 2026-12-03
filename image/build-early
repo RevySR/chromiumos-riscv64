@@ -1,7 +1,7 @@
 #!/bin/bash
 # Assemble the board's early userspace inside the rootless SDK.
 set -euo pipefail
-board=riscv64-qemu
+board=riscv64
 sysroot=/build/$board
 source=/mnt/host/source
 out=/var/lib/$board

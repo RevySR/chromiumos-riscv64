@@ -2,7 +2,7 @@ EAPI=7
 
 inherit appid cros-unibuild
 
-DESCRIPTION="Model configuration for the QEMU RISC-V virt board"
+DESCRIPTION="Model configuration for the generic RV64 UEFI board"
 S="${WORKDIR}"
 SLOT="0/${PVR}"
 LICENSE="BSD-Google"

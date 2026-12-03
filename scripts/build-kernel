@@ -12,6 +12,6 @@ export ARCH=riscv CROSS_COMPILE=${CROSS_COMPILE:-riscv64-linux-gnu-}
 # Use the same split config order as chromeos/scripts/prepareconfig.
 cat "$src/chromeos/config/chromeos/base.config" \
     "$root/kernel/riscv/common.config" \
-    "$root/kernel/riscv/chromiumos-riscv64-qemu.flavour.config" > "$out/.config"
+    "$root/kernel/riscv/chromiumos-riscv64.flavour.config" > "$out/.config"
 make -C "$src" O="$out" olddefconfig
 make -C "$src" O="$out" -j"${JOBS:-$(nproc)}" Image dtbs

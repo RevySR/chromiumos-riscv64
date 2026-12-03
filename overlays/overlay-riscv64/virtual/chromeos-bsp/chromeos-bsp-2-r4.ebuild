@@ -1,10 +1,10 @@
 EAPI=7
-DESCRIPTION="Board support for the RISC-V QEMU virt machine"
+DESCRIPTION="Board support for generic RV64 UEFI systems"
 SLOT="0"
 LICENSE="metapackage"
 KEYWORDS="-* riscv"
 RDEPEND="
-	chromeos-base/chromeos-config-bsp
+	>=chromeos-base/chromeos-config-bsp-0.0.2-r1
 	>=chromeos-base/chromeos-login-0.0.2-r6157
 	chromeos-base/libchromeos-use-flags[gpu_sandbox_start_early,-gpu_sandbox_failures_not_fatal]
 	chromeos-base/v4l2-codec-rules

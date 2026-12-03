@@ -28,5 +28,21 @@ if [[ $(git -C .repo/manifests rev-parse HEAD) != "$manifest_rev" ]]; then
     echo "Expected a $branch workspace at $checkout" >&2
     exit 1
 fi
-install -Dm644 "$root/manifests/r158-revisions.xml" .repo/local_manifests/riscv64-qemu.xml
+manifest=$root/manifests/r158-revisions.xml
+legacy=.repo/local_manifests/riscv64-qemu.xml
+if [[ -e $legacy ]]; then
+    # Existing SDKs may still have the original pinned manifest, before
+    # the kernel and infra/proto entries were updated.
+    original_blob=3b14094ef5ad158bc3888935fd19526f2d2288fb
+    if ! cmp -s "$legacy" "$manifest" && [[ $(git hash-object "$legacy") != "$original_blob" ]]; then
+        echo "The old local manifest has local changes: $checkout/$legacy" >&2
+        exit 1
+    fi
+    if [[ -e .repo/local_manifests/riscv64.xml ]] && ! cmp -s .repo/local_manifests/riscv64.xml "$manifest"; then
+        echo "Resolve the conflicting riscv64.xml local manifest before migrating." >&2
+        exit 1
+    fi
+    mv -T "$legacy" .repo/local_manifests/riscv64.xml
+fi
+install -Dm644 "$manifest" .repo/local_manifests/riscv64.xml
 "$repo" sync --no-manifest-update -c --no-tags --no-clone-bundle -j"${JOBS:-8}" "$@"

@@ -2,7 +2,7 @@
 # Install the release base-package graph into a disk using the board binpkgs.
 # The upstream shell libraries expect unset optional variables.
 set -eo pipefail
-BOARD=riscv64-qemu
+BOARD=riscv64
 BOARD_ROOT=/build/$BOARD
 if (( $# > 1 )); then
     echo "usage: $0 [OUTPUT_IMAGE]" >&2
@@ -35,7 +35,7 @@ cmp "$rootfs/lib/ld-linux-riscv64-lp64d.so.1" "$BOARD_ROOT/lib/ld-linux-riscv64-
 # Use the same image mask and binary-only dependency selection as build_image.
 INSTALL_MASK=$(PYTHONPATH="$GCLIENT_ROOT" python3 -c \
     'from chromite.lib.image_lib import GetBuildImageEnvvars
-print(GetBuildImageEnvvars(set(), "riscv64-qemu")["INSTALL_MASK"])')
+print(GetBuildImageEnvvars(set(), "riscv64")["INSTALL_MASK"])')
 # Mesa runs this SDK executable when configuring the cross build.
 INSTALL_MASK+=$'\n/usr/lib/llvm/bin/llvm-config-host'
 export INSTALL_MASK

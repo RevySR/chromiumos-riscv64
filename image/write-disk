@@ -4,7 +4,7 @@ set -euo pipefail
 rootfs=$(realpath -e "$1")
 state=$(realpath -e "$2")
 output=$(realpath -m "$3")
-kernel=$(realpath -e "${4:-/build/riscv64-qemu/boot/vmlinuz}")
+kernel=$(realpath -e "${4:-/build/riscv64/boot/vmlinuz}")
 source=/mnt/host/source
 tmp=$(mktemp -d "$(dirname "$output")/assemble.XXXXXXXX")
 trap 'rm -rf "$tmp"' EXIT
@@ -12,7 +12,7 @@ cd "$tmp"
 
 . "$rootfs/etc/selinux/config"
 contexts=$rootfs/etc/selinux/$SELINUXTYPE/contexts/files/file_contexts
-layout=$source/src/overlays/overlay-riscv64-qemu/scripts/disk_layout.json
+layout=$source/src/overlays/overlay-riscv64/scripts/disk_layout.json
 python3 "$source/chromite/scripts/disk_layout_tool.py" write usb "$layout" layout.sh partitions.json
 install -Dm644 layout.sh "$rootfs/usr/sbin/write_gpt.sh"
 install -m644 partitions.json "$rootfs/usr/sbin/partition_vars.json"

@@ -13,7 +13,7 @@ root = here.parents[1]
 src = root / "work/chromium/src"
 out = src / "out/riscv64-ash"
 sdk = root / "work/sdk"
-board = sdk / "build/riscv64-qemu"
+board = sdk / "build/riscv64"
 
 
 def main():

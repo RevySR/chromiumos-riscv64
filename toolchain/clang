@@ -1,9 +1,9 @@
 #!/bin/bash
 # Use the board sysroot for headers, libraries and the dynamic linker.
 set -eu
-sysroot=${SYSROOT:-/build/riscv64-qemu}
+sysroot=${SYSROOT:-/build/riscv64}
 # Host-side cross runtime ebuilds set SYSROOT to the SDK root.
-if [[ $sysroot == / ]]; then sysroot=/build/riscv64-qemu; fi
+if [[ $sysroot == / ]]; then sysroot=/build/riscv64; fi
 gccdir=/opt/riscv64-bootstrap/gcc
 driver=clang
 extra=()

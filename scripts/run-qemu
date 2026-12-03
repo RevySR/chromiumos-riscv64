@@ -50,7 +50,7 @@ case ${GUEST_BOOT:-$default_boot} in
         ;;
     direct)
         machine=virt
-        kernel=${KERNEL:-$root/work/sdk/build/riscv64-qemu/boot/vmlinuz}
+        kernel=${KERNEL:-$root/work/sdk/build/riscv64/boot/vmlinuz}
         if [[ -z ${KERNEL:-} && ! -f $kernel ]]; then
             kernel=$root/work/build/kernel/arch/riscv/boot/Image
         fi

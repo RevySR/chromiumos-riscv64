@@ -24,7 +24,7 @@ apply_series() {
 }
 
 apply_kernel() {
-    local files=$root/overlays/overlay-riscv64-qemu/sys-kernel/chromeos-kernel-6_12/files
+    local files=$root/overlays/overlay-riscv64/sys-kernel/chromeos-kernel-6_12/files
     apply_series "$root/work/chromiumos/src/third_party/kernel/v6.12" \
         c4171a445c06fe4798b6a0e93742f91cd4681b7b \
         "$files" "$files"/patches/*/

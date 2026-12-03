@@ -60,7 +60,7 @@ def main():
     work = root / "work"
     if len(sys.argv) > 2:
         sys.exit(f"usage: {sys.argv[0]} [early.img]")
-    disk = Path(sys.argv[1]).resolve() if len(sys.argv) == 2 else work / "sdk/var/lib/riscv64-qemu/early.img"
+    disk = Path(sys.argv[1]).resolve() if len(sys.argv) == 2 else work / "sdk/var/lib/riscv64/early.img"
     logs = work / "logs"
     logs.mkdir(parents=True, exist_ok=True)
     (work / "tmp").mkdir(parents=True, exist_ok=True)

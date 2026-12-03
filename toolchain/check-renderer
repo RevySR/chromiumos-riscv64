@@ -1,7 +1,7 @@
 #!/bin/bash
 # Run inside the SDK after building the board's Khronos headers and Mesa.
 set -euo pipefail
-export SYSROOT=/build/riscv64-qemu
+export SYSROOT=/build/riscv64
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 src=$(dirname "$0")/check-renderer.c

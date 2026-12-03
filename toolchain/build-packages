@@ -6,17 +6,17 @@ export MAKEOPTS=-j${JOBS:-6} NOCOLOR=true
 # bind mount for the ICU output. Chrome itself is packaged after the
 # device browser build completes on the host.
 export CHROME_ORIGIN=LOCAL_SOURCE CHROME_ROOT=/mnt/chromium
-mkdir -p /var/cache/chromeos-chrome/chrome-src/src/out_icu_riscv64-qemu
+mkdir -p /var/cache/chromeos-chrome/chrome-src/src/out_icu_riscv64
 install -d -m 0775 -o portage -g portage \
     /var/cache/chromeos-cache/distfiles/chrome-src \
     /var/cache/chromeos-chrome/chrome-src \
-    /var/cache/chromeos-chrome/chrome-src/src/out_icu_riscv64-qemu
+    /var/cache/chromeos-chrome/chrome-src/src/out_icu_riscv64
 
 if [[ ${1:-} == browser-deps ]]; then
-    exec emerge-riscv64-qemu --oneshot --onlydeps --jobs="${PACKAGE_JOBS:-3}" \
+    exec emerge-riscv64 --oneshot --onlydeps --jobs="${PACKAGE_JOBS:-3}" \
         chromeos-base/chromeos-chrome
 fi
 # Allow the ebuild to use the exact binaries built against this sysroot.
 export PORT_CHROME_BINARY_DIR=/mnt/chromium/src/out/riscv64-ash
-if (( $# == 0 )); then set -- --update --deep --changed-use virtual/target-os; fi
-exec emerge-riscv64-qemu --oneshot --jobs="${PACKAGE_JOBS:-3}" "$@"
+if (( $# == 0 )); then set -- --update --deep --changed-use --newrepo virtual/target-os; fi
+exec emerge-riscv64 --oneshot --jobs="${PACKAGE_JOBS:-3}" "$@"

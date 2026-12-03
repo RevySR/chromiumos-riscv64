@@ -63,7 +63,7 @@ def build_pdfium(scratch):
         source = obj
     harness = scratch / "grayscale.o"
     compile_object(root / "scripts/probes/pdfium-grayscale.cc", harness)
-    board = work / "sdk/build/riscv64-qemu"
+    board = work / "sdk/build/riscv64"
     exe = scratch / "pdfium-grayscale"
     subprocess.run([
         src / "third_party/llvm-build/Release+Asserts/bin/ld.lld",
@@ -171,7 +171,7 @@ def boot(image, profile, binaries, guest_probes, log_dir):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--image", type=Path, default=work / "sdk/var/lib/riscv64-qemu/early.img")
+    parser.add_argument("--image", type=Path, default=work / "sdk/var/lib/riscv64/early.img")
     parser.add_argument("--pdfium", action="store_true", help="exercise the Chromium PDFium grayscale object")
     parser.add_argument("--media", action="store_true", help="exercise the Chromium media objects")
     parser.add_argument("--guest-probe", action="append", default=[], metavar="/GUEST/PATH",

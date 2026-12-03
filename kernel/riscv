@@ -1,1 +1,1 @@
-../overlays/overlay-riscv64-qemu/sys-kernel/chromeos-kernel-6_12/files/riscv
+../overlays/overlay-riscv64/sys-kernel/chromeos-kernel-6_12/files/riscv
