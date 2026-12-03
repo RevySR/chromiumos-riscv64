@@ -1,0 +1,112 @@
+From e1db139be29a7c52480b44a00829efbfe0914a05 Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Thu, 3 Dec 2026 19:28:28 +0800
+Subject: [PATCH] linux-headers: export the r249 RISC-V hwprobe UAPI
+
+Sync asm/hwprobe.h and asm/vendor/thead.h with the board kernel so
+SDK programs can name the misaligned vector performance key, its
+results, and the T-Head extension group. Keep the ChromeOS 5.4 headers
+and their downstream media interfaces.
+
+Add an RV64 stable revision for existing SDKs and apply the same UAPI
+update to the live ebuild.
+
+Change-Id: I50dac0cc437f9b219094b94b79035b4adc77f7e8
+---
+ ...ACKPORT-riscv-sync-r249-hwprobe-uapi.patch | 48 +++++++++++++++++++
+ ...1.ebuild => linux-headers-5.4-r102.ebuild} |  3 +-
+ .../linux-headers/linux-headers-9999.ebuild   |  1 +
+ 3 files changed, 51 insertions(+), 1 deletion(-)
+ create mode 100644 sys-kernel/linux-headers/files/0015-BACKPORT-riscv-sync-r249-hwprobe-uapi.patch
+ copy sys-kernel/linux-headers/{linux-headers-5.4-r101.ebuild => linux-headers-5.4-r102.ebuild} (98%)
+
+diff --git a/sys-kernel/linux-headers/files/0015-BACKPORT-riscv-sync-r249-hwprobe-uapi.patch b/sys-kernel/linux-headers/files/0015-BACKPORT-riscv-sync-r249-hwprobe-uapi.patch
+new file mode 100644
+index 000000000000..021a645788c9
+--- /dev/null
++++ b/sys-kernel/linux-headers/files/0015-BACKPORT-riscv-sync-r249-hwprobe-uapi.patch
+@@ -0,0 +1,48 @@
++Sync the RISC-V hwprobe UAPI with chromeos-kernel-6_12-6.12.100-r249.
++The vector misaligned access key comes from upstream d1703dc7bc8e;
++the resulting headers match the RevyOS 8d05fed3fe14 imports.
++
++diff --git a/arch/riscv/include/uapi/asm/hwprobe.h b/arch/riscv/include/uapi/asm/hwprobe.h
++index 1e153cda57db..03062733baad 100644
++--- a/arch/riscv/include/uapi/asm/hwprobe.h
+++++ b/arch/riscv/include/uapi/asm/hwprobe.h
++@@ -1,6 +1,6 @@
++ /* SPDX-License-Identifier: GPL-2.0 WITH Linux-syscall-note */
++ /*
++- * Copyright 2023 Rivos, Inc
+++ * Copyright 2023-2024 Rivos, Inc
++  */
++ 
++ #ifndef _UAPI_ASM_HWPROBE_H
++@@ -72,6 +72,9 @@ struct riscv_hwprobe {
++ #define		RISCV_HWPROBE_EXT_ZCF		(1ULL << 46)
++ #define		RISCV_HWPROBE_EXT_ZCMOP		(1ULL << 47)
++ #define		RISCV_HWPROBE_EXT_ZAWRS		(1ULL << 48)
+++#define		RISCV_HWPROBE_EXT_ZFBFMIN	(1ULL << 50)
+++#define		RISCV_HWPROBE_EXT_ZVFBFMIN	(1ULL << 51)
+++#define		RISCV_HWPROBE_EXT_ZVFBFWMA	(1ULL << 52)
++ #define RISCV_HWPROBE_KEY_CPUPERF_0	5
++ #define		RISCV_HWPROBE_MISALIGNED_UNKNOWN	(0 << 0)
++ #define		RISCV_HWPROBE_MISALIGNED_EMULATED	(1 << 0)
++@@ -88,6 +91,12 @@ struct riscv_hwprobe {
++ #define		RISCV_HWPROBE_MISALIGNED_SCALAR_SLOW		2
++ #define		RISCV_HWPROBE_MISALIGNED_SCALAR_FAST		3
++ #define		RISCV_HWPROBE_MISALIGNED_SCALAR_UNSUPPORTED	4
+++#define RISCV_HWPROBE_KEY_MISALIGNED_VECTOR_PERF	10
+++#define		RISCV_HWPROBE_MISALIGNED_VECTOR_UNKNOWN		0
+++#define		RISCV_HWPROBE_MISALIGNED_VECTOR_SLOW		2
+++#define		RISCV_HWPROBE_MISALIGNED_VECTOR_FAST		3
+++#define		RISCV_HWPROBE_MISALIGNED_VECTOR_UNSUPPORTED	4
+++#define RISCV_HWPROBE_KEY_VENDOR_EXT_THEAD_0	11
++ /* Increase RISCV_HWPROBE_MAX_KEY when adding items. */
++ 
++ /* Flags */
++diff --git a/arch/riscv/include/uapi/asm/vendor/thead.h b/arch/riscv/include/uapi/asm/vendor/thead.h
++new file mode 100644
++index 000000000000..43790ebe5faf
++--- /dev/null
+++++ b/arch/riscv/include/uapi/asm/vendor/thead.h
++@@ -0,0 +1,3 @@
+++/* SPDX-License-Identifier: GPL-2.0 WITH Linux-syscall-note */
+++
+++#define		RISCV_HWPROBE_VENDOR_EXT_XTHEADVECTOR	(1 << 0)
+diff --git a/sys-kernel/linux-headers/linux-headers-5.4-r101.ebuild b/sys-kernel/linux-headers/linux-headers-5.4-r102.ebuild
+similarity index 98%
+copy from sys-kernel/linux-headers/linux-headers-5.4-r101.ebuild
+copy to sys-kernel/linux-headers/linux-headers-5.4-r102.ebuild
+index afb7bbcacb3a..cad2fe2171a6 100644
+--- a/sys-kernel/linux-headers/linux-headers-5.4-r101.ebuild
++++ b/sys-kernel/linux-headers/linux-headers-5.4-r102.ebuild
+@@ -31,7 +31,7 @@ SRC_URI="${KERNEL_URI}
+ "
+ S="${WORKDIR}/linux-${MY_PV}"
+ 
+-KEYWORDS="*"
++KEYWORDS="-* riscv"
+ 
+ BDEPEND="
+ 	app-arch/xz-utils
+@@ -66,6 +66,7 @@ PATCHES+=(
+ 	# Above patches are from before and up to v6.1
+ 	"${FILESDIR}/0013-BACKPORT-mseal-wire-up-mseal-syscall.patch"
+ 	"${FILESDIR}/0014-BACKPORT-riscv-export-hwprobe-uapi.patch"
++	"${FILESDIR}/0015-BACKPORT-riscv-sync-r249-hwprobe-uapi.patch"
+ 	"${FILESDIR}/0015-UPSTREAM-riscv-bpf-perf-event-uapi.patch"
+ 	# Above patches are from before and up to v6.12
+ 
+diff --git a/sys-kernel/linux-headers/linux-headers-9999.ebuild b/sys-kernel/linux-headers/linux-headers-9999.ebuild
+index d38925f952b4..e9b00428bc43 100644
+--- a/sys-kernel/linux-headers/linux-headers-9999.ebuild
++++ b/sys-kernel/linux-headers/linux-headers-9999.ebuild
+@@ -64,6 +64,7 @@ PATCHES+=(
+ 	# Above patches are from before and up to v6.1
+ 	"${FILESDIR}/0013-BACKPORT-mseal-wire-up-mseal-syscall.patch"
+ 	"${FILESDIR}/0014-BACKPORT-riscv-export-hwprobe-uapi.patch"
++	"${FILESDIR}/0015-BACKPORT-riscv-sync-r249-hwprobe-uapi.patch"
+ 	"${FILESDIR}/0015-UPSTREAM-riscv-bpf-perf-event-uapi.patch"
+ 	# Above patches are from before and up to v6.12
+ 

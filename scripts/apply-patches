@@ -4,7 +4,7 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 
 apply_series() {
-    local src=$1 base=$2 series applied patch id
+    local src=$1 base=$2 series applied copy_ids patch id
     shift 2
     git -C "$src" merge-base --is-ancestor "$base" HEAD || {
         echo "Expected $src to be based on $base." >&2
@@ -15,10 +15,18 @@ apply_series() {
         if [[ $series != /* ]]; then series=$root/patches/$series; fi
         for patch in "$series/"*.patch; do
             id=$(git patch-id --stable < "$patch" | cut -d' ' -f1)
-            if ! grep -Fxq "$id" <<< "$applied"; then
-                git -C "$src" apply --check "$patch"
-                git -C "$src" am "$patch"
+            if grep -Fxq "$id" <<< "$applied"; then continue; fi
+            # Copy-based ebuild revbumps have a different patch ID when
+            # Git shows the copied file as a full addition.
+            if grep -q '^copy from ' "$patch"; then
+                if [[ ! -v copy_ids ]]; then
+                    copy_ids=$(git -C "$src" log -p -C --find-copies-harder --no-merges "$base..HEAD" |
+                        git patch-id --stable | cut -d' ' -f1)
+                fi
+                if grep -Fxq "$id" <<< "$copy_ids"; then continue; fi
             fi
+            git -C "$src" apply --check "$patch"
+            git -C "$src" am "$patch"
         done
     done
 }
