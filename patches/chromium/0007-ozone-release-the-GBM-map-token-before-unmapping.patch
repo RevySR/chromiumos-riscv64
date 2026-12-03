@@ -1,0 +1,26 @@
+From c6dec727143e13f06766340ce6c9134fd95a0676 Mon Sep 17 00:00:00 2001
+From: Han Gao <rabenda.cn@gmail.com>
+Date: Thu, 3 Dec 2026 13:34:26 +0800
+Subject: [PATCH] ozone: release the GBM map token before unmapping
+
+Minigbm can free its mapping in gbm_bo_unmap(). Clear the tracked pointer while the mapping is still valid, then pass the saved token to GBM. This retains dangling pointer checks and lets the first real modeset finish on the RV64 RX 550.
+---
+ ui/gfx/linux/gbm_wrapper.cc | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/ui/gfx/linux/gbm_wrapper.cc b/ui/gfx/linux/gbm_wrapper.cc
+index 9f74463107df..a022dba427d5 100644
+--- a/ui/gfx/linux/gbm_wrapper.cc
++++ b/ui/gfx/linux/gbm_wrapper.cc
+@@ -259,8 +259,10 @@ class Buffer final : public ui::GbmBuffer {
+  private:
+   static void UnmapGbmBo(void* pixels, void* context) {
+     Buffer* buffer = static_cast<Buffer*>(context);
+-    gbm_bo_unmap(buffer->bo_, buffer->mmap_data_);
++    // gbm_bo_unmap() can free the mapping token.
++    void* map_data = buffer->mmap_data_.get();
+     buffer->mmap_data_ = nullptr;
++    gbm_bo_unmap(buffer->bo_, map_data);
+   }
+ 
+   raw_ptr<gbm_bo> bo_;
