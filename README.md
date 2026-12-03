@@ -1,5 +1,8 @@
 # ChromiumOS for RISC-V
 
+> [!WARNING]
+> These development images come with no guarantee of quality.
+
 Build ChromiumOS R158 (16868.37.0) with Linux 6.12 for RV64 UEFI systems.
 The image targets are QEMU `virt` (`qemu`), Milk-V Pioneer (`sg2042`)
 and Sophgo SRD3-10 (`sg2044`). They share the `riscv64` package set and
