@@ -50,9 +50,14 @@ else
         echo "Missing riscv64 SDK or binary packages. Run scripts/build-image first." >&2
         exit 1
     fi
-    if [[ $mode == --incremental && ! -x work/chromium/src/buildtools/linux64/gn ]]; then
-        echo "Missing prepared Chromium checkout. Run scripts/build-image first." >&2
-        exit 1
+    if [[ $mode == --incremental ]]; then
+        if [[ ! -x work/chromium/src/buildtools/linux64/gn ]]; then
+            echo "Missing prepared Chromium checkout. Run scripts/build-image first." >&2
+            exit 1
+        fi
+        scripts/apply-patches os
+        scripts/apply-patches chromium
+        cp -a overlays/overlay-riscv64/patches "$board/etc/portage/"
     fi
 fi
 if [[ $mode != --from-packages ]]; then
