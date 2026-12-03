@@ -3,7 +3,9 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Wed, 2 Dec 2026 00:59:08 +0800
 Subject: [PATCH] pahole: encode per-CPU variable sizes from DWARF
 
-Keep each DATASEC entry bounded by the underlying C variable rather than an encompassing Clang ELF aggregate. This complements the DWARF location fix when multiple symbols share the same address.
+Keep each DATASEC entry bounded by the underlying C variable rather than
+an encompassing Clang ELF aggregate. This complements the DWARF location
+fix when multiple symbols share the same address.
 ---
  .../pahole-1.27-r3-dwarf-percpu-vars.patch    | 91 +++++++++++++++++++
  ...e-1.27-r2.ebuild => pahole-1.27-r3.ebuild} |  1 +

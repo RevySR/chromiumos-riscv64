@@ -1,3 +1,9 @@
+Subject: [PATCH] OvmfPkg/RiscVVirt: include SD and eMMC boot drivers
+
+The Debian EDK2 2025.02-8+deb13u1 source already contains the PCI SD
+host, SD card and eMMC drivers. Include them in the QEMU RiscVVirt
+platform build and firmware volume so UEFI can read these media.
+
 --- a/OvmfPkg/RiscVVirt/RiscVVirtQemu.dsc
 +++ b/OvmfPkg/RiscVVirt/RiscVVirtQemu.dsc
 @@ -417,6 +417,9 @@

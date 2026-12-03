@@ -3,7 +3,9 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Wed, 2 Dec 2026 02:34:57 +0800
 Subject: [PATCH] sepolicy: read EROFS inode security contexts from xattrs
 
-Like squashfs, the board EROFS root image carries SELinux xattrs. Select the existing labeledfs filesystem type so the kernel uses those labels and the existing executable domain transitions at boot.
+Like squashfs, the board EROFS root image carries SELinux xattrs. Select
+the existing labeledfs filesystem type so the kernel uses those labels
+and the existing executable domain transitions at boot.
 ---
  sepolicy/policy/base/fs_use | 1 +
  1 file changed, 1 insertion(+)

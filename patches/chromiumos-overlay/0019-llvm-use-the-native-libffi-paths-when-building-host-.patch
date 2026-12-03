@@ -3,7 +3,8 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Tue, 1 Dec 2026 23:34:39 +0800
 Subject: [PATCH] llvm: use the native libffi paths when building host tools
 
-The cross sysroot and SDK can install different libffi header layouts. Query the build-machine pkg-config for TableGen and llvm-config.
+The cross sysroot and SDK can install different libffi header layouts.
+Query the build-machine pkg-config for TableGen and llvm-config.
 
 Change-Id: I549733d4b8ef21d6c5384d24480b710c5c2c551e
 ---

@@ -3,7 +3,9 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Wed, 2 Dec 2026 00:22:14 +0800
 Subject: [PATCH] cros-disks: select the RV64 seccomp policies
 
-Resolve syscall names against the device ABI. RV64 uses renameat2 for renameat. Preserve the existing authorization for the flags argument.
+DriveFS already permits renameat2 with any flags. Keep that rule and
+allow smbfs to use renameat2 only with zero flags. Select the shared
+arm64 sources for the other mount helpers.
 ---
  BUILD.gn                                      |  14 +-
  seccomp_policy/drivefs-seccomp-riscv64.policy | 138 ++++++++++++++++++

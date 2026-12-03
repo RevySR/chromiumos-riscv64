@@ -3,7 +3,8 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Tue, 1 Dec 2026 21:15:00 +0800
 Subject: [PATCH] virtual/target-chromium-os: gate handwriting DLCs for RISC-V
 
-The handwriting runtime only ships in binary form for ARM and x86. Avoid installing its language assets on targets without the runtime.
+The handwriting runtime only ships in binary form for ARM and x86. Avoid
+installing its language assets on targets without the runtime.
 
 Change-Id: Ibd708b7a3629b5f517123ab13fcbdff2588cad42
 ---

@@ -4,7 +4,9 @@ Date: Wed, 2 Dec 2026 01:09:59 +0800
 Subject: [PATCH] webrtc-apm: mark hardware-only denormal state as
  conditionally used
 
-The implementation is intentionally a no-op on architectures without a hardware flush control. Retain class layout while letting Clang build that path with unused-private-field diagnostics enabled.
+The implementation is intentionally a no-op on architectures without a
+hardware flush control. Retain class layout while letting Clang build
+that path with unused-private-field diagnostics enabled.
 ---
  webrtc-apm/rtc_base/denormal_disabler.h | 4 ++--
  1 file changed, 2 insertions(+), 2 deletions(-)

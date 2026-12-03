@@ -3,7 +3,8 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Wed, 2 Dec 2026 00:43:40 +0800
 Subject: [PATCH] common-mk: map RV64 to the libbpf RISC-V register ABI
 
-Compile BPF with the architecture selector recognized by bpf_tracing.h. The object itself still targets the BPF VM.
+Compile BPF with the architecture selector recognized by bpf_tracing.h.
+The object itself still targets the BPF VM.
 ---
  common-mk/generate-ebpf.py | 1 +
  1 file changed, 1 insertion(+)

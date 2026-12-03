@@ -3,6 +3,9 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Tue, 1 Dec 2026 20:59:59 +0800
 Subject: [PATCH] common-mk: derive the RISC-V GN CPU from the target triple
 
+The Portage riscv architecture value omits the target width. Derive the
+GN CPU from the target CHOST in the board environment.
+
 Change-Id: Ie75cf82bdfac22a52a559e48f4f44f9d5dec50ff
 ---
  common-mk/platform2.py | 3 +++

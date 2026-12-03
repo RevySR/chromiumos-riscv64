@@ -3,6 +3,10 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Tue, 1 Dec 2026 23:06:14 +0800
 Subject: [PATCH] chromeos-chrome: accept an existing local GN output directory
 
+The local SDK packages an Ash build produced outside Portage. Accept its
+GN arguments and artifacts in LOCAL_BINARY mode so the regular Chrome
+installer stages that build.
+
 Change-Id: I52a13d53f5243011d09ab7efd9af376179c65e52
 ---
  .../chromeos-chrome-158.0.8127.123_rc-r1.ebuild     | 13 +++++++++++++

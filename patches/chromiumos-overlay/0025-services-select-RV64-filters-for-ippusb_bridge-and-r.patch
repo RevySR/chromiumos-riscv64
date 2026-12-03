@@ -3,7 +3,10 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Wed, 2 Dec 2026 00:24:39 +0800
 Subject: [PATCH] services: select RV64 filters for ippusb_bridge and resourced
 
-Both use symbolic syscalls and argument restrictions compatible with the RV64 Linux ABI. Keep compiling resourced with the board constants and install the reviewed source under the existing ippusb_bridge runtime name.
+Both use symbolic syscalls and argument restrictions compatible with the
+RV64 Linux ABI. Keep compiling resourced with the board constants and
+install the reviewed source under the existing ippusb_bridge runtime
+name.
 ---
  chromeos-base/ippusb_bridge/ippusb_bridge-0.4.0-r120.ebuild | 6 +++++-
  chromeos-base/ippusb_bridge/ippusb_bridge-9999.ebuild       | 6 +++++-

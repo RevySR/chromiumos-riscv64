@@ -3,7 +3,9 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Tue, 1 Dec 2026 22:04:55 +0800
 Subject: [PATCH] binutils: record the glibc RELR requirement on riscv64
 
-Use the GNU pack-relative-relocs option for the riscv64 Linux target. Otherwise the bootstrap dynamic loader rejects linked binaries that contain DT_RELR without GLIBC_ABI_DT_RELR.
+Use the GNU pack-relative-relocs option for the riscv64 Linux target.
+Otherwise the bootstrap dynamic loader rejects linked binaries that
+contain DT_RELR without GLIBC_ABI_DT_RELR.
 
 Change-Id: Ib67ee641e47b70e3db75ce1111c827a9742f65c5
 ---

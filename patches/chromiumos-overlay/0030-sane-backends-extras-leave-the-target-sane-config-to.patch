@@ -4,7 +4,9 @@ Date: Wed, 2 Dec 2026 01:07:47 +0800
 Subject: [PATCH] sane-backends-extras: leave the target sane-config to the
  main package
 
-Install only the extra scanner backends. Discard the generated native and CHOST-prefixed config scripts from the extras staging directory so they retain a single owning package on RV64.
+Install only the extra scanner backends. Discard the generated native
+and CHOST-prefixed config scripts from the extras staging directory so
+they retain a single owning package on RV64.
 ---
  .../sane-backends-extras/sane-backends-extras-1.4.0.ebuild  | 6 ++----
  1 file changed, 2 insertions(+), 4 deletions(-)

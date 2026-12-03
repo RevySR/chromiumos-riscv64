@@ -3,6 +3,10 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Tue, 1 Dec 2026 21:27:58 +0800
 Subject: [PATCH] minijail: run the riscv64 syscall probe with qemu-user
 
+The SDK executes a target program to generate the Minijail syscall
+constants. Install qemu-riscv64 as a build dependency and run
+dump_constants with it for the RV64 target.
+
 Change-Id: I6ae3f7f564b691aef5c12d3a9f0acd6af817fad9
 ---
  chromeos-base/minijail/minijail-18-r200.ebuild | 2 ++

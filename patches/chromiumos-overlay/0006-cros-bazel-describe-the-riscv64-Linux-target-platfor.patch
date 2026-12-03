@@ -3,6 +3,10 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Tue, 1 Dec 2026 21:49:39 +0800
 Subject: [PATCH] cros-bazel: describe the riscv64 Linux target platform
 
+Register a Linux riscv64 platform in the local SDK toolchain and select
+it for RV64 CHOST. Bazel can then resolve device actions to the Portage
+compiler.
+
 Change-Id: Ifcdcc4ca783006f1736c1ea7b25f8c26049f2574
 ---
  eclass/cros-bazel.eclass | 14 ++++++++++++++

@@ -3,7 +3,10 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Wed, 2 Dec 2026 00:56:31 +0800
 Subject: [PATCH] cras: retain standard RISC-V subnormal arithmetic
 
-The base RISC-V F extension handles subnormal operands according to IEEE 754. It provides no flush-to-zero control. Recognize this architecture explicitly so the optional performance hint builds with warnings treated as errors.
+The base RISC-V F extension handles subnormal operands according to IEEE
+754. It provides no flush-to-zero control. Recognize this architecture
+explicitly so the optional performance hint builds with warnings treated
+as errors.
 ---
  adhd/cras/src/dsp/dsp_util.c | 2 ++
  1 file changed, 2 insertions(+)

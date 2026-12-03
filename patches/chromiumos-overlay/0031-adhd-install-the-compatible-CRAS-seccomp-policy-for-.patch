@@ -3,7 +3,9 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Wed, 2 Dec 2026 01:29:48 +0800
 Subject: [PATCH] adhd: install the compatible CRAS seccomp policy for RV64
 
-The symbolic calls and input and Bluetooth ioctl numbers used by CRAS are shared with arm64. Select the existing policy while retaining its filters on the device.
+The symbolic calls and input and Bluetooth ioctl numbers used by CRAS
+are shared with arm64. Select the existing policy while retaining its
+filters on the device.
 ---
  media-sound/adhd/adhd-0.0.8-r4121.ebuild | 6 +++++-
  media-sound/adhd/adhd-9999.ebuild        | 6 +++++-

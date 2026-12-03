@@ -3,7 +3,9 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Wed, 2 Dec 2026 00:28:14 +0800
 Subject: [PATCH] llvm: build the LLVM 15 RISC-V backend for Mesa ORCJIT
 
-Enable the RV64 device target and select native libffi for the host tools. The target build continues to use headers and libraries from the board sysroot.
+Enable the RV64 device target and select native libffi for the host
+tools. The target build continues to use headers and libraries from the
+board sysroot.
 
 Change-Id: I62468b477920fd2cd7adbdcad68ae832882a247a
 ---

@@ -3,7 +3,8 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Wed, 2 Dec 2026 00:22:13 +0800
 Subject: [PATCH] smbprovider: select the RV64 seccomp policy
 
-Resolve syscall names against the device ABI. RV64 uses renameat2 for renameat. Preserve the existing authorization for the flags argument.
+The arm64 smbprovider policy already permits renameat2. Keep that
+permission and omit the renameat syscall, which is absent on RV64.
 ---
  .../smbprovider-seccomp-riscv64.policy        | 99 +++++++++++++++++++
  1 file changed, 99 insertions(+)

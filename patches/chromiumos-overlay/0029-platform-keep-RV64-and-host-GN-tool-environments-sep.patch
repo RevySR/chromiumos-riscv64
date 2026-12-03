@@ -3,7 +3,11 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Wed, 2 Dec 2026 00:55:10 +0800
 Subject: [PATCH] platform: keep RV64 and host GN tool environments separate
 
-Pass tool values only to the helper subprocess. tc-export in a tc-env_build function call promotes temporary host tools to exported variables, so subsequent device builds continue to use host tools and cannot resolve sysroot packages. Set ARCH from CBUILD for the host helper.
+Pass tool values only to the helper subprocess. tc-export in a
+tc-env_build function call promotes temporary host tools to exported
+variables, so subsequent device builds continue to use host tools and
+cannot resolve sysroot packages. Set ARCH from CBUILD for the host
+helper.
 ---
  eclass/platform.eclass | 11 +++++++++--
  1 file changed, 9 insertions(+), 2 deletions(-)

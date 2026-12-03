@@ -3,7 +3,9 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Wed, 2 Dec 2026 00:14:44 +0800
 Subject: [PATCH] dlc: populate ext images without loop mounts
 
-Prepare the complete DLC tree before formatting the image. Use mke2fs to copy its files, owners and modes directly into ext2 or ext4, preserving the subsequent filesystem check, shrink and verity stages.
+Prepare the complete DLC tree before formatting the image. Use mke2fs to
+copy its files, owners and modes directly into ext2 or ext4, preserving
+the subsequent filesystem check, shrink and verity stages.
 
 Change-Id: I5ca9faa9628fb1840b4cfe8844b505f92ae6d261
 ---

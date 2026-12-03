@@ -3,7 +3,8 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Tue, 1 Dec 2026 23:40:35 +0800
 Subject: [PATCH] linux-headers: export the RISC-V BPF perf-event register type
 
-Backport Linux eb9928bed003 so libbpf can include linux/bpf_perf_event.h on RV64. Keep the release media and other downstream UAPI changes.
+Backport Linux eb9928bed003 so libbpf can include linux/bpf_perf_event.h
+on RV64. Keep the release media and other downstream UAPI changes.
 
 Change-Id: Ife9831fdeccf85861b1da4d0ec520f703231bc7c
 ---

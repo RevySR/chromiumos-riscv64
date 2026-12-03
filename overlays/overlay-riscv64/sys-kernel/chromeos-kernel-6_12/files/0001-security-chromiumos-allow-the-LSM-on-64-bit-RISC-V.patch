@@ -3,7 +3,9 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Wed, 2 Dec 2026 00:40:29 +0800
 Subject: [PATCH] security: chromiumos: allow the LSM on 64-bit RISC-V
 
-The mount and inode policy hooks use the generic LSM and VFS interfaces. Make the module available on RV64 so ChromeOS startup can install its stateful inode policies on this architecture.
+The mount and inode policy hooks use the generic LSM and VFS interfaces.
+Make the module available on RV64 so ChromeOS startup can install its
+stateful inode policies on this architecture.
 
 Change-Id: I261a3b5c25694986bb5fbaf3edc103f34a9f0c88
 ---

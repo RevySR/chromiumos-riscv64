@@ -3,6 +3,9 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Tue, 1 Dec 2026 23:39:41 +0800
 Subject: [PATCH] oobe_config: install the RV64 service policy
 
+The save, restore and rollback-cleanup policies use syscall names shared
+by arm64 and RV64. Select those policy sources when packaging the three
+RV64 services.
 ---
  BUILD.gn | 13 +++++++------
  1 file changed, 7 insertions(+), 6 deletions(-)

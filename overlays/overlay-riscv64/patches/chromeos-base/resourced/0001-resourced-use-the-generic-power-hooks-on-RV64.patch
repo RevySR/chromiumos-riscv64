@@ -3,7 +3,9 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Wed, 2 Dec 2026 00:53:43 +0800
 Subject: [PATCH] resourced: use the generic power hooks on RV64
 
-The ARM implementations contain no platform-specific tuning. Share them with RV64 so the daemon can use its existing generic CPU, memory and scheduler logic without introducing hardware-specific overrides.
+The ARM implementations contain no platform-specific tuning. Share them
+with RV64 so the daemon can use its existing generic CPU, memory and
+scheduler logic without introducing hardware-specific overrides.
 ---
  src/arch.rs                     | 6 +++---
  src/arch/{arm.rs => generic.rs} | 0

@@ -3,6 +3,8 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Tue, 1 Dec 2026 23:39:41 +0800
 Subject: [PATCH] dlcservice: install the RV64 service policy
 
+DLC service policies use syscall names that Minijail resolves for the
+target ABI. Select the arm64 policy source for the RV64 build.
 ---
  BUILD.gn | 6 +++++-
  1 file changed, 5 insertions(+), 1 deletion(-)

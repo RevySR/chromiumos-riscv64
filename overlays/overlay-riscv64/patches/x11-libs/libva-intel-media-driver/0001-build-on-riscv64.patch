@@ -1,5 +1,9 @@
 Subject: [PATCH] media: select the existing C copy routines on RISC-V
 
+The Intel video driver runs its copy routines on the host CPU. Select
+the existing C implementation for RISC-V and avoid the x86 intrinsic
+headers and instruction probes on this target.
+
 --- a/media_driver/agnostic/common/cm/cm_mem.h
 +++ b/media_driver/agnostic/common/cm/cm_mem.h
 @@ -25,9 +25,11 @@

@@ -3,6 +3,10 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Tue, 1 Dec 2026 22:55:46 +0800
 Subject: [PATCH] multilib: install the RV64 ChromeOS LP64D ABI in lib64
 
+The RV64 ChromeOS board has a single LP64D userspace. Its packages and
+dynamic loader use lib64. Restrict that layout to
+riscv64-cros-linux-gnu.
+
 Change-Id: I97f5e0f236a150e1cb655f68bf2a0549a4308a07
 ---
  eclass/multilib.eclass | 8 +++++++-

@@ -1,4 +1,8 @@
-Use a character NUL in both parsers added by the static EAM patch.
+Subject: [PATCH] tayga: terminate IPv4 and IPv6 prefix strings with NUL
+
+The static EAM patch in portage-stable adds both prefix parsers to
+TAYGA 0.9.2. Write a character terminator at the slash before passing
+the address to inet_pton. NULL is a pointer constant.
 
 --- a/conffile.c
 +++ b/conffile.c

@@ -3,6 +3,9 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Tue, 1 Dec 2026 21:46:58 +0800
 Subject: [PATCH] cbmem: pass NULL for entries requested without payloads
 
+The iterator can call its callback for metadata alone. Initialize the
+buffer pointer to NULL for entries whose payload was never read.
+
 Change-Id: Ie82a46dc7a07d06a3d7f641ff7df7392d58b62da
 ---
  util/cbmem/sysfs_drv.c | 2 +-

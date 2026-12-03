@@ -3,6 +3,9 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Tue, 1 Dec 2026 21:54:49 +0800
 Subject: [PATCH] build: emit the glibc RELR requirement for RV64 ChromeOS
 
+The RV64 glibc loader requires a GLIBC_ABI_DT_RELR version dependency
+for packed relative relocations. Request it through the linker option
+that also emits the DT_RELR table.
 ---
  build/config/compiler/BUILD.gn | 7 ++++++-
  1 file changed, 6 insertions(+), 1 deletion(-)

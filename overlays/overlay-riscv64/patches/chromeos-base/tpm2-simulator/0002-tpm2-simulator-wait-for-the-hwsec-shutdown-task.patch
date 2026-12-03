@@ -3,9 +3,13 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Wed, 2 Dec 2026 01:32:42 +0800
 Subject: [PATCH] tpm2-simulator: wait for the hwsec shutdown task
 
-Early poweroff can stop boot-services before trunksd starts. The simulator then holds the boot-services event while waiting for a stopped trunksd event that will never arrive.
+Early poweroff can stop boot-services before trunksd starts. The
+simulator then holds the boot-services event while waiting for a stopped
+trunksd event that will never arrive.
 
-Stop as the hwsec shutdown task finishes. Its synchronous signals have drained the hwsec clients, TPM manager and low-level TPM daemons by then. Upstart waits for the simulator to stop before releasing the task.
+Stop as the hwsec shutdown task finishes. Its synchronous signals have
+drained the hwsec clients, TPM manager and low-level TPM daemons by
+then. Upstart waits for the simulator to stop before releasing the task.
 ---
  init/tpm2-simulator.conf | 4 +++-
  1 file changed, 3 insertions(+), 1 deletion(-)

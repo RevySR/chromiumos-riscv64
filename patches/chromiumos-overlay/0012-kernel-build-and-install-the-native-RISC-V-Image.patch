@@ -3,7 +3,10 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Tue, 1 Dec 2026 22:38:53 +0800
 Subject: [PATCH] kernel: build and install the native RISC-V Image
 
-Use the existing Clang driver for the RISC-V target. QEMU supplies the device tree and loads the uncompressed kernel Image directly. Keep the same versioned vmlinuz and System.map paths used by the package consumer.
+Use the existing Clang driver for the RISC-V target. QEMU supplies the
+device tree and loads the uncompressed kernel Image directly. Keep the
+same versioned vmlinuz and System.map paths used by the package
+consumer.
 
 Change-Id: I5f5cfd2a36b23693dda2e86ab3826ddfe6b9ca30
 ---

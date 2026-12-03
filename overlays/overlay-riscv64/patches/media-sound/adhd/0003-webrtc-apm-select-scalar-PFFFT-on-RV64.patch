@@ -3,7 +3,9 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Wed, 2 Dec 2026 01:20:12 +0800
 Subject: [PATCH] webrtc-apm: select scalar PFFFT on RV64
 
-The bundled PFFFT only has Altivec, SSE and NEON vector implementations. Select its existing scalar implementation on RV64 so its public header and the compiled library agree on the available entry points.
+The bundled PFFFT only has Altivec, SSE and NEON vector implementations.
+Select its existing scalar implementation on RV64 so its public header
+and the compiled library agree on the available entry points.
 ---
  webrtc-apm/third_party/pffft/BUILD.bazel | 4 ++++
  1 file changed, 4 insertions(+)

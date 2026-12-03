@@ -4,6 +4,9 @@ Date: Tue, 1 Dec 2026 21:44:47 +0800
 Subject: [PATCH] commonlib/bsd: preserve const when copying unaligned LZ4
  input
 
+LZ4_copy8 reads from a const source pointer. Keep that qualifier on the
+byte-wise copy paths when an unaligned native load is unavailable.
+
 Change-Id: I18b411acaa2bec9c04ad28bc15565de8d63623f2
 ---
  src/commonlib/bsd/lz4_wrapper.c | 4 ++--

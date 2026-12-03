@@ -3,6 +3,9 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Tue, 1 Dec 2026 23:40:35 +0800
 Subject: [PATCH] trunks: install the compatible syscall policy for RV64
 
+Select the arm64 trunksd policy as the source for RV64 packages.
+Minijail resolves its symbolic syscall names against the RV64 ABI.
+
 Change-Id: I32048acaeedfe7f28827c8282721f50cc4499717
 ---
  chromeos-base/trunks/trunks-0.0.1-r3943.ebuild | 6 +++++-

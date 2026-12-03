@@ -3,6 +3,9 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Tue, 1 Dec 2026 21:13:35 +0800
 Subject: [PATCH] build: select the ChromeOS target triple for riscv64 devices
 
+Pass the ChromeOS RV64 triple to Clang for device builds. Limit the
+generic RV64 Linux override to other toolchains so it cannot replace the
+device triple.
 ---
  build/config/compiler_cpu_abi.gn | 4 +++-
  1 file changed, 3 insertions(+), 1 deletion(-)

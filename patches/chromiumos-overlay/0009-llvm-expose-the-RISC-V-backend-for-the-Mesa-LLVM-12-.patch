@@ -3,6 +3,10 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Tue, 1 Dec 2026 21:49:39 +0800
 Subject: [PATCH] llvm: expose the RISC-V backend for the Mesa LLVM 12 slot
 
+The LLVM 12 ebuild only generates backend options for targets in
+ALL_LLVM_TARGETS. Include RISCV so the board can select that backend for
+Mesa.
+
 Change-Id: I3f32729f072469dc80abe68de9465e14f4c351df
 ---
  sys-devel/llvm/llvm-12.0.1.ebuild | 2 +-

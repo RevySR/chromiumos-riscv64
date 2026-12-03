@@ -4,6 +4,9 @@ Date: Tue, 1 Dec 2026 20:59:59 +0800
 Subject: [PATCH 2/2] chromeos-chrome: select the riscv64 GN target for RV64
  boards
 
+Portage reports the architecture as riscv. Select riscv64 for GN when
+CHOST identifies the 64-bit toolchain.
+
 Change-Id: I6d21e1d571ff79279dafb202bde40a74b03456f7
 ---
  .../chromeos-chrome-158.0.8127.123_rc-r1.ebuild               | 4 ++++

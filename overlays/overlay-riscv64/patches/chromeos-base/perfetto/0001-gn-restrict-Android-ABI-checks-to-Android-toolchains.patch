@@ -3,6 +3,10 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Tue, 1 Dec 2026 21:35:44 +0800
 Subject: [PATCH] gn: restrict Android ABI checks to Android toolchains
 
+Perfetto loads the Android GN definitions when configuring a ChromeOS
+target. Apply the Android ABI assertions only to Android toolchains so
+the RV64 Linux configuration can proceed.
+
 Change-Id: I8aa0fcadd7e44f119dea3b2cf9f68d23b9f4ec60
 ---
  gn/standalone/android.gni | 4 ++--

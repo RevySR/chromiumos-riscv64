@@ -4,10 +4,16 @@ Date: Thu, 20 Nov 2025 13:14:16 +0000
 Subject: [PATCH] riscv: dts: thead: describe the C910 CPU clock inputs on
  TH1520
 
-Retain the four CPU clock inputs from RevyOS and leave operating-point selection to the individual board. The source change labels its table as testing-only without a regulator driver. It also enables an 1848 MHz point beyond the stated fixed-voltage range for the Lichee Module 4A.
+Retain the four CPU clock inputs from RevyOS. Leave operating-point
+selection to the board. The donor's table requires a regulator driver
+and includes an 1848 MHz point above the fixed-voltage range documented
+for the Lichee Module 4A.
 
 Derived from RevyOS commit b3b474789b692c3b8c504d3741414ec6d66a6523.
 
+Signed-off-by: Yao Zi <ziyao@disroot.org>
+Link: https://lore.kernel.org/r/20251120131416.26236-8-ziyao@disroot.org
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
 Signed-off-by: Han Gao <rabenda.cn@gmail.com>
 ---
  arch/riscv/boot/dts/thead/th1520.dtsi | 4 ++++

@@ -3,6 +3,9 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Tue, 1 Dec 2026 22:46:54 +0800
 Subject: [PATCH] build: use 64-bit pointers in PartitionAlloc for riscv64
 
+PartitionAlloc selects its address-space layout using
+has_64_bit_pointers. Set this flag for the RV64 LP64 target.
+
 Change-Id: Ib9d5713ec7b3117243793d4e6c860a2529572fc0
 ---
  BUILD.gn | 2 +-

@@ -4,7 +4,9 @@ Date: Tue, 1 Dec 2026 22:04:55 +0800
 Subject: [PATCH] rust: build the RV64 backend and ChromeOS Linux standard
  libraries
 
-Register the LP64D Linux target in the SDK compiler and include RISCV in its embedded LLVM. Build the default and panic-abort standard libraries for the cross-riscv64-cros-linux-gnu category.
+Register the LP64D Linux target in the SDK compiler and include RISCV in
+its embedded LLVM. Build the default and panic-abort standard libraries
+for the cross-riscv64-cros-linux-gnu category.
 
 Change-Id: Ieec3f697fceefde5f8b90cd6e5a6f669121401da
 ---

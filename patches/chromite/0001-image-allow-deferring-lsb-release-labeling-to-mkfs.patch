@@ -3,7 +3,10 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Tue, 1 Dec 2026 21:13:34 +0800
 Subject: [PATCH] image: allow deferring lsb-release labeling to mkfs
 
-A user namespace cannot set security.selinux on the host filesystem. Keep the default write and label behavior. Provide an option for offline filesystem builders that apply the file contexts at image creation.
+The unprivileged SDK image builder cannot set security.selinux on its
+host staging files. Write /etc/lsb-release as usual, and allow this
+builder to apply its label from file_contexts when creating ROOT-A.
+Other callers still set the label immediately.
 
 Change-Id: Ied01c665b4d79282d7f375e7e772a8c7a6d9e3d1
 ---

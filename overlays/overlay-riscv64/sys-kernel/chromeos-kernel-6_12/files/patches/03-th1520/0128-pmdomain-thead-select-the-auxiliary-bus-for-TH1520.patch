@@ -3,7 +3,10 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Wed, 2 Dec 2026 16:02:31 +0800
 Subject: [PATCH] pmdomain: thead: select the auxiliary bus for TH1520
 
-The TH1520 power-domain driver creates an auxiliary reboot device. The RevyOS backport omits the GPU power sequencer which originally selected AUXILIARY_BUS. Select it at the point of use so configurations independent of unrelated auxiliary devices link correctly.
+The TH1520 power-domain driver creates an auxiliary reboot device. The
+RevyOS backport omits the GPU power sequencer which originally selected
+AUXILIARY_BUS. Select it at the point of use so configurations independent
+of unrelated auxiliary devices link correctly.
 
 Signed-off-by: Han Gao <rabenda.cn@gmail.com>
 ---

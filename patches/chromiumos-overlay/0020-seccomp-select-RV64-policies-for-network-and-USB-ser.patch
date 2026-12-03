@@ -3,7 +3,9 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Tue, 1 Dec 2026 23:35:16 +0800
 Subject: [PATCH] seccomp: select RV64 policies for network and USB services
 
-Four services use calls shared with arm64. Resolve symlinks before installing text policies under their runtime names. For Floss use renameat2 with zero flags for the RISC-V renameat ABI.
+Four services use calls shared with arm64. Resolve symlinks before
+installing text policies under their runtime names. For Floss use
+renameat2 with zero flags for the RISC-V renameat ABI.
 
 Change-Id: Ibceb4dc708c5b4b4a1c23495a47916b609f3c486
 ---

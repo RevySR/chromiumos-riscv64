@@ -3,7 +3,10 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Wed, 2 Dec 2026 00:48:56 +0800
 Subject: [PATCH] pahole: handle merged global variable offsets in DWARF
 
-Backport upstream 4783a4ddd474 to the release SDK. Clang emits DW_OP_addrx plus DW_OP_plus_uconst for RISC-V globals. Ignoring the offset makes variables overlap in vmlinux BTF and the kernel rejects module BTF.
+Backport upstream 4783a4ddd474 to the release SDK. Clang emits
+DW_OP_addrx plus DW_OP_plus_uconst for RISC-V globals. Ignoring the
+offset makes variables overlap in vmlinux BTF and the kernel rejects
+module BTF.
 ---
  ...pahole-1.27-r2-dwarf-location-offset.patch | 53 +++++++++++++++++++
  ...e-1.27-r1.ebuild => pahole-1.27-r2.ebuild} |  1 +

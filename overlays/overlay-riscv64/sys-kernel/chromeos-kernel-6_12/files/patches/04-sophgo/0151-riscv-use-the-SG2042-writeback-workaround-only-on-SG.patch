@@ -3,11 +3,17 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Wed, 2 Dec 2026 15:50:46 +0800
 Subject: [PATCH] riscv: use the SG2042 writeback workaround only on SG2042
 
-The Sophgo SG2042 port uses a clean-and-invalidate operation when DMA writeback is requested. Select the alternate writeback hook once at boot from the root device-tree compatible so other T-Head implementations retain the standard T-Head clean operation.
+The Sophgo SG2042 port uses a clean-and-invalidate operation when DMA
+writeback is requested. Select the alternate writeback hook once at boot
+from the root device-tree compatible so other T-Head implementations
+retain the standard T-Head clean operation.
 
 Adapted-from: 4165aa5a32acb25aa844b83833b0c0da47b455e9
 
 Original-author: Xiaoguang Xing <xiaoguang.xing@sophgo.com>
+Link: https://github.com/sophgo/linux-riscv/commit/9f8fdd99aae6ae8f037ad9c80b968de7c4252a65
+Signed-off-by: Xiaoguang Xing <xiaoguang.xing@sophgo.com>
+Signed-off-by: Han Gao <gaohan@iscas.ac.cn>
 ---
  arch/riscv/errata/thead/errata.c | 9 ++++++++-
  1 file changed, 8 insertions(+), 1 deletion(-)

@@ -3,6 +3,10 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Tue, 1 Dec 2026 21:49:39 +0800
 Subject: [PATCH] toolchains: register the RV64 Linux cross package category
 
+Register the RV64 cross-toolchain category in Portage and share the
+existing cross-package definitions so the SDK can resolve these
+packages.
+
 Change-Id: I2a6cf98b228397f7d1d6a4904674def8506ac7af
 ---
  cross-riscv64-cros-linux-gnu | 1 +

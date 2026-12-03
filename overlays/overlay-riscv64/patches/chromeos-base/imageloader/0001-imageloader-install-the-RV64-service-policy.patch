@@ -3,6 +3,8 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Tue, 1 Dec 2026 23:39:41 +0800
 Subject: [PATCH] imageloader: install the RV64 service policy
 
+Install a service policy that allows the RV64 renameat2 call with zero
+flags. Use the existing arm64 syscall policy source for the helper.
 ---
  BUILD.gn                                   |  6 +-
  seccomp/imageloader-seccomp-riscv64.policy | 69 ++++++++++++++++++++++

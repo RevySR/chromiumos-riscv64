@@ -1,5 +1,8 @@
 Subject: [PATCH] gmmlib: use the scalar tile copy on RISC-V
 
+Select the scalar tile copy on RISC-V and honor the pitches when copying
+sub-elements. Limit the SSE compiler flags to the targets that use them.
+
 --- a/Source/GmmLib/Utility/CpuSwizzleBlt/CpuSwizzleBlt.c
 +++ b/Source/GmmLib/Utility/CpuSwizzleBlt/CpuSwizzleBlt.c
 @@ -373,6 +373,8 @@

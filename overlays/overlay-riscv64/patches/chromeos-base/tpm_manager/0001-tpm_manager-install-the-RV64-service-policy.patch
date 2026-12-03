@@ -3,6 +3,9 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Tue, 1 Dec 2026 23:39:41 +0800
 Subject: [PATCH] tpm_manager: install the RV64 service policy
 
+Install the policy under the Portage riscv architecture name used by
+tpm_managerd. Permit renameat2 with zero flags to implement the renameat
+operation on RV64.
 ---
  server/tpm_managerd-seccomp-riscv.policy | 114 +++++++++++++++++++++++
  1 file changed, 114 insertions(+)

@@ -3,7 +3,8 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Wed, 2 Dec 2026 00:22:12 +0800
 Subject: [PATCH] device_management: select the RV64 seccomp policy
 
-Resolve syscall names against the device ABI. RV64 uses renameat2 for renameat. Preserve the existing authorization for the flags argument.
+The device_managementd policy permits renameat. Select renameat2 with
+zero flags for the equivalent RV64 operation.
 ---
  .../device_managementd-seccomp-riscv64.policy | 85 +++++++++++++++++++
  1 file changed, 85 insertions(+)

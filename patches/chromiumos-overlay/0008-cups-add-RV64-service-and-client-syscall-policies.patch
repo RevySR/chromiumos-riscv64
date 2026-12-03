@@ -3,7 +3,9 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Tue, 1 Dec 2026 21:49:39 +0800
 Subject: [PATCH] cups: add RV64 service and client syscall policies
 
-Use the asm-generic LP64 syscall interface and the RV64 open flags. Restrict renameat2 to zero flags to retain renameat semantics. Compile all four filters against the target Minijail constants.
+Use the asm-generic LP64 syscall interface and the RV64 open flags.
+Restrict renameat2 to zero flags to retain renameat semantics. Compile
+all four filters against the target Minijail constants.
 
 Change-Id: I4bc262d5aefd3a282dc78ba26f3787fa036ab5d0
 ---

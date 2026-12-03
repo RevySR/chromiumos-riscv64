@@ -3,6 +3,9 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Tue, 1 Dec 2026 23:30:39 +0800
 Subject: [PATCH] sighandler: read the Linux RISC-V saved program counter
 
+Use the Linux RISC-V ucontext register layout to report the program
+counter at the fault. The handler uses the return-address fallback when
+a saved PC is unavailable.
 ---
  src/sighandler.c | 24 +++++++++---------------
  1 file changed, 9 insertions(+), 15 deletions(-)

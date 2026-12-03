@@ -3,7 +3,10 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Tue, 1 Dec 2026 23:26:45 +0800
 Subject: [PATCH] crossystem: identify the RISC-V QEMU virt firmware
 
-The QEMU virt device tree names the machine and contains no ChromeOS firmware node when booted with OpenSBI. Report nonchrome for that case so the common inside_vm property works. Keep firmware state and NV access unavailable on this boot path.
+The QEMU virt device tree names the machine and contains no ChromeOS
+firmware node when booted with OpenSBI. Report nonchrome for that case
+so the common inside_vm property works. Keep firmware state and NV
+access unavailable on this boot path.
 
 Change-Id: I456f788feabe7ae9e31721f877e4221a7aace13a
 ---

@@ -3,7 +3,8 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Wed, 2 Dec 2026 00:22:14 +0800
 Subject: [PATCH] attestation: select the RV64 seccomp policies
 
-Resolve syscall names against the device ABI. RV64 uses renameat2 for renameat. Preserve the existing authorization for the flags argument.
+Use renameat2 with zero flags for attestationd on RV64. The PCA agent
+can use the existing arm64 policy source.
 ---
  BUILD.gn                                   |   6 +-
  server/attestationd-seccomp-riscv64.policy | 114 +++++++++++++++++++++

@@ -3,7 +3,8 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Tue, 1 Dec 2026 22:38:53 +0800
 Subject: [PATCH] chrome-icu: build the device libraries for RV64
 
-Keep an already mounted output directory in place. This allows the source checkout to be read-only while Ninja writes into the SDK cache.
+Keep an already mounted output directory in place. This allows the
+source checkout to be read-only while Ninja writes into the SDK cache.
 
 Change-Id: Id1d143aa38d8021b9b01fd3c595280ec6a77f61f
 ---

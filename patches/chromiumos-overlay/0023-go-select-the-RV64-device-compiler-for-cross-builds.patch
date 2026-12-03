@@ -3,7 +3,9 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Wed, 2 Dec 2026 00:00:25 +0800
 Subject: [PATCH] go: select the RV64 device compiler for cross builds
 
-Map the RV64 ChromeOS triple to GOARCH=riscv64 and depend on the packaged cross driver in cros-go. Without a matching driver tc-getGO falls back to the host tool, producing amd64 device executables.
+Map the RV64 ChromeOS triple to GOARCH=riscv64 and depend on the
+packaged cross driver in cros-go. Without a matching driver tc-getGO
+falls back to the host tool, producing amd64 device executables.
 
 Change-Id: Ib98aa6b2d032ef9a4c58df8ac9442b2f7e58c1dd
 ---

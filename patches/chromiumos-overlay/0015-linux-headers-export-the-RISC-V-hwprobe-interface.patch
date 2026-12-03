@@ -3,7 +3,9 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Tue, 1 Dec 2026 22:55:46 +0800
 Subject: [PATCH] linux-headers: export the RISC-V hwprobe interface
 
-Keep the release 5.4 ChromeOS headers with their downstream media UAPI. Add the hwprobe syscall number from the release 6.6 branch and the UAPI structure and feature bits provided by the R158 6.12 kernel.
+Keep the release 5.4 ChromeOS headers with their downstream media UAPI.
+Add the hwprobe syscall number from the release 6.6 branch and the UAPI
+structure and feature bits provided by the R158 6.12 kernel.
 
 Change-Id: Id0f1ec693d63051f692eff9b7689724d01bec20d
 ---

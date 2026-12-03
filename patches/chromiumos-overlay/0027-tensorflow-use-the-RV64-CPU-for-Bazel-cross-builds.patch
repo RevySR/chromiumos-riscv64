@@ -3,7 +3,8 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Wed, 2 Dec 2026 00:27:48 +0800
 Subject: [PATCH] tensorflow: use the RV64 CPU for Bazel cross builds
 
-Select the riscv64 target already supplied by the ChromeOS Bazel toolchain. Use the same name for target output directories.
+Select the riscv64 target already supplied by the ChromeOS Bazel
+toolchain. Use the same name for target output directories.
 ---
  sci-libs/tensorflow/tensorflow-2.21.0-r215.ebuild | 3 +++
  sci-libs/tensorflow/tensorflow-9999.ebuild        | 3 +++

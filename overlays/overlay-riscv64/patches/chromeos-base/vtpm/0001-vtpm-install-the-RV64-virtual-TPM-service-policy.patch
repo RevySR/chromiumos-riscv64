@@ -3,6 +3,8 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Wed, 2 Dec 2026 01:32:45 +0800
 Subject: [PATCH] vtpm: install the RV64 virtual TPM service policy
 
+Provide the vtpmd policy for the RV64 syscall table. Limit renameat2 to
+zero flags to match the renameat operation.
 ---
  vtpmd-seccomp-riscv64.policy | 114 +++++++++++++++++++++++++++++++++++
  1 file changed, 114 insertions(+)

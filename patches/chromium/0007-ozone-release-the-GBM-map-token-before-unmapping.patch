@@ -3,7 +3,10 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Thu, 3 Dec 2026 13:34:26 +0800
 Subject: [PATCH] ozone: release the GBM map token before unmapping
 
-Minigbm can free its mapping in gbm_bo_unmap(). Clear the tracked pointer while the mapping is still valid, then pass the saved token to GBM. This retains dangling pointer checks and lets the first real modeset finish on the RV64 RX 550.
+Minigbm can free its mapping in gbm_bo_unmap(). Clear the tracked
+pointer while the mapping is still valid, then pass the saved token to
+GBM. This retains dangling pointer checks and lets the first real
+modeset finish on the RV64 RX 550.
 ---
  ui/gfx/linux/gbm_wrapper.cc | 4 +++-
  1 file changed, 3 insertions(+), 1 deletion(-)

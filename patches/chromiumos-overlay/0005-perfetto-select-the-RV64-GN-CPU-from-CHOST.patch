@@ -3,6 +3,9 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Tue, 1 Dec 2026 21:49:39 +0800
 Subject: [PATCH] perfetto: select the RV64 GN CPU from CHOST
 
+Portage supplies riscv as ARCH while Perfetto GN needs the complete CPU
+name. Read it from CHOST for RISC-V target builds.
+
 Change-Id: I830963cb1bd6d827f6b34e63ca20edd4b64cd99c
 ---
  chromeos-base/perfetto/perfetto-57.0-r2.ebuild | 4 +++-

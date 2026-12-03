@@ -3,7 +3,9 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Tue, 1 Dec 2026 21:49:39 +0800
 Subject: [PATCH] llvm-libunwind: build ChromeOS RV64 LP64D runtime libraries
 
-Keep the single-ABI library directory aligned with the board profile. Select the RISC-V symbol version map for the shared unwinder. Derive the map from the exported symbol versions in the GCC 14 RV64 runtime.
+Keep the single-ABI library directory aligned with the board profile.
+Select the RISC-V symbol version map for the shared unwinder. Derive the
+map from the exported symbol versions in the GCC 14 RV64 runtime.
 
 Change-Id: I8170318b00a455b130deaeb83ce33cf8342beb61
 ---

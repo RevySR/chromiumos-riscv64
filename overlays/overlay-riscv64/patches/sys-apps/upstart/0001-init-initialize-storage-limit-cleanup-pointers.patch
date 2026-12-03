@@ -3,7 +3,9 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Tue, 1 Dec 2026 21:13:11 +0800
 Subject: [PATCH] init: initialize storage limit cleanup pointers
 
-Both functions can return before assigning their nih_local pointer. Initialize each pointer to NULL so its destructor can safely run when storage limits are absent.
+Both functions can return before assigning their nih_local pointer.
+Initialize each pointer to NULL so its destructor can safely run when
+storage limits are absent.
 
 Change-Id: I929fb15308489e455d3b0c09794024dc3df6504a
 ---

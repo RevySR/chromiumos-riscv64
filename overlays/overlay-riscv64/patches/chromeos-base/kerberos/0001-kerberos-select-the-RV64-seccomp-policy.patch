@@ -3,7 +3,8 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Wed, 2 Dec 2026 00:22:13 +0800
 Subject: [PATCH] kerberos: select the RV64 seccomp policy
 
-Resolve syscall names against the device ABI. RV64 uses renameat2 for renameat. Preserve the existing authorization for the flags argument.
+Allow kerberosd to rename files through renameat2 with zero flags on
+RV64, preserving the semantics of the arm64 renameat rule.
 ---
  seccomp/kerberosd-seccomp-riscv64.policy | 89 ++++++++++++++++++++++++
  1 file changed, 89 insertions(+)

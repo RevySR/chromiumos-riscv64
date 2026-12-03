@@ -3,7 +3,9 @@ From: Han Gao <rabenda.cn@gmail.com>
 Date: Tue, 1 Dec 2026 22:38:53 +0800
 Subject: [PATCH] perfetto: install the matching RV64 tracing policies
 
-Both filters use syscalls shared by arm64 and RV64 and keep their argument restrictions. Resolve the source symlink before installing the architecture-independent destination name.
+Both filters use syscalls shared by arm64 and RV64 and keep their
+argument restrictions. Resolve the source symlink before installing the
+architecture-independent destination name.
 
 Change-Id: Ie5391e401f4ecec4a141abbde04b7f12f6d448e3
 ---
